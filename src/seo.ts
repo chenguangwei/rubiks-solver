@@ -8,6 +8,7 @@ import { courseLabels } from './courseLabels'
 import { lessonCopy } from './lessonCopy'
 import { getPuzzleDefinition } from './puzzles/catalog'
 import type { PuzzleId } from './puzzles/types'
+import { SEO_ARTICLES } from './seoArticles'
 
 const SITE_ORIGIN = 'https://rubikssolver.pro'
 const HOME_URL = `${SITE_ORIGIN}/`
@@ -517,7 +518,9 @@ export function pageMetadata(page: SeoPage, puzzle: PuzzleId, language: Language
       [name, deskCopy[language].types[journey.indexOf(puzzle)], ui.trailIntro, ui.trailTips[journey.indexOf(puzzle)]].join(' ')
   } else if (page === 'about') {
     heading = t('about.heading')
-  } else if (!isGame(page) && !isSeoArticlePage(page)) {
+  } else if (isSeoArticlePage(page)) {
+    heading = SEO_ARTICLES[page].title
+  } else if (!isGame(page)) {
     heading = t('practice.display.' + page)
   }
   if (!title.includes('SolveJoy')) title += ' | SolveJoy'
@@ -540,12 +543,20 @@ export function pageMetadata(page: SeoPage, puzzle: PuzzleId, language: Language
         isAccessibleForFree: true,
         ...(isSeoArticlePage(page) ? {
           headline: title,
+          dateModified: '2026-12-30',
           author: { '@type': 'Organization', name: 'SolveJoy' },
         } : {}),
         ...(!isSeoArticlePage(page) && page !== 'guide' && page !== 'about' ? {
           applicationCategory: ['GameApplication', 'EducationalApplication'], operatingSystem: 'Any',
         } : {}),
       },
+      ...(page !== 'learn' ? [{
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'SolveJoy', item: HOME_URL },
+          { '@type': 'ListItem', position: 2, name: heading, item: url },
+        ],
+      }] : []),
       ...(questions.length ? [{
         '@type': 'FAQPage',
         mainEntity: questions.map(({ name, text }) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),

@@ -31,6 +31,9 @@ function withSecurityHeaders(response) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
+    if (url.hostname === 'www.rubikssolver.pro') {
+      return Response.redirect(`https://rubikssolver.pro${url.pathname}${url.search}`, 301)
+    }
     const targetPath = resolveRootAssetPath(url)
     const assetRequest = targetPath
       ? new Request(new URL(targetPath, url.origin), { method: request.method, headers: request.headers })

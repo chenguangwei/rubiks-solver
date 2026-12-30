@@ -4,7 +4,9 @@ import { deskCopy } from '../src/deskCopy'
 import { homeQuestionHeading } from '../src/homeQuestions'
 import { journey, journeyCopy, journeyPath } from '../src/journey'
 import type { PuzzleId } from '../src/puzzles/types'
-import { pageMetadata, type SeoPage } from '../src/seo'
+import { pageMetadata, type SeoArticlePage, type SeoPage } from '../src/seo'
+import { SEO_ARTICLES } from '../src/seoArticles'
+import { translatedText } from '../src/i18n'
 
 const ui = journeyCopy.en
 const desk = deskCopy.en
@@ -70,6 +72,20 @@ function render(html: string, { page, meta, cube }: typeof home, base: string) {
   const stages = page === 'course' || (page === 'guide' && !cube)
     ? `<h2>Seven stages</h2><ol>${courseCopy.en.map(stage =>
       `<li><strong>${escape(stage.title)}</strong> ${escape(stage.goal)} ${escape(stage.tip)}</li>`).join('\n')}</ol>` : ''
+  const article = page === 'how2x2' || page === 'how4x4' || page === 'cubeStats'
+    ? (() => {
+        const item = SEO_ARTICLES[page as SeoArticlePage]
+        return `<p>${escape(item.intro)} ${link(item.primaryCta.href, item.primaryCta.label)}</p>
+          <h2>Key takeaways</h2><ul>${item.highlights.map(h => `<li>${escape(h)}</li>`).join('')}</ul>
+          ${item.sections.map(s => `<section><h2>${escape(s.title)}</h2><p>${escape(s.body)}</p>${
+            s.items ? `<ul>${s.items.map(li => `<li>${escape(li)}</li>`).join('')}</ul>` : ''
+          }</section>`).join('\n')}`
+      })() : ''
+  const about = page === 'about'
+    ? `<h2>${escape(translatedText('en', 'about.puzzles.heading'))}</h2>
+      <ul>${journey.map(id => `<li><strong>${escape(translatedText('en', `puzzle.${id}.name`))}</strong>: ${
+        escape(translatedText('en', `about.puzzle.${id}.body`))
+      } ${link(journeyPath(id, false), translatedText('en', 'about.puzzle.solverCta'))}</li>`).join('\n')}</ul>` : ''
   const faq = meta.questions.length ? `<h2>${page === 'learn' ? escape(homeQuestionHeading.en) : 'Frequently asked questions'}</h2>
     ${meta.questions.map(({ name, text }) => `<details><summary>${escape(name)}</summary><p>${escape(text)}</p></details>`).join('\n')}` : ''
   const links = pages.filter(item => item.meta.url !== meta.url && !item.cube
@@ -79,7 +95,7 @@ function render(html: string, { page, meta, cube }: typeof home, base: string) {
     <h1>${escape(meta.heading)}</h1>
     <p>${description}</p>
     <noscript>Turn on JavaScript to try the interactive puzzles and animations.</noscript>
-    ${examples}${stages}${faq}
+    ${examples}${stages}${article}${about}${faq}
     <nav aria-label="SolveJoy"><h2>Explore SolveJoy</h2>${links.join(' · ')}</nav>
   </main>`
   return html.replace('<!-- page-head -->', () => head).replace('<!-- page-body -->', () => body)

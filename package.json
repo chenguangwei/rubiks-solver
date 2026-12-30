@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "check:pages": "node scripts/check-pages.mjs",
+    "indexnow": "node scripts/submit-indexnow.mjs",
     "postinstall": "patch-package"
   },
   "dependencies": {

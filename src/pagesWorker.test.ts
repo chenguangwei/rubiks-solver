@@ -33,4 +33,15 @@ describe('Cloudflare Pages root _worker.js', () => {
     expect(response.headers.get('Permissions-Policy')).toBe('camera=(self), microphone=(), geolocation=()')
     expect(response.headers.get('Content-Security-Policy')).toBe("frame-ancestors 'none'; object-src 'none'; base-uri 'self'")
   })
+
+  it('301-redirects www.rubikssolver.pro root requests to the canonical apex host', async () => {
+    const fetchMock = vi.fn()
+    const response = await worker.fetch(
+      new Request('https://www.rubikssolver.pro/?mode=solve'),
+      { ASSETS: { fetch: fetchMock } },
+    )
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(response.status).toBe(301)
+    expect(response.headers.get('location')).toBe('https://rubikssolver.pro/?mode=solve')
+  })
 })
