@@ -243,26 +243,32 @@
   .puzzle-stage button:hover:not(:disabled) { filter: brightness(1.04); border-color: #6eb89a; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 800px) {
   .puzzle-stage {
-    --puzzle-height: clamp(196px, min(33svh, 76vw), 328px);
+    --puzzle-height: clamp(260px, min(42svh, 86vw), 380px);
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-    max-width: 490px;
-    margin-top: 8px;
+    gap: 12px;
+    max-width: 520px;
+    margin: 2px auto 20px;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  .puzzle-desk { padding: 19px; gap: 11px; border-radius: 23px; }
+  .puzzle-desk { padding: 14px 14px 16px; gap: 10px; border-radius: 22px; }
   .puzzle-heading > svg { width: 31px; height: 31px; padding: 5px; border-radius: 10px; }
-  .puzzle-heading h1 { font-size: 22px; }
+  .puzzle-heading h1 { font-size: 21px; }
   .puzzle-message, .puzzle-desk small { font-size: 14px; }
   .puzzle-actions button { font-size: 14px; padding: 7px 5px; }
   .puzzle-info { padding-top: 4px; }
-  .puzzle-view-tools { margin-top: 3px; }
+  .puzzle-view-tools { margin-top: 2px; }
   .puzzle-view-tools button { font-size: 13px; padding-inline: 9px; gap: 4px; }
   .puzzle-keys button { padding-inline: 2px; }
 }
-@media (max-width: 410px), (min-width: 761px) and (max-width: 900px) {
+@media (max-height: 720px) and (max-width: 800px) {
+  .puzzle-stage {
+    --puzzle-height: clamp(216px, min(36svh, 78vw), 300px);
+    gap: 10px;
+  }
+}
+@media (max-width: 410px), (min-width: 801px) and (max-width: 900px) {
   .puzzle-play-buttons button { font-size: 13px; }
   .puzzle-play-buttons button svg { display: none; }
 }

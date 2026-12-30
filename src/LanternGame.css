@@ -144,10 +144,10 @@
 }
 @media (max-width: 800px) {
   .festival-space {
-    width: min(94%, 450px);
+    width: min(calc(100% - 12px), 520px);
     grid-template-columns: minmax(0, 1fr);
-    --cube: clamp(144px, min(42vw, 23svh), 220px);
-    gap: 12px;
+    --cube: clamp(206px, min(66vw, 32svh), 296px);
+    gap: 10px;
     padding: 0 0 18px;
   }
   .festival-coach .coach-sheet { padding: 8px 14px 5px; }

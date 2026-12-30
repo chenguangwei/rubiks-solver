@@ -452,7 +452,7 @@ describe('App', () => {
   it('keeps capture and input tools on the home page and reserves manual controls for the solver', () => {
     render(<App />)
 
-    expect(screen.getByRole('heading', { name: /Solve your own cube/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Solve Your Own 3×3 Rubik’s Cube Online/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Scan 6 faces/i })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Random Scramble/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Turn by hand/i })).not.toBeInTheDocument()

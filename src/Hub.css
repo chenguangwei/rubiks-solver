@@ -276,48 +276,48 @@
   .task-nav > a:not(.guide-link) svg, .choose-cube > a svg { display: none; }
 }
 @media (max-width: 800px) {
-  .adventure .task-nav { grid-area: 2 / 1 / 3 / 3; padding: 4px; gap: 2px; border-radius: 21px; font-size: 14px; }
+  .adventure .task-nav { grid-area: 2 / 1 / 3 / 3; padding: 3px; gap: 2px; border-radius: 19px; font-size: 13.5px; }
   .task-nav > a, .choose-cube { flex: 1 1 auto; position: static; }
-  .task-nav > a, .choose-cube > a { gap: 4px; text-align: center; padding: 0 5px; min-height: 40px; border-radius: 17px; }
+  .task-nav > a, .choose-cube > a { gap: 4px; text-align: center; padding: 0 5px; min-height: 36px; border-radius: 15px; }
   .choose-cube > a { padding-right: 0; }
-  .choose-cube > button { min-height: 38px; width: 24px; }
+  .choose-cube > button { min-height: 36px; width: 24px; }
   .task-nav .guide-link { padding-inline: 4px; flex-grow: .3; min-width: 30px; }
   .adventure .game-tools { gap: 4px; }
   #mobile-solver-tray { top: 100%; left: 50%; transform: translateX(-50%); font-size: 14px; padding: 10px; }
   #mobile-solver-tray svg { width: 25px; height: 25px; }
-  .adventure[data-has-strip=true] { --strip: 60px; }
-  .game-tabs, .puzzle-switch { width: min(96%, 520px); gap: 5px; padding-bottom: 6px; }
-  .game-tabs a, .puzzle-switch a { min-height: 40px; gap: 4px; border-radius: 13px; padding: 4px 7px; font-size: 14px; text-align: center; }
-  .game-tabs a > svg { width: 22px; height: 22px; }
-  .puzzle-switch { display: grid; grid-template-columns: .84fr .84fr 1.45fr 1.12fr .84fr .84fr 1.06fr; height: 68px; }
-  .puzzle-switch a { flex-direction: column; padding: 3px 0; font-size: 12px; min-width: 0; min-height: 52px; gap: 2px; border-radius: 12px; }
-  .puzzle-switch a > svg { width: 24px; height: 24px; }
+  .adventure[data-has-strip=true] { --strip: 46px; }
+  .game-tabs, .puzzle-switch { width: min(calc(100% - 12px), 540px); gap: 5px; padding-bottom: 4px; }
+  .game-tabs a, .puzzle-switch a { min-height: 36px; gap: 4px; border-radius: 12px; padding: 3px 6px; font-size: 13.5px; text-align: center; }
+  .game-tabs a > svg { width: 20px; height: 20px; }
+  .puzzle-switch { display: grid; grid-template-columns: .84fr .84fr 1.45fr 1.12fr .84fr .84fr 1.06fr; height: 58px; }
+  .puzzle-switch a { flex-direction: column; padding: 2px 0; font-size: 11.5px; min-width: 0; min-height: 46px; gap: 2px; border-radius: 11px; }
+  .puzzle-switch a > svg { width: 22px; height: 22px; }
   .puzzle-switch .switch-intent svg { display: none; }
   .puzzle-switch .switch-intent { padding: 1px; overflow-wrap: anywhere; }
-  .adventure:has(.puzzle-switch) { --strip: 68px; }
-  .adventure:not(.sky-home):has(.puzzle-switch) { padding-inline: 10px; }
+  .adventure:has(.puzzle-switch) { --strip: 58px; }
+  .adventure:not(.sky-home):has(.puzzle-switch) { padding-inline: 8px; }
   .puzzle-switch a > svg.lucide-check { width: 15px; height: 15px; right: -3px; }
-  .warmup-space .coach-sheet { padding: 26px 16px 10px; }
-  .warmup-space .coach-sheet .instruction { font-size: 16px; line-height: 1.45; }
-  .adventure .warmup-space { row-gap: 40px; }
-  .warmup-space .view-tools { z-index: 3; max-width: calc(100vw - 28px); }
-  .warmup-space .view-tools button { flex: none; min-width: 44px; min-height: 44px; }
-  .warmup-space .view-tools span { max-width: min(230px, calc(100vw - 125px)); font-size: 13px; }
-  .warmup-space .coach-wrap .fox.buddy { width: clamp(47px, 13.6vw, 58px); right: 1%; bottom: calc(100% - 19px); }
-  .adventure .warmup-space .physical-link { margin-top: 15px; }
+  .warmup-space .coach-sheet { padding: 22px 15px 10px; }
+  .warmup-space .coach-sheet .instruction { font-size: 15.5px; line-height: 1.42; }
+  .adventure .warmup-space { row-gap: 18px; }
+  .warmup-space .view-tools { z-index: 3; max-width: calc(100vw - 20px); }
+  .warmup-space .view-tools button { flex: none; min-width: 40px; min-height: 40px; }
+  .warmup-space .view-tools span { max-width: min(240px, calc(100vw - 114px)); font-size: 13px; }
+  .warmup-space .coach-wrap .fox.buddy { width: clamp(46px, 13vw, 56px); right: 2%; bottom: calc(100% - 16px); }
+  .adventure .warmup-space .physical-link { margin-top: 12px; }
   .play-links { grid-template-columns: 1fr 1fr; }
   .play-links a { font-size: 15px; padding: 9px 6px; gap: 5px; }
   .play-links a > svg:first-child { width: 30px; height: 30px; }
   .play-links a > svg:last-child { width: 17px; }
-  .walkthrough, .explore { width: min(92%, 540px); }
-  .learn-example { grid-template-columns: 1fr; gap: 26px; padding-block: 34px; }
+  .walkthrough, .explore { width: min(calc(100% - 16px), 560px); }
+  .learn-example { grid-template-columns: 1fr; gap: 24px; padding-block: 30px; }
   .learn-example:nth-of-type(even) .example-visual { order: 0; }
-  .example-visual { aspect-ratio: 1.35; border-radius: 25px; }
-  .example-visual > div { width: 51%; }
+  .example-visual { aspect-ratio: 1.35; border-radius: 24px; }
+  .example-visual > div { width: 54%; }
   .example-visual button { min-height: 38px; font-size: 14px; padding-block: 4px; }
   .example-text h3 { font-size: 24px; }
-  .trail-stage { --cube: clamp(158px, min(52vw, 26svh), 244px); }
-  .trail-sheet p { font-size: 15px; margin-block: 9px; }
+  .trail-stage { --cube: clamp(220px, min(70vw, 34svh), 310px); }
+  .trail-sheet p { font-size: 15px; margin-block: 8px; }
   .trail-score { font-size: 13px; padding: 7px 12px; }
 }
 @media (max-width: 460px) {

@@ -107,8 +107,7 @@ export function Explore({ go, choose }: {
       </div>
       <div className="puzzle-map">
         {journey.map((p, i) => {
-          const name = language === 'zh' ? ui.puzzles[i] + ' ' +
-            (p === 'pyraminx' ? 'Pyraminx' : p === 'skewb' ? 'Skewb' : p[0] + '×' + p[0]) : ui.puzzles[i]
+          const name = desk.puzzleNames[i]
           return <article key={p}>
             <a className="puzzle-image" href={appPath(journeyPath(p, true))} onClick={pick(p, true)} aria-label={ui.try + ' · ' + name}>
               <PuzzleIcon id={p} />

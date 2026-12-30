@@ -14,7 +14,8 @@ const en = {
   invalidNet: 'The colors don’t match a possible cube. Review them in Paint.',
   review: 'Review colors', back: 'Back', seeSteps: 'See the solution', route: 'Solution steps',
   start: 'Start with this cube', learn: 'Online 3×3 Rubik’s Cube Solver & Interactive 3D Lessons',
-  collection: 'Online Cube Solvers: 2×2, 3×3, 4×4, 5×5, Pyraminx & Skewb', other: 'More ways to play', guide: 'Guide',
+  collection: 'Online Cube Solvers: 2×2, 3×3, 4×4, 5×5, Pyraminx & Skewb', other: 'Daily Rubik’s Cube Challenge & Party Games', guide: 'Guide',
+  puzzleNames: ['2×2 Rubik’s Cube', '3×3 Rubik’s Cube', 'Pyraminx Puzzle', 'Skewb Cube', '4×4 Rubik’s Cube', '5×5 Rubik’s Cube'],
   types: ['Eight corners. Start with a single turn.', 'Match edges and corners, one layer at a time.',
     'Turn the tips and line up the triangular faces.', 'Pivot a whole half around a corner.',
     'Build the centers and pair the edges. Try a two-layer turn.', 'Find the fixed centers and practice wide turns.'],
@@ -35,7 +36,8 @@ export const deskCopy: Record<Language, typeof en> = {
     invalidNet: '识别结果无法还原，请检查颜色或各面的朝向。',
     review: '检查并涂色', back: '返回', seeSteps: '看复原步骤', route: '复原步骤',
     start: '从这里开始', learn: '在线三阶魔方求解器与 3D 分步入门教程',
-    collection: '全系列在线魔方求解器：二阶、三阶、四阶、五阶、金字塔与斜转', other: '更多玩法', guide: '教程',
+    collection: '全系列在线魔方求解器：二阶、三阶、四阶、五阶、金字塔与斜转', other: '每日魔方挑战与多人玩法', guide: '教程',
+    puzzleNames: ['二阶魔方（2×2）', '三阶魔方（3×3）', '金字塔魔方（Pyraminx）', '斜转魔方（Skewb）', '四阶魔方（4×4）', '五阶魔方（5×5）'],
     types: ['只有八个角块，从转一层开始。', '对齐棱块和角块，一层层拼好六面。', '转动尖角，对齐三角形的色块。', '沿着角块的轴，一次转动半颗魔方。', '先拼中心，再配对棱块，试试双层转动。', '找到固定的中心块，练习单层和双层转动。'],
   },
   ja: {
@@ -53,6 +55,7 @@ export const deskCopy: Record<Language, typeof en> = {
     review: '色を修正', back: '戻る', seeSteps: '解き方を見る', route: '解く手順',
     start: '始めよう', learn: '6つの練習で3×3キューブの回し方を学ぼう',
     collection: 'どのキューブを解きたい？', other: 'ほかの遊び方', guide: 'ガイド',
+    puzzleNames: ['2×2 ルービックキューブ', '3×3 ルービックキューブ', 'ピラミンクス', 'スキューブ', '4×4 ルービックキューブ', '5×5 ルービックキューブ'],
     types: ['角は8個。まずは1回だけ回そう。', '角と辺を合わせ、一層ずつ完成。', '先端を回して三角形をそろえよう。', '角を軸にして半分を回そう。', '中心と辺をそろえ、2層を一緒に回そう。', '固定された中心を見つけてワイドターン。'],
   },
   ko: {
@@ -70,6 +73,7 @@ export const deskCopy: Record<Language, typeof en> = {
     review: '색 수정', back: '뒤로', seeSteps: '풀이 보기', route: '풀이 순서',
     start: '여기서 시작', learn: '여섯 가지 연습으로 3×3 큐브 익히기',
     collection: '어떤 큐브를 풀까요?', other: '다른 놀이', guide: '가이드',
+    puzzleNames: ['2×2 루빅스 큐브', '3×3 루빅스 큐브', '피라밍크스 퍼즐', '스큐브 큐브', '4×4 루빅스 큐브', '5×5 루빅스 큐브'],
     types: ['꼭짓점 8개로 한 번 돌려 봐요.', '모서리와 꼭짓점을 맞춰 한 층씩 풀어요.', '꼭대기를 돌려 삼각형을 맞춰요.', '꼭짓점을 축으로 절반을 돌려요.', '센터와 에지를 짝짓고 두 층을 돌려요.', '고정 센터를 찾고 두 층 돌리기를 연습해요.'],
   },
   fr: {
@@ -87,6 +91,7 @@ export const deskCopy: Record<Language, typeof en> = {
     review: 'Corriger les couleurs', back: 'Retour', seeSteps: 'Voir la solution', route: 'Étapes de résolution',
     start: 'Commencer ici', learn: 'Apprends à tourner le Rubik’s Cube 3×3 en six exercices',
     collection: 'Quel cube veux-tu résoudre ?', other: 'Autres jeux', guide: 'Guide',
+    puzzleNames: ['Rubik’s Cube 2×2', 'Rubik’s Cube 3×3', 'Pyraminx', 'Skewb', 'Rubik’s Cube 4×4', 'Rubik’s Cube 5×5'],
     types: ['Huit coins. Commence par un tour.', 'Aligne les arêtes et les coins, étage par étage.', 'Tourne les pointes et aligne les triangles.', 'Fais pivoter la moitié du cube autour d’un coin.', 'Forme les centres et les paires d’arêtes. Tourne deux couches.', 'Repère les centres fixes et teste les mouvements larges.'],
   },
 }

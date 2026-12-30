@@ -151,22 +151,22 @@
   .party-coach .coach-sheet { padding-inline: 16px; }
 }
 @media (max-width: 800px) {
-  .party-space { width: min(calc(100% - 22px), 480px); gap: 30px; padding: 4px 0 22px; --cube: clamp(172px, min(51vw, 26svh), 252px); }
-  .party-space .view-tools { margin-top: 6px; }
-  .party-scene .theme-strip { margin-top: 11px; padding: 4px 7px 2px; border-radius: 18px; width: 100%; }
-  .party-space .theme-strip button { font-size: 12px; gap: 4px; }
-  .party-space .theme-strip button > span { width: 34px; border-radius: 10px; padding: 1px; }
+  .party-space { width: min(calc(100% - 12px), 520px); gap: 18px; padding: 2px 0 18px; --cube: clamp(228px, min(72vw, 35svh), 320px); }
+  .party-space .view-tools { margin-top: 2px; }
+  .party-scene .theme-strip { margin-top: 8px; padding: 4px 6px 2px; border-radius: 16px; width: 100%; }
+  .party-space .theme-strip button { font-size: 11.5px; gap: 3px; }
+  .party-space .theme-strip button > span { width: 32px; border-radius: 9px; padding: 1px; }
   .party-coach { padding-top: 0; }
-  .party-coach .coach-sheet { padding: 22px 15px 9px; }
-  .party-coach .fox { width: 72px; left: auto; right: -2px; bottom: calc(100% + 124px); }
-  .party-coach h2 { font-size: 23px; }
-  .party-coach .party-modes button { min-height: 33px; font-size: 14px; }
-  .party-goal { margin: 9px auto 12px; }
-  .party-goal p, .party-recipe p { font-size: 14px; margin-block: 4px; }
-  .party-goal .party-goal-thumb { max-width: 96px; font-size: 12px; border-radius: 15px; padding: 3px 6px 6px; }
-  .party-coach .party-pad .tile-button { font-size: 14px; min-height: 42px; }
-  .party-coach .party-pad[data-small=true] .tile-button { min-height: 49px; font-size: 17px; }
-  .party-album { max-width: 510px; }
+  .party-coach .coach-sheet { padding: 20px 14px 10px; }
+  .party-coach .fox { width: 52px; left: auto; right: 8px; bottom: calc(100% - 22px); }
+  .party-coach h2 { font-size: 22px; }
+  .party-coach .party-modes button { min-height: 34px; font-size: 13.5px; }
+  .party-goal { margin: 8px auto 10px; }
+  .party-goal p, .party-recipe p { font-size: 14px; margin-block: 3px; }
+  .party-goal .party-goal-thumb { max-width: 92px; font-size: 12px; border-radius: 14px; padding: 3px 6px 5px; }
+  .party-coach .party-pad .tile-button { font-size: 14px; min-height: 44px; }
+  .party-coach .party-pad[data-small=true] .tile-button { min-height: 48px; font-size: 17px; }
+  .party-album { max-width: 540px; }
   .party-album ol { grid-template-columns: repeat(3, minmax(0,1fr)); }
   .party-album button { font-size: 14px; }
 }
@@ -197,14 +197,14 @@
   .party-space[data-pinned=true] .cube-stage::before {
     position: absolute;
     content: '';
-    inset: 0 50% -12px;
+    inset: 0 50% -10px;
     width: 100vw;
     transform: translateX(-50%);
     z-index: -1;
     background: var(--back, #cbedfe) var(--scene, url('./art/sky.webp')) 12% 20% / cover;
     box-shadow: 0 6px 16px #163c4929;
   }
-  .party-space .party-coach { margin-top: 30px; }
+  .party-space .party-coach { margin-top: 18px; }
   .party-space .party-team { margin-top: 5px; }
   .party-team button { min-height: 34px; }
   .party-space .party-pad .move-cue { white-space: normal; }
@@ -212,18 +212,18 @@
   .party-coach .party-modes button { flex-shrink: 1; }
 }
 @media (max-width: 800px) and (max-height: 740px) {
-  .party-space { --cube: clamp(130px, 24svh, 176px); }
+  .party-space { --cube: clamp(186px, min(62vw, 30svh), 240px); }
   .party-space .party-goal-thumb { max-width: 80px; }
-  .party-space .party-coach .fox { width: 55px; }
+  .party-space .party-coach .fox { width: 50px; }
   .party-space .party-modes { padding: 2px; }
   .party-space .party-goal { margin: 4px auto 8px; }
 }
 @media (max-width: 800px) {
   .party-space .party-coach {
-    scroll-margin-top: calc(var(--cube) * 1.21 + 80px);
+    scroll-margin-top: calc(var(--cube) * 1.13 + 68px);
     scroll-margin-bottom: 14px;
   }
-  .party-space .party-coach button { scroll-margin-top: calc(var(--cube) * 1.21 + 64px); }
+  .party-space .party-coach button { scroll-margin-top: calc(var(--cube) * 1.13 + 56px); }
   .party-coach .party-steps {
     max-height: 100px;
     overflow-y: auto;

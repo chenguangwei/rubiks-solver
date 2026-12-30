@@ -81,13 +81,13 @@
 @media (max-width:800px) {
   .adventure .quick-solve { display: block; }
   .adventure .quick-solve .solver-actions { display: grid; margin-top: 12px; }
-  .adventure .solve-space { width: min(calc(100% - 20px), 476px); min-height: 0; gap: 16px; padding-top: 2px; --cube: clamp(180px,min(72vw,32svh),330px); }
-  .adventure .solve-space:not([data-surface=setup]) { --cube: clamp(156px,min(62vw,26svh),290px); }
-  .solve-space .cube-island { width: 128%; left: -14%; }
-  .solve-space .view-tools { margin-top: 1px; }
+  .adventure .solve-space { width: min(calc(100% - 12px), 520px); min-height: 0; gap: 12px; padding-top: 0; --cube: clamp(236px,min(78vw,38svh),350px); }
+  .adventure .solve-space:not([data-surface=setup]) { --cube: clamp(210px,min(70vw,33svh),320px); }
+  .solve-space .cube-island { width: 124%; left: -12%; }
+  .solve-space .view-tools { margin-top: 0; }
   .solve-space .view-tools button { flex-shrink: 0; }
-  .solve-space .view-tools span { max-width: calc(100vw - 114px); }
-  .adventure .solver-desk { padding: 10px 14px 13px; border-radius: 21px; }
+  .solve-space .view-tools span { max-width: calc(100vw - 104px); }
+  .adventure .solver-desk { padding: 10px 12px 12px; border-radius: 20px; }
   .solver-desk .desk-title { margin: 0; }
   .adventure .solve-buttons .tile-button, .adventure .solve-buttons button:not(.tile-button) { font-size: 15px; }
   .solver-desk .desk-title h1 { font-size: 18px; }
@@ -187,12 +187,12 @@
   .adventure .playback .text-button { margin-top: 4px; min-height: 36px; }
   .solver-desk .playback .solution { margin-top: 0; }
   .playback .solution > h2 { display: none; }
-  .adventure .solve-space[data-surface=route] { --cube: clamp(160px,min(60vw,25svh),295px); }
+  .adventure .solve-space[data-surface=route] { --cube: clamp(214px,min(72vw,34svh),324px); }
 }
 @media (max-height:730px) and (max-width:800px) {
-  .adventure .solve-space { --cube: clamp(160px, min(60vw,29svh),230px); gap: 10px; }
+  .adventure .solve-space { --cube: clamp(192px, min(66vw,32svh),268px); gap: 8px; }
   .adventure .solve-space[data-surface=setup] .solver-desk > .desk-hint { display: none; }
   .adventure .solve-space .view-tools { margin-top: -3px; }
   .adventure .solve-space .desk-title { margin-bottom: 3px; }
-  .adventure .solver-desk { padding: 7px 12px 12px; }
+  .adventure .solver-desk { padding: 7px 11px 11px; }
 }

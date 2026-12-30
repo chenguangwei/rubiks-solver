@@ -9,7 +9,7 @@ import { deskCopy } from './deskCopy'
 import { CubeNet } from './CubeNet'
 import { parseMove } from './moves'
 import type { ParsedMove } from './moves'
-import { useSeoMetadata } from './seo'
+import { faqHeading, useSeoMetadata } from './seo'
 import type { SeoPage } from './seo'
 import { SEO_ARTICLES } from './seoArticles'
 import { decodeStateFromHash, shareUrl } from './share'
@@ -1590,7 +1590,7 @@ function App() {
           )
         })()}
         {metadata.questions.length > 0 && <section className="help-questions">
-          <h2>{activeTab === 'learn' ? homeQuestionHeading[language] : t('faq.summary')}</h2>
+          <h2>{activeTab === 'learn' ? homeQuestionHeading[language] : faqHeading(seoPageForTab(activeTab, activePuzzleId), activePuzzleId, language)}</h2>
           {metadata.questions.map(({ name, text }) =>
             <details key={name}>
               <summary>{name}<Plus aria-hidden /></summary>
@@ -1673,7 +1673,7 @@ function SeoArticlePage({
 
         <aside className="seo-article-sidebar">
           <section className="seo-article-card panel">
-            <h2>Quick notes</h2>
+            <h2>Key Takeaways</h2>
             <ul>
               {article.highlights.map((highlight) => (
                 <li key={highlight}>{highlight}</li>
@@ -1681,7 +1681,7 @@ function SeoArticlePage({
             </ul>
           </section>
           <section className="seo-article-card panel">
-            <h2>Related pages</h2>
+            <h2>Related Solvers &amp; Cube Guides</h2>
             <div className="seo-link-list">
               {article.related.map((link) => (
                 <a

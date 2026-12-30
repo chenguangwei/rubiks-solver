@@ -399,25 +399,26 @@
   .fox { width: 120px; left: calc(50% - 60px); }
 }
 @media (max-width: 800px) {
-  .adventure { --bar: 116px; }
+  .adventure { --bar: 96px; padding-bottom: 24px; }
+  .adventure:not(.sky-home) { padding-inline: 8px; }
   .adventure .game-header {
     display: grid;
     grid-template-columns: 1fr auto;
-    grid-template-rows: 53px auto;
-    padding-top: 5px;
-    width: min(94%, 520px);
+    grid-template-rows: 44px auto;
+    padding-top: 3px;
+    width: min(calc(100% - 14px), 540px);
     gap: 2px;
   }
-  .game-tools > a, .game-tools > button { height: 40px; min-width: 40px; min-height: 40px; }
-  .game-header .site-brand { font-size: 23px; }
+  .game-tools > a, .game-tools > button { height: 38px; min-width: 38px; min-height: 38px; }
+  .game-header .site-brand { font-size: 21px; }
   .game-header .site-brand a { gap: 5px; }
-  .game-header .site-brand img { width: 34px; }
+  .game-header .site-brand img { width: 30px; }
   .play-space {
-    --cube: clamp(184px, min(59vw, 29svh), 294px);
+    --cube: clamp(232px, min(74vw, 36svh), 336px);
     grid-template-columns: minmax(0, 1fr);
-    width: min(calc(100% - 24px), 470px);
-    padding: 10px 0 25px;
-    gap: 24px;
+    width: min(calc(100% - 12px), 520px);
+    padding: 4px 0 20px;
+    gap: 16px;
   }
   .play-space::before {
     background-position: 8% top;
@@ -433,54 +434,56 @@
     background: linear-gradient(transparent, #cdedff 40%, #effcfa);
     z-index: -1;
   }
-  .view-tools { margin-top: 4px; font-size: 14px; }
-  .view-tools button { min-height: 40px; height: 40px; width: 42px; }
-  .cube-scene { aspect-ratio: 1 / 1.21; }
+  .view-tools { margin-top: 2px; font-size: 13.5px; }
+  .view-tools button { min-height: 38px; height: 38px; width: 40px; }
+  .cube-scene { aspect-ratio: 1 / 1.13; }
+  .cube-shadow { bottom: 10%; height: 13%; }
+  .cube-island { width: 134%; left: -17%; bottom: -1%; }
   .coach-wrap { padding-top: 0; width: 100%; }
-  .coach-sheet { padding: 29px 20px 10px; border-width: 3px; border-radius: 24px; }
-  .coach-sheet::after { border-radius: 16px; inset: 5px; }
-  .fox { width: 84px; left: auto; right: 10px; bottom: calc(100% - 23px); transform: rotate(8deg); }
-  .lesson-badge { padding: 5px 13px; font-size: 14px; }
-  .coach-sheet h2 { font-size: 28px; }
-  .coach-sheet .instruction { font-size: 16px; line-height: 1.45; margin: 8px auto 15px; }
-  .action-pair { gap: 9px; }
-  .play-space .tile-button { min-height: 49px; }
-  .adventure .text-button { font-size: 15px; min-height: 40px; margin-top: 10px; }
-  .coach-extras { margin-top: 11px; }
+  .coach-sheet { padding: 24px 16px 12px; border-width: 3px; border-radius: 22px; }
+  .coach-sheet::after { border-radius: 15px; inset: 5px; }
+  .fox { width: 72px; left: auto; right: 8px; bottom: calc(100% - 20px); transform: rotate(8deg); }
+  .lesson-badge { padding: 4px 13px; font-size: 13.5px; }
+  .coach-sheet h2 { font-size: 25px; }
+  .coach-sheet .instruction { font-size: 15.5px; line-height: 1.42; margin: 6px auto 12px; }
+  .action-pair { gap: 8px; }
+  .play-space .tile-button { min-height: 46px; }
+  .adventure .text-button { font-size: 14.5px; min-height: 38px; margin-top: 8px; }
+  .coach-extras { margin-top: 8px; }
   .coach-extras .text-button { margin: 0; }
-  .adventure .physical-link { margin-top: 16px; font-size: 15px; }
-  .lesson-path, .quick-solve, .adventure .footer-grid { width: min(92%, 540px); }
-  .lesson-path ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 23px 0; }
+  .adventure .physical-link { margin-top: 12px; font-size: 14.5px; }
+  .lesson-path, .quick-solve, .adventure .footer-grid { width: min(calc(100% - 16px), 560px); }
+  .lesson-path ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 0; }
   .lesson-path li:nth-child(3)::after { display: none; }
   .lesson-path button { font-size: 14px; }
   .adventure .seo-resources .seo-link-list { grid-template-columns: 1fr; }
-  .path-heading :is(h1,h2), .quick-solve h2, .desk-title h2 { font-size: 22px; }
+  .path-heading :is(h1,h2), .quick-solve h2, .desk-title h2 { font-size: 21px; }
   .path-heading > span { font-size: 13px; }
-  .solver-desk { padding: 19px 18px; }
-  .desk-title { margin-bottom: 14px; }
+  .solver-desk { padding: 15px 14px; }
+  .desk-title { margin-bottom: 12px; }
   .manual-log { font-size: 14px; }
   .hint-text { font-size: 14px; }
 }
 @media (max-width: 430px) {
-  .game-header .site-brand { font-size: clamp(18px, 5.7vw, 22px); }
+  .game-header .site-brand { font-size: clamp(17px, 5.4vw, 21px); }
   .game-tools { gap: 5px; }
   .game-tools > a { padding-inline: 7px; }
   .view-tools span { padding-inline: 10px; }
-  .coach-sheet { padding-inline: 15px; }
-  .fox { width: 68px; right: 1px; bottom: calc(100% - 17px); }
+  .coach-sheet { padding-inline: 14px; }
+  .fox { width: 62px; right: 2px; bottom: calc(100% - 16px); }
   .speed-controls button.speed { padding: 0 7px; }
 }
 @media (max-width: 370px) {
-  .fox { width: 55px; right: 0; bottom: calc(100% - 21px); }
-  .view-tools { font-size: 13px; }
+  .fox { width: 52px; right: 0; bottom: calc(100% - 18px); }
+  .view-tools { font-size: 12.5px; }
   .view-tools span { padding-inline: 6px; }
   .play-space .action-pair[data-face="F"] button { overflow-wrap: normal; }
 }
 @media (max-height: 710px) and (max-width: 800px) {
-  .play-space { --cube: min(51vw, 26svh); gap: 20px; }
-  .sequence { margin-bottom: 12px; }
+  .play-space { --cube: clamp(192px, min(64vw, 31svh), 258px); gap: 14px; }
+  .sequence { margin-bottom: 10px; }
   .sequence span { line-height: 1.15; }
-  .coach-sheet .instruction { margin: 6px auto 10px; }
+  .coach-sheet .instruction { margin: 5px auto 9px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .adventure:not(.reduce-motion) .fox { animation: greet 540ms ease-out; transform-origin: bottom center; }

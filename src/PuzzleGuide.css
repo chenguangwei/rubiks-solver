@@ -194,45 +194,45 @@
   .demo-path ol { grid-template-columns: repeat(4,minmax(0,1fr)); }
 }
 @media (max-width: 800px) {
-  .puzzle-guide { --guide-height: 72px; }
+  .puzzle-guide { --guide-height: 60px; }
   .guide-puzzles {
     display: grid;
     grid-template-columns: 1fr 1fr 1.45fr 1.12fr 1fr 1fr;
-    max-width: 520px;
-    padding: 5px 0 13px;
+    max-width: 540px;
+    padding: 2px 0 8px;
     gap: 4px;
   }
   .guide-puzzles button {
     flex-direction: column;
-    font-size: clamp(11px, 3.2vw, 14px);
-    line-height: 1.14;
-    border-radius: 13px;
+    font-size: clamp(11px, 3vw, 13.5px);
+    line-height: 1.12;
+    border-radius: 12px;
     padding: 0;
-    gap: 3px;
+    gap: 2px;
   }
-  .guide-puzzles svg { width: 24px; height: 24px; }
+  .guide-puzzles svg { width: 22px; height: 22px; }
   .puzzle-guide .guide-demo {
-    --cube: clamp(158px, min(58vw, 27svh), 274px);
+    --cube: clamp(220px, min(72vw, 35svh), 320px);
     grid-template-columns: minmax(0,1fr);
-    width: min(100%, 470px);
-    gap: 15px;
-    padding: 4px 0 25px;
+    width: min(100%, 520px);
+    gap: 10px;
+    padding: 2px 0 20px;
     min-height: auto;
   }
   .demo-hold { font-size: 12px; padding: 5px 10px; margin-top: 0; border-radius: 14px; }
   .demo-hold svg { width: 16px; height: 16px; }
-  .guide-demo .demo-sheet { padding: 14px 17px 10px; }
+  .guide-demo .demo-sheet { padding: 13px 15px 10px; }
   .demo-sheet h1 { font-size: 14px; }
   .demo-sheet h2 { font-size: 21px; }
   .demo-chapter { margin: 3px 0; }
   .demo-chapter .goal-cube { width: 40px; }
   .demo-sheet p { font-size: 15px; line-height: 1.36; min-height: 0; }
-  .demo-move { min-height: 69px; font-size: 16px; padding: 7px 4px; gap: 2px; margin: 10px auto; }
+  .demo-move { min-height: 66px; font-size: 16px; padding: 7px 4px; gap: 2px; margin: 9px auto; }
   .demo-move > span { font-size: 13px; }
   .demo-controls button, .guide-demo .demo-controls .tile-button { min-height: 44px; }
   .demo-options { margin-top: 8px; }
   .demo-options button { font-size: 14px; min-height: 44px; }
-  .demo-path, .demo-steps { max-width: 540px; padding: 25px 0; }
+  .demo-path, .demo-steps { max-width: 560px; padding: 22px 0; }
   .demo-path ol { margin-top: 14px; gap: 4px; }
   .demo-path button { font-size: 13px; gap: 6px; padding: 8px 2px; }
   .demo-path .goal-cube { width: 40px; }

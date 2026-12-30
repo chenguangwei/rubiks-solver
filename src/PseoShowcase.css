@@ -370,18 +370,35 @@
 }
 
 @media (max-width: 760px) {
+  .pseo-showcase {
+    gap: 26px;
+  }
+  .pseo-geo-lead {
+    padding: 14px 0 4px;
+  }
   .pseo-step-row {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 18px;
+    padding-block: 24px;
   }
   .pseo-step-row.is-flipped .pseo-step-media {
     order: 0;
   }
+  .pseo-step-media {
+    border-radius: 22px;
+    border-width: 4px;
+  }
   .pseo-category-grid {
     grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .pseo-cat-actions a {
+    min-height: 40px;
+    padding: 8px 14px;
   }
   .pseo-pill-cta {
     width: 100%;
     justify-content: space-between;
+    padding: 12px 16px;
   }
 }

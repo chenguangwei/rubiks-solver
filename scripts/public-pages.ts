@@ -4,7 +4,7 @@ import { deskCopy } from '../src/deskCopy'
 import { homeQuestionHeading } from '../src/homeQuestions'
 import { journey, journeyCopy, journeyPath } from '../src/journey'
 import type { PuzzleId } from '../src/puzzles/types'
-import { pageMetadata, type SeoArticlePage, type SeoPage } from '../src/seo'
+import { faqHeading, pageMetadata, type SeoArticlePage, type SeoPage } from '../src/seo'
 import { SEO_ARTICLES } from '../src/seoArticles'
 import { getPseoPageContent, getPuzzleCategories, pseoCategoryHeading, type PseoPageKey } from '../src/pseoContent'
 import { translatedText } from '../src/i18n'
@@ -18,7 +18,7 @@ function entry(page: SeoPage, puzzle: PuzzleId = '333') {
   const mode = searchParams.get('mode')
   const cube = searchParams.get('cube')
   const name = mode ? [mode, cube].filter(Boolean).join('-') : pathname.slice(1) || 'index'
-  return { page, meta, pathname, mode, cube, href: pathname + search, file: name + '.html' }
+  return { page, puzzle, meta, pathname, mode, cube, href: pathname + search, file: name + '.html' }
 }
 
 const home = entry('learn')
@@ -43,7 +43,7 @@ function escape(text: string) {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 }
 
-function render(html: string, { page, meta, cube }: typeof home, base: string) {
+function render(html: string, { page, puzzle, meta, cube }: typeof home, base: string) {
   const title = escape(meta.title)
   const description = escape(meta.description)
   const url = escape(meta.url)
@@ -67,7 +67,7 @@ function render(html: string, { page, meta, cube }: typeof home, base: string) {
       <p>${escape(ui.notes[i])} ${escape(ui.answers[i])}</p>
       ${link(['/?lesson=1', '/?lesson=2', '/?mode=course'][i], ui.ctas[i])}`).join('\n')}
     <h2>${escape(desk.collection)}</h2>
-    <ul>${journey.map((id, i) => `<li>${link(journeyPath(id, false), ui.puzzles[i] + ' solver')}
+    <ul>${journey.map((id, i) => `<li>${link(journeyPath(id, false), desk.puzzleNames[i] + ' Solver')}
       — ${escape(desk.types[i])} ${link(journeyPath(id, true), ui.try)}
       · ${link('/?mode=guide' + (id === '333' ? '' : '&cube=' + id), desk.guide)}</li>`).join('\n')}</ul>` : ''
   const pseoKeys = new Set<PseoPageKey>([
@@ -99,7 +99,7 @@ function render(html: string, { page, meta, cube }: typeof home, base: string) {
     ? (() => {
         const item = SEO_ARTICLES[page as SeoArticlePage]
         return `<p>${escape(item.intro)} ${link(item.primaryCta.href, item.primaryCta.label)}</p>
-          <h2>Key takeaways</h2><ul>${item.highlights.map(h => `<li>${escape(h)}</li>`).join('')}</ul>
+          <h2>Key Takeaways</h2><ul>${item.highlights.map(h => `<li>${escape(h)}</li>`).join('')}</ul>
           ${item.sections.map(s => `<section><h2>${escape(s.title)}</h2><p>${escape(s.body)}</p>${
             s.items ? `<ul>${s.items.map(li => `<li>${escape(li)}</li>`).join('')}</ul>` : ''
           }</section>`).join('\n')}`
@@ -109,7 +109,7 @@ function render(html: string, { page, meta, cube }: typeof home, base: string) {
       <ul>${journey.map(id => `<li><strong>${escape(translatedText('en', `puzzle.${id}.name`))}</strong>: ${
         escape(translatedText('en', `about.puzzle.${id}.body`))
       } ${link(journeyPath(id, false), translatedText('en', 'about.puzzle.solverCta'))}</li>`).join('\n')}</ul>` : ''
-  const faq = meta.questions.length ? `<h2>${page === 'learn' ? escape(homeQuestionHeading.en) : `${escape(meta.heading)} FAQ`}</h2>
+  const faq = meta.questions.length ? `<h2>${page === 'learn' ? escape(homeQuestionHeading.en) : escape(faqHeading(page, puzzle, 'en'))}</h2>
     ${meta.questions.map(({ name, text }) => `<details><summary>${escape(name)}</summary><p>${escape(text)}</p></details>`).join('\n')}` : ''
   const links = pages.filter(item => item.meta.url !== meta.url && !item.cube
       && (page !== 'learn' || !journey.some(id => id === item.page)))

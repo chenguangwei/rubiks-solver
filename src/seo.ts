@@ -497,6 +497,26 @@ const landing = {
   },
 }
 
+export function faqHeading(page: SeoPage, puzzle: PuzzleId, language: Language): string {
+  if (page === 'learn') {
+    return language === 'zh' ? '在线魔方求解器常见问题' : 'Online Rubik’s Cube Solver FAQ'
+  }
+  const idx = journey.indexOf(puzzle)
+  const puzzleName = deskCopy[language].puzzleNames[idx]
+  if (page === 'guide') {
+    return language === 'zh'
+      ? `${puzzleName}教程常见问题`
+      : `${puzzleName} Guide FAQ`
+  }
+  if (page === 'course') {
+    return language === 'zh' ? '三阶魔方七关教程常见问题' : '3×3 Rubik’s Cube 7-Stage Course FAQ'
+  }
+  if (isGame(page)) {
+    return language === 'zh' ? '在线魔方玩法常见问题' : 'Rubik’s Cube Challenge & Party FAQ'
+  }
+  return language === 'zh' ? `${puzzleName}常见问题` : `${puzzleName} FAQ`
+}
+
 export function pageMetadata(page: SeoPage, puzzle: PuzzleId, language: Language) {
   const t = (key: string) => translatedText(language, key)
   const home = landing[language]

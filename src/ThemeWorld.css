@@ -166,8 +166,9 @@
 @media (max-width: 800px) {
   .adventure[data-world]:not([data-world=classic]) .play-space::before { background-size: auto 78%; background-position: 12% top; }
   .adventure[data-world=cosmos] .play-space::before { background-position: 25% top; }
-  .theme-strip button > span { width: 43px; border-radius: 13px; }
-  .adventure .theme-strip button { font-size: 12px; }
+  .adventure[data-world] .theme-stand { width: 118%; left: -9%; height: 22%; bottom: 2%; }
+  .theme-strip button > span { width: 38px; border-radius: 11px; }
+  .adventure .theme-strip button { font-size: 11.5px; gap: 4px; }
 }
 @media (max-width: 480px) {
   .adventure .game-tools > * { height: 36px; min-width: 36px; min-height: 36px; }
