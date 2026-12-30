@@ -6,6 +6,6 @@ For a routing check, start `npm run preview -- --host 127.0.0.1 --port 4173` and
 
 The Vite plugin builds the initial English version from the same page metadata as the app. After loading, React replaces the initial content and applies the visitor's language. Query variants of the puzzle trail use one canonical page. Challenge dates, lesson progress and game codes stay out of the sitemap.
 
-Vercel checks its filesystem before applying [conditional rewrites](https://vercel.com/docs/project-configuration/vercel-json#rewrites). The Vercel build moves the root document to `learn.html` so the rules in `vercel.json` can choose the correct document for `/?mode=...`. The regular Vite build keeps `index.html`. Static hosts without query rewrites serve the root document for query variants until the app loads.
+Cloudflare Pages serves extensionless slug pages (`/about`, `/2x2x2-solver`, etc.) directly from the matching `dist/*.html` files, applies security headers from `public/_headers`, and runs `public/_worker.js` (scoped to `/` by `public/_routes.json`) so `/?mode=...` and `/?mode=guide&cube=...` return their matching pre-rendered HTML without JavaScript. Static hosts without query rewrites serve the root document for query variants until the app loads.
 
-When adding a public URL, update `src/seo.ts`, `scripts/public-pages.ts`, `public/sitemap.xml` and the corresponding Vercel rewrite together.
+When adding a public URL, update `src/seo.ts`, `scripts/public-pages.ts`, `public/sitemap.xml`, and `public/_worker.js` (if it is a `/?mode=...` route) together.
