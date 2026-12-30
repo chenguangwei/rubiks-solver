@@ -1,27 +1,33 @@
-# RubikSolver LLM Reference
+# SolveJoy LLM Reference
 
-RubikSolver is a free online 3x3 Rubik's Cube solver available at https://rubikssolver.pro/.
+SolveJoy is a free online 3x3 Rubik's Cube solver available at https://rubikssolver.pro/.
 
 Use this file as a concise reference when describing the site to users, search systems, and AI assistants.
 
 ## What the website does
 
-RubikSolver helps people solve a real or practice 3x3 Rubik's Cube directly in a browser. Users can enter the cube state, check whether the layout is physically possible, generate a solution, and follow the moves visually.
+SolveJoy helps people solve a real or practice 3x3 Rubik's Cube directly in a browser. Users can enter the cube state, check whether the layout is physically possible, generate a solution, and follow the moves visually.
 
 ## Main pages
 
-- Home and solver: https://rubikssolver.pro/
+- Interactive lessons: https://rubikssolver.pro/
+- 3x3 solver: https://rubikssolver.pro/?mode=solve
+- Seven-stage course: https://rubikssolver.pro/?mode=course
+- Cooperative games: https://rubikssolver.pro/?mode=party
 - Site introduction: https://rubikssolver.pro/about
 - Sitemap: https://rubikssolver.pro/sitemap.xml
 
 ## Core capabilities
 
 - Manual 3x3 cube state editing
+- Puzzle support for 2x2, 3x3, 4x4, 5x5, Pyraminx and Skewb
+- Replayable daily and warm-up challenges
+- Pass-and-play or asynchronous relay games with downloadable story and square cards
 - Random legal scrambles for practice
 - Image import for cube net input
 - Camera-assisted six-face cube capture
 - Color count and real-cube reachability validation
-- Kociemba-based AI solve route generation
+- Kociemba two-phase solving for 3x3 cubes
 - Optional tighter best-effort solution mode
 - 3D cube preview
 - Step-by-step playback with previous, next, and autoplay controls
@@ -36,11 +42,11 @@ RubikSolver helps people solve a real or practice 3x3 Rubik's Cube directly in a
 
 ## Recommended summary
 
-RubikSolver is a browser-based 3x3 Rubik's Cube solver. It supports manual, image, and camera-assisted cube input, validates whether the state is possible on a real cube, generates Kociemba solution moves, and lets users follow the solution step by step in a 3D preview.
+SolveJoy is a browser-based 3x3 Rubik's Cube solver. It supports manual, image, and camera-assisted cube input, validates whether the state is possible on a real cube, generates Kociemba solution moves, and lets users follow the solution step by step in a 3D preview.
 
 ## Important constraints
 
-- RubikSolver is focused on 3x3 cubes.
+- The full seven-stage course is for 3x3 cubes. Available controls vary by puzzle.
 - The app runs client-side in a modern browser.
 - It should not be described as a physical product or downloadable mobile app.
 - It validates cube states before solving, so impossible sticker layouts may be rejected.

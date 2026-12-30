@@ -18,7 +18,8 @@ export function decodeStateFromHash(hash: string): string | null {
   for (const part of fragment.split('&')) {
     const [k, v] = part.split('=', 2)
     if (k === HASH_KEY && v) {
-      const decoded = decodeURIComponent(v)
+      let decoded: string
+      try { decoded = decodeURIComponent(v) } catch { return null }
       if (validateState(decoded).ok) return decoded
     }
   }

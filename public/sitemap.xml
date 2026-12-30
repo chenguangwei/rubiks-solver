@@ -60,4 +60,17 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url><loc>https://rubikssolver.pro/?mode=solve</loc></url>
+  <url><loc>https://rubikssolver.pro/?mode=course</loc></url>
+  <url><loc>https://rubikssolver.pro/?mode=daily</loc></url>
+  <url><loc>https://rubikssolver.pro/?mode=party</loc></url>
+  <url><loc>https://rubikssolver.pro/?mode=blind</loc></url>
+  <url><loc>https://rubikssolver.pro/?mode=lantern</loc></url>
+  <url><loc>https://rubikssolver.pro/?mode=trail</loc></url>
+  <url><loc>https://rubikssolver.pro/?mode=guide</loc></url>
+  <url><loc>https://rubikssolver.pro/?mode=guide&amp;cube=222</loc></url>
+  <url><loc>https://rubikssolver.pro/?mode=guide&amp;cube=444</loc></url>
+  <url><loc>https://rubikssolver.pro/?mode=guide&amp;cube=555</loc></url>
+  <url><loc>https://rubikssolver.pro/?mode=guide&amp;cube=pyraminx</loc></url>
+  <url><loc>https://rubikssolver.pro/?mode=guide&amp;cube=skewb</loc></url>
 </urlset>

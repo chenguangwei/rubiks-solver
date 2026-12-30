@@ -1,0 +1,116 @@
+.move-cue, .move-cue .cue-gesture {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .24em;
+  vertical-align: middle;
+  line-height: 1.18;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.move-cue em { font-style: normal; }
+.move-cue .cue-dot {
+  width: .7em;
+  height: .7em;
+  border-radius: 32%;
+  flex: none;
+  box-shadow: inset 0 0 0 1px #14394736, 0 0 0 1px #ffffffa3;
+}
+.adventure .move-cue .cue-gesture .cue-arrow {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  stroke-width: 3;
+}
+.cue-half::before {
+  content: '180°';
+  font: 650 .92em/1 var(--display);
+}
+.move-cue .cue-code { font: 650 1.05em/1.1 var(--display); }
+.move-cue[data-mode=dual] .cue-code {
+  border-radius: .36em;
+  background: #113a4b10;
+  padding: .15em .33em;
+  font-size: max(.77em, 12px);
+}
+.emerald .move-cue[data-mode=dual] .cue-code { background: #00423336; }
+.move-cue[data-size=detail] { white-space: normal; gap: .42em; }
+.move-cue[data-size=detail] .cue-gesture {
+  gap: .35em;
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.35;
+}
+.case-cue { min-height: 1.6em; margin: 0 auto 10px; }
+
+/* Keep the guide and its notation together whenever a formula wraps. */
+.move-cue[data-size=compact], .move-cue[data-size=compact] .cue-gesture { gap: 2px; }
+.move-cue[data-size=compact] .cue-dot { width: .59em; height: .59em; }
+.move-cue[data-size=compact] .cue-code { background: none; padding: 0; font-size: 1em; }
+.move-cue[data-size=compact] .cue-half::before { font-size: .82em; }
+.adventure .move-strip > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.94em;
+  width: auto;
+  font-size: 14px;
+  padding: 5px 6px;
+}
+.move-strip > span:not(.now, [aria-current]) { box-shadow: inset 0 -1px #00334410; }
+.move-strip .cue-gesture { font-family: 'Nunito Variable', system-ui, sans-serif; }
+.cue-history {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 14px;
+}
+.manual-log > span { flex-shrink: 0; }
+
+/* Make each three-way choice fit the narrowest phones in all five languages. */
+.adventure .cue-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.adventure .cue-choices .tile-button { display: flex; padding: 6px 2px; font-size: 16px; }
+.cue-choices .move-cue { flex-direction: column; gap: 2px; }
+.cue-choices .move-cue[data-mode=pro] { font-size: 20px; }
+.cue-choices .move-cue .cue-code { background: none; padding: 0; font-size: 14px; }
+.cue-choices .move-cue[data-mode=pro] .cue-code { font-size: inherit; }
+.cue-choices .move-cue[data-direction=half] .cue-dot { display: none; }
+.cue-choices .move-cue .cue-gesture { gap: 3px; }
+
+/* Six stable columns so the inverse always sits under the same colored center. */
+.move-pad {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  text-align: center;
+}
+.move-pad > b { font-size: 13px; line-height: 1.25; font-weight: 850; }
+.move-pad > b i {
+  display: block;
+  height: 6px;
+  width: 72%;
+  margin: 0 auto 4px;
+  box-shadow: inset 0 0 0 1px #16324126;
+  border-radius: 9px;
+}
+.move-pad button { padding: 3px 0; border-radius: 11px; }
+.move-pad .move-cue { font-size: 17px; }
+.move-pad .move-cue .cue-label, .move-pad .move-cue .cue-dot { display: none; }
+.move-pad .move-cue[data-mode=dual] { flex-direction: column; gap: 0; }
+.move-pad .move-cue[data-mode=dual] .cue-code { font-size: 13px; }
+.move-pad .cue-half { display: inline-grid; align-items: center; height: 1.15em; }
+.adventure .move-pad-note { font-size: 13px; line-height: 1.4; font-weight: 750; margin: 8px 0; color: var(--muted); }
+@media (max-width: 430px) {
+  .adventure .move-strip > span { font-size: 13px; padding-inline: 4px; }
+  .adventure .cue-choices .tile-button { font-size: 14px; }
+  .move-pad { gap: 4px; }
+  .move-pad > b { font-size: 12px; }
+  .cue-history { font-size: 13px; }
+}
+@media (max-width: 370px) {
+  .adventure .cue-choices .tile-button { font-size: 13px; }
+  .cue-choices .move-cue .cue-dot { display: none; }
+  .move-pad > b { font-size: 11px; }
+}

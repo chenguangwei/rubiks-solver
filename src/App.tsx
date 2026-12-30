@@ -1,23 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ChangeEvent, CSSProperties } from 'react'
-import { Cube3D } from './Cube3D'
-import { FACE_COLORS, FACES, SOLVED_STATE, validateState } from './cube'
+import { appPath, routePath } from './appPath'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { FACES, SOLVED_STATE, setSticker, validateState } from './cube'
 import type { Face } from './cube'
 import { LANGUAGE_OPTIONS, useI18n } from './i18n'
-import { loadImageToBuffer } from './imageLoader'
-import { parseMove, stickerIndicesForFace } from './moves'
+import { homeQuestionHeading } from './homeQuestions'
+import { deskCopy } from './deskCopy'
+import { CubeNet } from './CubeNet'
+import { parseMove } from './moves'
 import type { ParsedMove } from './moves'
-import { parseNet } from './parser'
 import { useSeoMetadata } from './seo'
 import type { SeoPage } from './seo'
 import { decodeStateFromHash, shareUrl } from './share'
-import { MiniCubeSolverPage } from './MiniCubeSolverPage'
-import { Cube444SolverPage } from './Cube444SolverPage'
-import { Cube555SolverPage } from './Cube555SolverPage'
-import { PatternPuzzleSolverPage } from './PatternPuzzleSolverPage'
+import { SocialDialog } from './SocialShare'
 import { getPuzzleDefinition, LIVE_PUZZLE_IDS } from './puzzles/catalog'
-import { pyraminxAdapter } from './puzzles/pyraminx'
-import { skewbAdapter } from './puzzles/skewb'
 import type { PuzzleId } from './puzzles/types'
 import {
   applyMoves,
@@ -32,6 +28,40 @@ import {
 } from './solver'
 import './App.css'
 import CameraScanner from './CameraScanner'
+import { BookOpen, Box, ChevronDown, Info, Palette, Plus, Route, Settings, UsersRound, Star, Trophy, Volume2, VolumeX } from 'lucide-react'
+import { MoveCue } from './MoveCue'
+import { partyLabels } from './partyLabels'
+import { decodeRelay, encodeRelay, type Relay } from './party'
+import { ThemeStrip } from './ThemeWorld'
+import { CubeThemeContext, NotationContext, cubeThemes, notations, readPreference, rememberPreference } from './themes'
+import { courseLabels } from './courseLabels'
+import { lessonCopy } from './lessonCopy'
+import { lessons, initialCube, linkedLesson } from './lessons'
+import { LessonBoard, CubeStage } from './LessonBoard'
+import { ManualTurns, NetImport, PaintTools, SolveActions, SolveDesk } from './SolveDesk'
+import logo from './art/logo.svg'
+import '@fontsource-variable/fredoka'
+import '@fontsource-variable/nunito'
+import './Adventure.css'
+import './ThemeWorld.css'
+import { Explore, GameTabs, PuzzleIcon, PuzzleStrip, Walkthrough } from './Hub'
+import { initialTrail, journeyCopy, journeyPath } from './journey'
+import './Hub.css'
+import './Workspace.css'
+
+// The lesson cube only needs projection math. Defer WebGL and the other
+// puzzles' solving engines until a player opens the corresponding tool.
+const BlindGame = lazy(() => import('./BlindGame').then(m => ({ default: m.BlindGame })))
+const LanternGame = lazy(() => import('./LanternGame').then(m => ({ default: m.LanternGame })))
+const TrailGame = lazy(() => import('./TrailGame').then(m => ({ default: m.TrailGame })))
+const PartyBoard = lazy(() => import('./PartyBoard').then(m => ({ default: m.PartyBoard })))
+const PuzzleGuide = lazy(() => import('./PuzzleGuide'))
+const CourseBoard = lazy(() => import('./CourseBoard').then(m => ({ default: m.CourseBoard })))
+const Cube3D = lazy(() => import('./Cube3D').then(m => ({ default: m.Cube3D })))
+const MiniCubeSolverPage = lazy(() => import('./MiniCubeSolverPage').then(m => ({ default: m.MiniCubeSolverPage })))
+const Cube444SolverPage = lazy(() => import('./Cube444SolverPage').then(m => ({ default: m.Cube444SolverPage })))
+const Cube555SolverPage = lazy(() => import('./Cube555SolverPage').then(m => ({ default: m.Cube555SolverPage })))
+const PatternSolver = lazy(() => import('./PatternPuzzleSolverPage').then(m => ({ default: m.PatternSolver })))
 
 type SolverStatus = 'initializing' | 'ready'
 type SolveError = { message: string }
@@ -39,6 +69,13 @@ type PlaySpeed = 'slow' | 'normal' | 'fast'
 type SolveMode = 'fast' | 'tight'
 type TightInfo = { baseline: number; current: number }
 type WorkspaceTab =
+  | 'learn'
+  | 'daily'
+  | 'course'
+  | 'party'
+  | 'blind'
+  | 'lantern'
+  | 'trail'
   | 'scan'
   | 'mini2x2'
   | 'revenge4x4'
@@ -54,18 +91,18 @@ type WorkspaceTab =
   | 'how2x2'
   | 'how4x4'
   | 'cubeStats'
-type SolveSurface = 'setup' | 'manual' | 'ai'
+type SolveSurface = 'setup' | 'import' | 'manual' | 'ai' | 'paint'
 type LearningStage = 'Cross' | 'F2L' | 'OLL' | 'PLL'
 type LearningSubTab = 'Overview' | 'Cases' | 'Moves' | 'Tips'
 type ChallengeMode = 'Speed' | 'No Hint' | 'Daily' | 'Random'
-type UtilityPanel = 'help' | 'settings' | null
+type UtilityPanel = 'themes' | 'help' | 'settings' | null
 type ThemePreference = 'light' | 'focus'
 type UserLevel = 'newcomer' | 'learner' | 'advanced' | 'player'
 
 const SPEED_MS: Record<PlaySpeed, number> = {
   slow: 1500,
   normal: 700,
-  fast: 300,
+  fast: 500,
 }
 
 /** Soft deadline in the worker — between calls, stop trying to tighten further. */
@@ -112,11 +149,7 @@ const SEO_PAGE_BY_ARTICLE_TAB: Record<SeoArticleTab, SeoPage> = {
   cubeStats: 'cubeStats',
 }
 
-const PRIMARY_TABS: readonly { id: WorkspaceTab; labelKey: string }[] = [
-  { id: 'scan', labelKey: 'tabs.scan' },
-  { id: 'steps', labelKey: 'tabs.steps' },
-  { id: 'about', labelKey: 'tabs.about' },
-]
+const LESSON_STARS = 'rubiks-solver:lesson-stars'
 
 const SOLVER_NAV_ITEMS: readonly {
   id: SolverWorkspaceTab
@@ -131,8 +164,6 @@ const SOLVER_NAV_ITEMS: readonly {
 ]
 
 const GUIDE_PUZZLE_IDS = LIVE_PUZZLE_IDS
-const GUIDE_STEP_IDS = ['setup', 'entry', 'solve', 'playback'] as const
-const GUIDE_FACT_IDS = ['scope', 'entry', 'notation'] as const
 const ABOUT_PUZZLE_FACT_IDS = ['entry', 'solve', 'playback'] as const
 
 type SeoArticle = {
@@ -203,7 +234,7 @@ const SEO_ARTICLES: Record<SeoArticleTab, SeoArticle> = {
     ],
     related: [
       { label: 'Read the 4x4 guide', href: '/how-to-solve-a-4x4-rubiks-cube', target: 'how4x4' },
-      { label: 'Try the 3x3 solver', href: '/', target: 'scan' },
+      { label: 'Try the 3x3 solver', href: '/?mode=solve', target: 'scan' },
     ],
   },
   how4x4: {
@@ -243,14 +274,14 @@ const SEO_ARTICLES: Record<SeoArticleTab, SeoArticle> = {
         ],
       },
       {
-        title: 'Use RubikSolver honestly',
+        title: 'Use SolveJoy honestly',
         body:
           'The 4x4 page is a known-history practice solver. It can replay generated scrambles and tracked manual histories, but it does not claim arbitrary 4x4 state solving.',
       },
     ],
     related: [
       { label: 'Open the 2x2 guide', href: '/how-to-solve-a-2x2-rubiks-cube', target: 'how2x2' },
-      { label: 'Try the 3x3 solver', href: '/', target: 'scan' },
+      { label: 'Try the 3x3 solver', href: '/?mode=solve', target: 'scan' },
     ],
   },
   cubeStats: {
@@ -260,7 +291,7 @@ const SEO_ARTICLES: Record<SeoArticleTab, SeoArticle> = {
       'There is no single official live count of how many people can solve a Rubik\'s Cube, so published numbers should be treated as estimates rather than precise measurements.',
     primaryCta: {
       label: 'Try the 3x3 solver',
-      href: '/',
+      href: '/?mode=solve',
       target: 'scan',
     },
     highlights: [
@@ -348,37 +379,6 @@ const LEARNING_CASES = [
   },
 ] as const
 
-const BEGINNER_TUTORIAL = [
-  {
-    id: 'cross',
-    titleKey: 'tutorial.cross.title',
-    bodyKey: 'tutorial.cross.body',
-    formula: "F R U R' U' F'",
-    colors: ['D', 'D', 'D', 'D'] as Face[],
-  },
-  {
-    id: 'f2l',
-    titleKey: 'tutorial.f2l.title',
-    bodyKey: 'tutorial.f2l.body',
-    formula: "U R U' R'",
-    colors: ['F', 'R', 'F', 'R'] as Face[],
-  },
-  {
-    id: 'oll',
-    titleKey: 'tutorial.oll.title',
-    bodyKey: 'tutorial.oll.body',
-    formula: "F R U R' U' F'",
-    colors: ['U', 'U', 'U', 'U'] as Face[],
-  },
-  {
-    id: 'pll',
-    titleKey: 'tutorial.pll.title',
-    bodyKey: 'tutorial.pll.body',
-    formula: "R U R' F' R U R' U' R' F R2 U' R'",
-    colors: ['R', 'B', 'L', 'F'] as Face[],
-  },
-] as const
-
 const LS_PRODUCT_HISTORY = 'rubiks-solver:product-history'
 const LS_PRODUCT_PB = 'rubiks-solver:product-challenge-pb'
 const LS_PRODUCT_RECORDS = 'rubiks-solver:product-challenge-records'
@@ -453,12 +453,21 @@ function countFaces(input: string): Record<Face, number> {
 
 function readInitialState(): string {
   if (typeof window === 'undefined') return SOLVED_STATE
-  return decodeStateFromHash(window.location.hash) ?? SOLVED_STATE
+  return decodeStateFromHash(window.location.hash) ?? initialCube
+}
+
+function guidePath(id: PuzzleId) {
+  return appPath('/?mode=guide' + (id === '333' ? '' : '&cube=' + id))
+}
+
+function linkedGuide() {
+  const id = new URLSearchParams(window.location.search).get('cube')
+  return LIVE_PUZZLE_IDS.find(p => p === id) ?? '333'
 }
 
 function readInitialTab(): WorkspaceTab {
   if (typeof window === 'undefined') return 'scan'
-  const pathname = window.location.pathname.replace(/\/+$/, '')
+  const pathname = routePath(window.location.pathname)
   if (pathname === '/about') return 'about'
   const matchedArticle = (Object.keys(SEO_ARTICLE_ROUTES) as SeoArticleTab[]).find((id) => {
     return SEO_ARTICLE_ROUTES[id].replace(/\/+$/, '') === pathname
@@ -468,11 +477,26 @@ function readInitialTab(): WorkspaceTab {
     const route = getPuzzleDefinition(id).route.replace(/\/+$/, '')
     return route === pathname
   })
-  if (matchedPuzzle) return SOLVER_TAB_BY_PUZZLE_ID[matchedPuzzle]
-  return 'scan'
+  if (matchedPuzzle && matchedPuzzle !== '333') return SOLVER_TAB_BY_PUZZLE_ID[matchedPuzzle]
+  const mode = new URLSearchParams(window.location.search).get('mode')
+  if (mode === 'party' || mode === 'blind' || mode === 'lantern' || mode === 'trail') return mode
+  if (mode === 'course') return 'course'
+  if (mode === 'guide') return 'steps'
+  if (mode === 'daily') return 'daily'
+  if (mode === 'solve' || decodeStateFromHash(window.location.hash)) return 'scan'
+  return 'learn'
 }
 
-function pathForTab(tab: WorkspaceTab): string {
+function pathForTab(tab: WorkspaceTab) {
+  return appPath(routeForTab(tab))
+}
+
+function routeForTab(tab: WorkspaceTab): string {
+  if (tab === 'scan') return '/?mode=solve'
+  if (tab === 'party' || tab === 'blind' || tab === 'lantern' || tab === 'trail') return '/?mode=' + tab
+  if (tab === 'course') return '/?mode=course'
+  if (tab === 'steps') return '/?mode=guide'
+  if (tab === 'daily') return '/?mode=daily'
   if (tab === 'about') return '/about'
   if (isSeoArticleTab(tab)) return SEO_ARTICLE_ROUTES[tab]
   if (tab in PUZZLE_ID_BY_SOLVER_TAB) {
@@ -482,9 +506,23 @@ function pathForTab(tab: WorkspaceTab): string {
 }
 
 function seoPageForTab(tab: WorkspaceTab, activePuzzleId: PuzzleId): SeoPage {
+  if (tab === 'steps') return 'guide'
   if (tab === 'about') return 'about'
   if (isSeoArticleTab(tab)) return SEO_PAGE_BY_ARTICLE_TAB[tab]
+  if (tab === 'learn' || tab === 'course' || tab === 'party' || tab === 'daily'
+    || tab === 'blind' || tab === 'lantern' || tab === 'trail') return tab
   return activePuzzleId
+}
+
+function readParty(): Relay {
+  const hash = typeof window === 'undefined' ? '' : window.location.hash
+  return decodeRelay(hash.match(/^#play=(.*)$/)?.[1] ?? '') ?? {
+    level: 0, players: 1, moves: [], theme: readPreference('party-skin', cubeThemes) ?? 'plush',
+  }
+}
+
+function partyPath(game: Relay) {
+  return pathForTab('party') + '#play=' + encodeRelay(game)
 }
 
 function App() {
@@ -493,7 +531,10 @@ function App() {
   const [solverStatus, setSolverStatus] = useState<SolverStatus>(
     isSolverReady() ? 'ready' : 'initializing',
   )
-  const [parseError, setParseError] = useState<string | null>(null)
+  const desk = deskCopy[language]
+  const [flatPaint, setFlatPaint] = useState(false)
+  const [paintColor, setPaintColor] = useState<Face | null>('U')
+  const [paintHistory, setPaintHistory] = useState<string[]>([])
   const [moves, setMoves] = useState<string[] | null>(null)
   const [solveMode, setSolveMode] = useState<SolveMode | null>(null)
   const [tightInfo, setTightInfo] = useState<TightInfo | null>(null)
@@ -503,16 +544,24 @@ function App() {
   const [autoPlay, setAutoPlay] = useState(false)
   const [playSpeed, setPlaySpeed] = useState<PlaySpeed>('normal')
   const [shareFeedback, setShareFeedback] = useState<string | null>(null)
-  const [shareCard, setShareCard] = useState<{ url: string; copied: boolean } | null>(null)
+  const [shareCard, setShareCard] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(readInitialTab)
-  const [guidePuzzleId, setGuidePuzzleId] = useState<PuzzleId>(() => puzzleIdForTab(readInitialTab()) ?? '333')
+  const [guidePuzzleId, setGuidePuzzleId] = useState<PuzzleId>(() => activeTab === 'steps' ? linkedGuide() : puzzleIdForTab(activeTab) ?? '333')
   const [utilityPanel, setUtilityPanel] = useState<UtilityPanel>(null)
   const [solverMenuOpen, setSolverMenuOpen] = useState(false)
   const [themePreference, setThemePreference] = useState<ThemePreference>('light')
-  const [editMessage, setEditMessage] = useState<string | null>(null)
+  const copy = lessonCopy[language]
+  const [cleared, setCleared] = useState(() => {
+    const stars = readStringArray(LESSON_STARS)
+    return lessons.map((_, i) => i).filter(i => stars.includes(String(i)))
+  })
+  const [level, setLevel] = useState(() => linkedLesson(window.location.search)
+    ?? Math.max(0, lessons.findIndex((_, i) => !cleared.includes(i))))
+  const [lessonAttempt, setLessonAttempt] = useState(0)
+  const [sound, setSound] = useState(false)
   const [userLevel, setUserLevel] = useState<UserLevel>('newcomer')
   const [showNotation, setShowNotation] = useState(true)
-  const [reducedMotion, setReducedMotion] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   const [manualMoves, setManualMoves] = useState<string[]>([])
   const [feedback, setFeedback] = useState<'correct' | 'error' | 'repairable' | null>(null)
   const [learningStage, setLearningStage] = useState<LearningStage>('F2L')
@@ -535,9 +584,28 @@ function App() {
   })
   const [showScanner, setShowScanner] = useState(false)
 
-  const activePuzzleId = puzzleIdForTab(activeTab) ?? guidePuzzleId
+  const [courseInput, setCourseInput] = useState<string>()
+  const [skin, setSkin] = useState(() => readPreference('skin', cubeThemes) ?? 'classic')
+  const [notation, setNotation] = useState(() => readPreference('notation', notations) ?? 'dual')
+  const [party, setParty] = useState(readParty)
+  const [partyVersion, setPartyVersion] = useState(0)
+  const partyUi = partyLabels[language]
+  const hub = journeyCopy[language]
+  const [trailId, setTrailId] = useState<PuzzleId>(initialTrail)
+  const blindProgress = useRef('')
+  const inParty = activeTab === 'party'
+  const teamPage = activeTab === 'party' || activeTab === 'blind' || activeTab === 'lantern' ? activeTab : null
+  const solverId = puzzleIdForTab(activeTab)
+  const world = inParty ? party.theme : activeTab === 'blind' ? 'cosmos' : activeTab === 'lantern' ? 'lunar' : skin
+  function updateParty(next: Relay) {
+    setParty(next)
+    window.history.replaceState(null, '', partyPath(next))
+  }
+  const inCourse = activeTab === 'course'
+  const learning = activeTab === 'learn' || activeTab === 'daily' || inCourse || !!teamPage || activeTab === 'trail'
+  const activePuzzleId = activeTab === 'trail' ? trailId : learning ? '333' : solverId ?? guidePuzzleId
 
-  useSeoMetadata(language, seoPageForTab(activeTab, activePuzzleId))
+  const metadata = useSeoMetadata(seoPageForTab(activeTab, activePuzzleId), activePuzzleId)
 
   const describeMoveText = (move: ParsedMove) => {
     const face = t(`face.name.${move.face}`)
@@ -548,17 +616,6 @@ function App() {
 
   useEffect(() => {
     initSolver().then(() => setSolverStatus('ready'))
-  }, [])
-
-  useEffect(() => {
-    function handlePopState() {
-      const nextTab = readInitialTab()
-      setActiveTab(nextTab)
-      const nextPuzzleId = puzzleIdForTab(nextTab)
-      if (nextPuzzleId) setGuidePuzzleId(nextPuzzleId)
-    }
-    window.addEventListener('popstate', handlePopState)
-    return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
   // stateRef tracks the latest committed state so async solve handlers can
@@ -573,15 +630,16 @@ function App() {
     solveBusyRef.current = solveBusy
   }, [solveBusy])
 
-  const timerActive =
+  const timerActive = activeTab === 'solve' && (
     (solveStartedAt !== null && solveFinishedAt === null) || challengeStartedAt !== null
+  )
   useEffect(() => {
     if (!timerActive) return
     const id = window.setInterval(() => setCurrentTime(nowMs()), 1000)
     return () => window.clearInterval(id)
   }, [timerActive])
 
-  function setStateAndClearMoves(next: string) {
+  const setStateAndClearMoves = useCallback((next: string) => {
     // If a solve is in flight when the cube state changes (random scramble,
     // reset, sticker edit, paste, drop), cancel the pending request.
     // The worker will discard the result when it eventually finishes.
@@ -596,7 +654,6 @@ function App() {
     setSolveMode(null)
     setTightInfo(null)
     setSolveError(null)
-    setParseError(null)
     setStepIndex(0)
     setAutoPlay(false)
     setActiveTab('scan')
@@ -606,20 +663,50 @@ function App() {
     setReplayIndex(0)
     setSolveSurface('setup')
     setFeedback(null)
-    setEditMessage(null)
     setPracticeMessage(null)
     setPracticeCaseId(null)
-  }
+  }, [])
+
+  useEffect(() => {
+    function handlePopState() {
+      const nextTab = readInitialTab()
+      if (nextTab === 'learn') {
+        const lesson = linkedLesson(window.location.search)
+        if (lesson !== undefined) setLevel(lesson)
+      }
+      if (nextTab === 'daily' || nextTab === 'learn') setLessonAttempt(v => v + 1)
+      if (nextTab === 'steps') setGuidePuzzleId(linkedGuide())
+      if (nextTab === 'trail') setTrailId(initialTrail())
+      if (nextTab === 'party') {
+        setParty(readParty())
+        setPartyVersion(v => v + 1)
+      }
+      const shared = decodeStateFromHash(window.location.hash)
+      if (shared && nextTab === 'scan') setStateAndClearMoves(shared)
+      setCourseInput(undefined)
+      setActiveTab(nextTab)
+      setAutoPlay(false)
+      setShareCard(null)
+      setSolverMenuOpen(false)
+      setUtilityPanel(null)
+      const nextPuzzleId = puzzleIdForTab(nextTab)
+      if (nextPuzzleId) setGuidePuzzleId(nextPuzzleId)
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [setStateAndClearMoves])
 
   // Keyboard nav through the solution.
   useEffect(() => {
-    if (!moves) return
+    if (!moves?.length || (activeTab !== 'scan' && activeTab !== 'solve') || showScanner || utilityPanel) return
     function onKey(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null
       if (
         target &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          (target.tagName === 'BUTTON' && e.key === ' ') ||
           target.isContentEditable)
       ) {
         return
@@ -639,7 +726,7 @@ function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [moves])
+  }, [moves, activeTab, showScanner, utilityPanel])
 
   // Auto-play tick.
   useEffect(() => {
@@ -659,7 +746,6 @@ function App() {
   const displayState = moves ? applyMoves(state, moves.slice(0, stepIndex)) : state
   const upcomingMove =
     moves && stepIndex < moves.length ? parseMove(moves[stepIndex]) : null
-  const highlight = upcomingMove ? stickerIndicesForFace(upcomingMove.face) : []
 
   async function solveFastForState(
     requestState: string,
@@ -679,7 +765,7 @@ function App() {
       if (stateRef.current !== requestState) return
       setMoves(result)
       setSolveMode('fast')
-      setSolveSurface('ai')
+      setSolveSurface(result.length ? 'ai' : 'setup')
       if (!options.stayOnCurrentTab) setActiveTab('solve')
       const startedAt = nowMs()
       setCurrentTime(startedAt)
@@ -697,60 +783,6 @@ function App() {
 
   async function handleSolveFast() {
     await solveFastForState(state, { stayOnCurrentTab: activeTab === 'scan' })
-  }
-
-  function handleManualSolveStart() {
-    setSolveSurface('manual')
-    setActiveTab('scan')
-    setMoves(null)
-    setSolveMode(null)
-    setStepIndex(0)
-    setAutoPlay(false)
-    setEditMessage('Manual solve mode is active. Use the turn buttons to restore the cube.')
-    setFeedback('correct')
-  }
-
-  async function handleImageImport(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0]
-    event.currentTarget.value = ''
-    if (!file) return
-
-    setParseError(null)
-    try {
-      const image = await loadImageToBuffer(file)
-      const result = parseNet(image)
-      if (!result.ok) {
-        setParseError(result.reason)
-        setFeedback('error')
-        setEditMessage(`Image import failed: ${result.reason}.`)
-        return
-      }
-
-      const nextValidation = validateState(result.state)
-      if (!nextValidation.ok) {
-        setParseError(nextValidation.reason)
-        setFeedback('error')
-        setEditMessage(`Image import failed: ${nextValidation.reason}.`)
-        return
-      }
-      if (!isReachableState(result.state)) {
-        const reason = 'Imported stickers do not form a physically reachable 3x3 cube.'
-        setParseError(reason)
-        setFeedback('error')
-        setEditMessage(`Image import failed: ${reason}`)
-        return
-      }
-
-      setStateAndClearMoves(result.state)
-      setFeedback('correct')
-      setEditMessage('Image imported. Solving automatically.')
-      await solveFastForState(result.state, { stayOnCurrentTab: true })
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err)
-      setParseError(message)
-      setFeedback('error')
-      setEditMessage(`Image import failed: ${message}.`)
-    }
   }
 
   async function handleSolveTight() {
@@ -806,7 +838,7 @@ function App() {
       if (stateRef.current !== requestState) return
       setMoves(result)
       setSolveMode('tight')
-      setActiveTab('solve')
+      setSolveSurface(result.length ? 'ai' : 'setup')
       const startedAt = nowMs()
       setCurrentTime(startedAt)
       setSolveStartedAt(startedAt)
@@ -842,21 +874,20 @@ function App() {
     initSolver().then(() => setSolverStatus('ready'))
   }
 
-  async function copyShareUrl(url: string) {
-    try {
-      await navigator.clipboard.writeText(url)
-      setShareCard({ url, copied: true })
-      setShareFeedback(null)
-    } catch {
-      setShareCard({ url, copied: false })
-    }
+  function shareCube(cube: string) {
+    setAutoPlay(false)
+    setShareCard(cube)
   }
 
-  async function handleShare() {
-    const url = shareUrl(state)
-    setShareCard({ url, copied: false })
-    await copyShareUrl(url)
-    if (activeTab === 'scan') setEditMessage(t('share.editReady'))
+  async function copyCurrentLink(cube: string) {
+    try {
+      await navigator.clipboard.writeText(shareUrl(cube, window.location.origin + import.meta.env.BASE_URL))
+      setShareFeedback(t('share.copied'))
+      window.setTimeout(() => setShareFeedback(null), 2500)
+    } catch {
+      shareCube(cube)
+    }
+    setUtilityPanel(null)
   }
 
   function manualSetStep(next: number) {
@@ -876,15 +907,22 @@ function App() {
 
   const noHintChallengeActive = challengeStartedAt !== null && challengeMode === 'No Hint'
   const showStepMode =
-    (activeTab === 'solve' || activeTab === 'steps') &&
+    activeTab === 'solve' &&
     !!moves &&
     moves.length > 0 &&
     !noHintChallengeActive
   const isProductPage = activeTab === 'challenge' || activeTab === 'replay' || activeTab === 'profile'
   const faceCounts = countFaces(state)
+  const repairMessage = !validation.ok
+    ? FACES.some(f => faceCounts[f] !== 9) ? desk.balance + ' ' +
+      FACES.filter(f => faceCounts[f] !== 9).map(f => t('face.color.' + f) + ' ' + faceCounts[f] + '/9').join(' · ') : desk.centers
+    : desk.invalid
   const hasRepairSuggestion = !validation.ok && state.length === 54
   const canRequestSolve = canSolve && !noHintChallengeActive
   const validationOk = validation.ok && reachable
+  const manualComplete = solveSurface === 'manual' && [...state].every(
+    (color, i) => color === state[Math.floor(i / 9) * 9 + 4],
+  )
   const validationMessage = !validation.ok
     ? t('validation.invalid', { reason: validation.reason })
     : !reachable
@@ -897,26 +935,37 @@ function App() {
   const solvedPercent = moves?.length
     ? Math.round((Math.min(stepIndex, moves.length) / moves.length) * 100)
     : validation.ok
-      ? 42
+      ? Math.round([...state].filter((face, i) => face === state[9 * Math.floor(i / 9) + 4]).length * 100 / 54)
       : 0
-  const currentMoveText = moves && stepIndex < moves.length ? moves[stepIndex] : null
   const aiRouteVisible = !!moves && moves.length > 0 && !noHintChallengeActive
+  const solveStage = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // File pickers can scroll the focused input into the middle of the screen.
+    const stage = solveStage.current
+    if (aiRouteVisible && stage && stage.getBoundingClientRect().top < 0) {
+      stage.scrollIntoView({ block: 'start' })
+    }
+  }, [aiRouteVisible])
   const solveElapsedSeconds =
     solveStartedAt === null
       ? 0
       : Math.max(0, Math.round(((solveFinishedAt ?? currentTime) - solveStartedAt) / 1000))
   function handleRandomScramble() {
+    switchTab('scan')
     const next = randomState()
     setStateAndClearMoves(next)
     setSolveSurface('setup')
-    setEditMessage('Random legal scramble loaded. Choose Manual Solve or AI Solve below.')
   }
 
   function handleResetScan() {
     setStateAndClearMoves(SOLVED_STATE)
+    if (solveSurface === 'paint') {
+      setPaintHistory(steps => [...steps.slice(-53), state])
+      setSolveSurface('paint')
+    }
   }
 
-  function handleManualMove(face: Face) {
+  function handleManualMove(face: string, undo = false) {
     try {
       if (practiceCaseId) {
         const caseData = LEARNING_CASES.find(c => c.case_id === practiceCaseId)
@@ -936,7 +985,7 @@ function App() {
       setMoves(null)
       setSolveMode(null)
       setStepIndex(0)
-      setManualMoves((items) => [...items, face])
+      setManualMoves((items) => undo ? items.slice(0, -1) : [...items, face])
       setSolveSurface('manual')
       setFeedback(validateState(next).ok ? 'correct' : 'error')
       if (practiceCaseId) {
@@ -984,17 +1033,31 @@ function App() {
     window.setTimeout(() => setShareFeedback(null), 2500)
   }
 
-  function switchTab(tab: WorkspaceTab) {
+  function choosePuzzle(id: PuzzleId, play: boolean) {
+    if (play) setTrailId(id)
+    switchTab(play ? 'trail' : SOLVER_TAB_BY_PUZZLE_ID[id], id)
+  }
+
+  function switchTab(tab: WorkspaceTab, trailPuzzle = trailId, guide = activePuzzleId) {
+    setCourseInput(undefined)
+    setUtilityPanel(null)
+    setAutoPlay(false)
+    setShareCard(null)
+    setSolveError(null)
+    if (document.documentElement.scrollTop > 0) window.scrollTo(0, 0)
     const nextPuzzleId = puzzleIdForTab(tab)
     if (nextPuzzleId) setGuidePuzzleId(nextPuzzleId)
-    if (tab === 'steps') setGuidePuzzleId(activePuzzleId)
+    if (tab === 'steps') setGuidePuzzleId(guide)
     setActiveTab(tab)
     setSolverMenuOpen(false)
     if (typeof window !== 'undefined') {
-      const nextPath = pathForTab(tab)
-      if (window.location.pathname !== nextPath) {
-        const hash = tab === 'about' ? '' : window.location.hash
-        window.history.pushState(null, '', `${nextPath}${hash}`)
+      if (activeTab === 'blind') blindProgress.current = window.location.hash
+      const nextPath = tab === 'party' ? partyPath(party)
+        : tab === 'blind' ? pathForTab(tab) + blindProgress.current
+        : tab === 'steps' ? guidePath(guide)
+        : tab === 'trail' ? appPath(journeyPath(trailPuzzle, true)) : pathForTab(tab)
+      if (window.location.pathname + window.location.search + window.location.hash !== nextPath) {
+        window.history.pushState(null, '', nextPath)
       }
     }
     if (tab === 'solve' && validation.ok && !moves && solverStatus === 'ready') {
@@ -1003,37 +1066,32 @@ function App() {
   }
 
   function openGuideForPuzzle(puzzleId: PuzzleId) {
-    setGuidePuzzleId(puzzleId)
-    setActiveTab('steps')
-    setSolverMenuOpen(false)
-    if (typeof window !== 'undefined') {
-      const nextPath = pathForTab('steps')
-      if (window.location.pathname !== nextPath) {
-        window.history.pushState(null, '', `${nextPath}${window.location.hash}`)
-      }
-    }
+    switchTab('steps', trailId, puzzleId)
+  }
+
+  function paintTile(index: number) {
+    if (!paintColor) return setPaintColor(state[index] as Face)
+    if (state[index] === paintColor) return
+    setPaintHistory(steps => [...steps.slice(-53), state])
+    setStateAndClearMoves(setSticker(state, index, paintColor))
+    setSolveSurface('paint')
+  }
+
+  function undoPaint() {
+    if (!paintHistory.length) return
+    setStateAndClearMoves(paintHistory[paintHistory.length - 1])
+    setPaintHistory(steps => steps.slice(0, -1))
+    setSolveSurface('paint')
   }
 
   function handleScannerComplete(nextState: string) {
+    setPaintHistory([])
+    setFlatPaint(false)
+    setPaintColor('U')
+    switchTab('scan')
     setStateAndClearMoves(nextState)
     setShowScanner(false)
-    const nextValidation = validateState(nextState)
-    if (!nextValidation.ok) {
-      setActiveTab('scan')
-      setFeedback('repairable')
-      setEditMessage(`Six faces captured. Review the net: ${nextValidation.reason}.`)
-      return
-    }
-    if (!isReachableState(nextState)) {
-      setActiveTab('scan')
-      setFeedback('repairable')
-      setEditMessage('Six faces captured. Review the net: this sticker layout is not reachable on a real 3x3.')
-      return
-    }
-    setActiveTab('scan')
-    setSolveSurface('setup')
-    setEditMessage('Six faces captured and checked. Preview the cube, then choose Manual Solve or AI Solve.')
-    setFeedback('correct')
+    setSolveSurface('paint')
   }
 
   function recordReplayStep(delta: number) {
@@ -1059,198 +1117,133 @@ function App() {
     setPracticeMessage(`Challenge complete: ${label}`)
   }
 
+  function navigate(tab: WorkspaceTab, label: string, icon?: ReactNode, group = false) {
+    return (
+      <a key={tab} href={pathForTab(tab)} aria-label={label} title={label} aria-current={activeTab === tab ? 'page' : group ? 'location' : undefined}
+        onClick={event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+          event.preventDefault()
+          switchTab(tab)
+        }}>
+        {icon}{label}
+      </a>
+    )
+  }
+
+  function selectLevel(index: number | 'daily' | 'course') {
+    if (index === 'course') return switchTab('course')
+    if (index !== 'daily') setLevel(index)
+    if (index === level && activeTab === 'learn') setLessonAttempt(v => v + 1)
+    switchTab(index === 'daily' ? 'daily' : 'learn')
+  }
+
+  function solveActions(cube: string) {
+    function begin(surface: SolveSurface) {
+      switchTab('scan')
+      if (learning || moves) setStateAndClearMoves(cube)
+      setSolveSurface(surface)
+    }
+    return (
+      <SolveActions onCamera={() => setShowScanner(true)} onImport={() => begin('import')}
+        quick={learning} onManual={() => begin('manual')}
+        onSolve={() => {
+          begin('setup')
+          void solveFastForState(cube, { stayOnCurrentTab: true })
+        }}
+        onPaint={() => handleScannerComplete(cube)} valid={learning || validationOk}
+        onClose={!learning && (solveSurface === 'paint' || solveSurface === 'manual')
+          ? () => setSolveSurface('setup') : undefined}
+        canSolve={learning ? solverStatus === 'ready' && !solveBusy : canRequestSolve}
+        busy={!!solveBusy} ready={solverStatus === 'ready'} />
+    )
+  }
+
   return (
-    <main className={`app-shell theme-${themePreference} ${reducedMotion ? 'reduce-motion' : ''}`}>
-      {showScanner && (
-        <div className="scanner-modal">
-          <CameraScanner 
-            onComplete={handleScannerComplete}
-            onCancel={() => setShowScanner(false)} 
-          />
-        </div>
-      )}
+    <CubeThemeContext.Provider value={world}>
+    <NotationContext.Provider value={notation}>
+    <main data-world={world} data-page={activeTab} data-has-strip={!!teamPage || !!solverId || activeTab === 'trail'} className={`app-shell adventure ${learning || activeTab === 'scan' ? 'sky-home' : ''} theme-${themePreference} ${reducedMotion ? 'reduce-motion' : ''}`}
+      onKeyDown={event => {
+        if (event.key === 'Escape') { setUtilityPanel(null); setSolverMenuOpen(false) }
+      }}>
+      {showScanner && <CameraScanner onComplete={handleScannerComplete} onCancel={() => setShowScanner(false)}
+        onPaint={() => handleScannerComplete(displayState)} />}
 
-      <header className="product-header">
-        <div className="brand-lockup">
-          <div className="brand-cube" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-          <h1>RubikSolver</h1>
-          <span className={`status-pill status-${solverStatus}`}>
-            <span />
-            {t('app.solverStatus', {
-              status: solverStatus === 'ready' ? t('app.status.ready') : t('app.status.initializing'),
-            })}
+      <header className="game-header" aria-label={t('app.workspace')}>
+        <div className="site-brand"><a href={appPath('/')} aria-label={'SolveJoy · ' + copy.learn} title={copy.learn}
+          onClick={e => { e.preventDefault(); switchTab('learn') }}>
+          <img src={logo} alt="" /><span className="brand-name">Solve<span>Joy</span>
+            <small>Rubik’s Cube Solver</small>
           </span>
-        </div>
-
-        <nav className="workspace-tabs" aria-label={t('app.workspace')}>
-          {PRIMARY_TABS.slice(0, 1).map(({ id, labelKey }) => (
-            <a
-              key={id}
-              href={pathForTab(id)}
-              className={activeTab === id ? 'active' : ''}
-              aria-current={activeTab === id ? 'page' : undefined}
-              onClick={(event) => {
-                event.preventDefault()
-                switchTab(id)
-              }}
-            >
-              <span className={`tab-icon tab-icon-${id}`} aria-hidden="true">
-                <span />
-              </span>
-              {t(labelKey)}
-            </a>
-          ))}
-          <div className="solver-menu">
-            <button
-              type="button"
-              className="solver-menu-trigger"
-              aria-haspopup="true"
-              aria-expanded={solverMenuOpen}
-              aria-controls="mobile-solver-tray"
-              onClick={() => setSolverMenuOpen((open) => !open)}
-            >
-              {t('tabs.allSolvers')}
-            </button>
-            <div className="solver-menu-panel" aria-label="Solver list">
-              <span className="solver-menu-group">{t('tabs.group.cubes')}</span>
-              {SOLVER_NAV_ITEMS.filter((item) => item.group === 'cube').map(({ id, labelKey }) => (
-                <a
-                  key={id}
-                  href={pathForTab(id)}
-                  className={activeTab === id ? 'active' : ''}
-                  aria-current={activeTab === id ? 'page' : undefined}
-                  onClick={(event) => {
-                    event.preventDefault()
-                    switchTab(id)
-                  }}
-                >
-                  <span className={`tab-icon tab-icon-${id}`} aria-hidden="true">
-                    <span />
-                  </span>
-                  {t(labelKey)}
-                </a>
-              ))}
-              <span className="solver-menu-group">{t('tabs.group.other')}</span>
-              {SOLVER_NAV_ITEMS.filter((item) => item.group === 'wca').map(({ id, labelKey }) => (
-                <a
-                  key={id}
-                  href={pathForTab(id)}
-                  className={activeTab === id ? 'active' : ''}
-                  aria-current={activeTab === id ? 'page' : undefined}
-                  onClick={(event) => {
-                    event.preventDefault()
-                    switchTab(id)
-                  }}
-                >
-                  <span className={`tab-icon tab-icon-${id}`} aria-hidden="true">
-                    <span />
-                  </span>
-                  {t(labelKey)}
-                </a>
-              ))}
-            </div>
+        </a></div>
+        <nav className="task-nav">
+          {navigate('course', hub.course, <Route />)}
+          {navigate('party', hub.party, <UsersRound />, !!teamPage)}
+          <div className="choose-cube" onBlur={e => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setSolverMenuOpen(false)
+          }}>
+            {navigate('scan', hub.solve, <Box />, !!solverId)}
+            <button aria-label={t('tabs.allSolvers')} title={hub.menu}
+              aria-controls="mobile-solver-tray" aria-expanded={solverMenuOpen}
+              onClick={() => { setSolverMenuOpen(open => !open); setUtilityPanel(null) }}><ChevronDown /></button>
+            <section id="mobile-solver-tray" aria-label={hub.menu} hidden={!solverMenuOpen}>
+              <strong>{hub.menu}</strong>
+              {navigate('scan', '3×3', <PuzzleIcon id="333" />)}
+              {SOLVER_NAV_ITEMS.map(({ id, labelKey }) =>
+                navigate(id, t(labelKey), <PuzzleIcon id={PUZZLE_ID_BY_SOLVER_TAB[id]} />))}
+              {navigate('daily', copy.daily, <Trophy />)}
+              {navigate('about', t('tabs.about'), <Info />)}
+            </section>
           </div>
-          {PRIMARY_TABS.slice(1).map(({ id, labelKey }) => (
-            <a
-              key={id}
-              href={pathForTab(id)}
-              className={activeTab === id ? 'active' : ''}
-              aria-current={activeTab === id ? 'page' : undefined}
-              onClick={(event) => {
-                event.preventDefault()
-                switchTab(id)
-              }}
-            >
-              <span className={`tab-icon tab-icon-${id}`} aria-hidden="true">
-                <span />
-              </span>
-              {t(labelKey)}
-            </a>
-          ))}
+          <a href={guidePath(activePuzzleId)} className="guide-link" aria-label={desk.guide} title={desk.guide}
+            aria-current={activeTab === 'steps' ? 'page' : undefined}
+            onClick={e => { e.preventDefault(); switchTab('steps') }}><BookOpen /><span>{desk.guide}</span></a>
         </nav>
-
-        <div className="header-actions" aria-label={t('app.utilities')}>
-          <button onClick={() => setUtilityPanel('help')} title={t('settings.help')}>?</button>
-          <button onClick={() => setUtilityPanel('settings')} title={t('settings.settings')}>⚙</button>
-          <button
-            onClick={() => setThemePreference((theme) => (theme === 'light' ? 'focus' : 'light'))}
-            title={t('settings.theme')}
-          >
-            {themePreference === 'light' ? '◐' : '☀'}
-          </button>
+        <div className="game-tools" aria-label={t('app.utilities')}>
+          {(activeTab === 'learn' || activeTab === 'daily') && <a href="#path" title={copy.earned} aria-label={copy.earned + ' ' + cleared.length}
+            onClick={e => {
+              e.preventDefault()
+              if (!learning) switchTab('learn')
+              window.requestAnimationFrame(() => document.getElementById('path')?.scrollIntoView({ block: 'center' }))
+            }}><Star fill="currentColor" />{cleared.length}</a>}
+          {!teamPage && activeTab !== 'trail' && (learning || activeTab === 'scan') &&
+            <button aria-label={partyUi.skin} title={partyUi.skin} aria-expanded={utilityPanel === 'themes'}
+              onClick={() => { setUtilityPanel(utilityPanel === 'themes' ? null : 'themes'); setSolverMenuOpen(false) }}><Palette /></button>}
+          {learning && <button aria-label={copy.sound} title={copy.sound} aria-pressed={sound}
+            onClick={() => setSound(!sound)}>{sound ? <Volume2 /> : <VolumeX />}</button>}
+          <button title={t('settings.settings')} aria-label={t('settings.settings')} aria-expanded={utilityPanel === 'help' || utilityPanel === 'settings'}
+            onClick={() => { setUtilityPanel(utilityPanel === 'settings' || utilityPanel === 'help' ? null : 'settings'); setSolverMenuOpen(false) }}><Settings /></button>
         </div>
       </header>
-
-      <section
-        id="mobile-solver-tray"
-        className="mobile-solver-tray"
-        aria-label={t('tabs.allSolvers')}
-        hidden={!solverMenuOpen}
-      >
-        <span className="mobile-solver-tray-group">{t('tabs.group.cubes')}</span>
-        {SOLVER_NAV_ITEMS.filter((item) => item.group === 'cube').map(({ id, labelKey }) => (
-          <a
-            key={id}
-            href={pathForTab(id)}
-            className={activeTab === id ? 'active' : ''}
-            aria-current={activeTab === id ? 'page' : undefined}
-            onClick={(event) => {
-              event.preventDefault()
-              switchTab(id)
-            }}
-          >
-            <span className={`tab-icon tab-icon-${id}`} aria-hidden="true">
-              <span />
-            </span>
-            {t(labelKey)}
-          </a>
-        ))}
-        <span className="mobile-solver-tray-group">{t('tabs.group.other')}</span>
-        {SOLVER_NAV_ITEMS.filter((item) => item.group === 'wca').map(({ id, labelKey }) => (
-          <a
-            key={id}
-            href={pathForTab(id)}
-            className={activeTab === id ? 'active' : ''}
-            aria-current={activeTab === id ? 'page' : undefined}
-            onClick={(event) => {
-              event.preventDefault()
-              switchTab(id)
-            }}
-          >
-            <span className={`tab-icon tab-icon-${id}`} aria-hidden="true">
-              <span />
-            </span>
-            {t(labelKey)}
-          </a>
-        ))}
-      </section>
 
       {utilityPanel && (
         <section className="utility-popover panel" role="dialog" aria-label={utilityPanel}>
           <div className="card-title-row">
-            <h2>{utilityPanel === 'help' ? t('utility.helpTitle') : t('utility.settingsTitle')}</h2>
+            <h2>{utilityPanel === 'themes' ? partyUi.skin : utilityPanel === 'help' ? t('utility.helpTitle') : t('utility.settingsTitle')}</h2>
             <button onClick={() => setUtilityPanel(null)}>{t('utility.close')}</button>
           </div>
-          {utilityPanel === 'help' ? (
+          {utilityPanel === 'themes' ? (
+            <div className="theme-popup"><ThemeStrip select={choice => {
+              setSkin(choice)
+              rememberPreference('skin', choice)
+              setUtilityPanel(null)
+            }} /></div>
+          ) : utilityPanel === 'help' ? (
             <div className="help-grid">
               <p>{t('utility.help.1')}</p>
               <p>{t('utility.help.2')}</p>
               <p>{t('utility.help.3')}</p>
               <p>{t('utility.help.4')}</p>
-              <button onClick={handleShare}>{t('utility.copyShareLink')}</button>
+              {activeTab === 'scan' && validation.ok && <button onClick={() => copyCurrentLink(displayState)}>{t('utility.copyShareLink')}</button>}
             </div>
           ) : (
             <div className="settings-grid">
+              <fieldset className="notation-choice">
+                <legend>{partyUi.style}</legend>
+                {notations.map((choice, i) => <button key={choice} aria-pressed={notation === choice}
+                  onClick={() => { setNotation(choice); rememberPreference('notation', choice) }}>
+                  {partyUi.styles[i]}
+                </button>)}
+              </fieldset>
               <label>
                 {t('settings.language')}
                 <select
@@ -1280,6 +1273,12 @@ function App() {
                 />
                 {t('settings.reduceMotion')}
               </label>
+              <label>
+                <input type="checkbox" checked={themePreference === 'focus'}
+                  onChange={event => setThemePreference(event.target.checked ? 'focus' : 'light')} />
+                {t('settings.theme')}
+              </label>
+              <button onClick={() => setUtilityPanel('help')}>{t('settings.help')}</button>
               <div className="segmented-row">
                 {USER_LEVELS.map((level) => (
                   <button
@@ -1297,28 +1296,101 @@ function App() {
         </section>
       )}
 
-      {(shareCard || shareFeedback || parseError || solveError) && (
+      {shareCard && <SocialDialog kind="cube" cube={shareCard} title={t('share.title')}
+        url={shareUrl(shareCard, window.location.origin + import.meta.env.BASE_URL)} close={() => setShareCard(null)} />}
+      {(shareFeedback || solveError) && (
         <section className="notice-strip">
-          {shareCard && (
-            <div className="share-card" aria-label={t('share.cardLabel')}>
-              <div className="share-card-copy">
-                <strong>{t('share.title')}</strong>
-                <span>{shareCard.copied ? t('share.copied') : t('share.ready')}</span>
-              </div>
-              <a href={shareCard.url}>{shareCard.url}</a>
-              <div className="share-card-actions">
-                <button onClick={() => copyShareUrl(shareCard.url)}>{t('share.copy')}</button>
-                <button onClick={() => setShareCard(null)}>{t('utility.close')}</button>
-              </div>
-            </div>
-          )}
           {shareFeedback && <p className="share-feedback">{shareFeedback}</p>}
-          {parseError && <p className="error">{t('notice.imageParseError', { message: parseError })}</p>}
           {solveError && <p className="error">{solveError.message}</p>}
+          {solveError && <button onClick={() => setSolveError(null)}>{t('utility.close')}</button>}
         </section>
       )}
 
-      {isSeoArticleTab(activeTab) ? (
+      {teamPage && <GameTabs active={teamPage} go={switchTab} />}
+      {solverId && <PuzzleStrip id={solverId} play={false} choose={choosePuzzle} />}
+      <Suspense fallback={<div className="solver-loading" role="status">{t('practice.status.loading')}…</div>}>
+      {activeTab === 'blind' ? (
+        <BlindGame reducedMotion={reducedMotion} sound={sound} paused={!!utilityPanel} onExit={() => switchTab('party')} />
+      ) : activeTab === 'lantern' ? (
+        <LanternGame reducedMotion={reducedMotion} sound={sound} paused={!!utilityPanel} onExit={() => switchTab('party')} />
+      ) : activeTab === 'trail' ? (
+        <TrailGame key={trailId} id={trailId} reducedMotion={reducedMotion} sound={sound} paused={!!utilityPanel}
+          choose={choosePuzzle} onTeam={() => switchTab('blind')} />
+      ) : inParty ? (
+        <PartyBoard key={partyVersion} game={party} update={updateParty} reducedMotion={reducedMotion} sound={sound} paused={!!utilityPanel} />
+      ) : inCourse ? (
+        <CourseBoard reducedMotion={reducedMotion} sound={sound} input={courseInput} paused={!!utilityPanel} />
+      ) : learning ? (
+        <LessonBoard key={activeTab + level + ':' + lessonAttempt} daily={activeTab === 'daily'} level={level}
+          reducedMotion={reducedMotion} sound={sound} cleared={cleared} onLevel={selectLevel}
+          explore={<Explore go={switchTab} choose={choosePuzzle} />} renderActions={solveActions}
+          onShare={shareCube} onEarn={index => {
+            if (cleared.includes(index)) return
+            const next = [...cleared, index]
+            setCleared(next)
+            try {
+              writeStringArray(LESSON_STARS, next.map(String))
+            } catch {
+              // Keep playing in memory if the browser cannot persist progress.
+            }
+          }} />
+      ) : activeTab === 'scan' ? (
+        <div className="play-space solve-space" ref={solveStage} data-surface={aiRouteVisible ? 'route' : solveSurface}>
+          {solveSurface === 'paint' && flatPaint ? (
+            <div className="edit-flat">
+              <CubeNet state={state} editable onChange={paintTile} />
+            </div>
+          ) : <CubeStage state={displayState} onShare={validationOk ? shareCube : undefined}
+            onMove={!moves?.length && validationOk && !solveBusy && (solveSurface === 'setup' || solveSurface === 'manual') ? handleManualMove : undefined}
+            onPaint={solveSurface === 'paint' && !solveBusy ? paintTile : undefined}
+            reducedMotion={reducedMotion} highlightFace={upcomingMove?.face}
+            guidanceMove={aiRouteVisible ? moves?.[stepIndex] : undefined} />}
+          <SolveDesk route={aiRouteVisible} onReset={handleResetScan} onScramble={handleRandomScramble}
+            surface={solveSurface} onClose={() => setSolveSurface('setup')} invalid={!validationOk}
+            message={solveSurface === 'import' ? undefined : !validationOk ? repairMessage
+              : moves?.length === 0 || manualComplete ? copy.solved
+              : solveSurface === 'setup' ? desk.ready : undefined}>
+            {aiRouteVisible && moves ? (
+              <section className="playback" aria-label={desk.route}>
+                <div aria-label={t('main.playbackDock')}>
+                  <Solution moves={moves} stepIndex={stepIndex} setStepIndex={manualSetStep}
+                    autoPlay={autoPlay} setAutoPlay={setAutoPlay} playSpeed={playSpeed} setPlaySpeed={setPlaySpeed} />
+                </div>
+                <button className="text-button" onClick={() => setStateAndClearMoves(displayState)}>{t('utility.close')}</button>
+              </section>
+            ) : solveSurface === 'import' ? (
+              <NetImport onClose={() => setSolveSurface('setup')} onReview={handleScannerComplete}
+                onSolve={next => {
+                  setStateAndClearMoves(next)
+                  void solveFastForState(next, { stayOnCurrentTab: true })
+                }} />
+            ) : (
+              <>
+                {solveSurface === 'paint' && <PaintTools state={state} paint={paintColor} select={setPaintColor}
+                  flat={flatPaint} toggle={() => setFlatPaint(!flatPaint)}
+                  undo={paintHistory.length ? undoPaint : undefined} />}
+                {solveSurface === 'manual' && <ManualTurns moves={manualMoves} onMove={handleManualMove}
+                  onUndo={move => handleManualMove(move, true)} />}
+                {solveActions(state)}
+                {userLevel !== 'newcomer' && solveSurface === 'setup' && (
+                  solveBusy === 'tight'
+                    ? <button className="text-button" onClick={handleCancelTight}>{t('solve.cancel')}</button>
+                    : <button className="text-button" disabled={!canRequestSolve} onClick={handleSolveTight}
+                        title={t('solve.tightTitle', { seconds: TIGHT_DEADLINE_MS / 1000 })}>{t('solve.tightest')}</button>
+                )}
+              </>
+            )}
+            {solveSurface === 'setup' && <button className="text-button course-entry" disabled={!validationOk || !!solveBusy} onClick={() => {
+              switchTab('course')
+              setCourseInput(displayState)
+            }}><Route />{courseLabels[language].use}</button>}
+          </SolveDesk>
+        </div>
+      ) : activeTab === 'steps' ? (
+        <PuzzleGuide selectedPuzzleId={guidePuzzleId} onSelectPuzzle={openGuideForPuzzle}
+          onOpenPuzzle={id => choosePuzzle(id, false)} onTry={id => choosePuzzle(id, true)}
+          onCourse={() => switchTab('course')} reducedMotion={reducedMotion} />
+      ) : isSeoArticleTab(activeTab) ? (
         <SeoArticlePage articleId={activeTab} onNavigate={switchTab} />
       ) : activeTab === 'about' ? (
         <AboutPage
@@ -1333,18 +1405,8 @@ function App() {
         <Cube444SolverPage />
       ) : activeTab === 'professor5x5' ? (
         <Cube555SolverPage />
-      ) : activeTab === 'pyraminx' ? (
-        <PatternPuzzleSolverPage
-          adapter={pyraminxAdapter}
-          definition={getPuzzleDefinition('pyraminx')}
-          manualMoves={['U', "U'", 'R', "R'", 'L', "L'", 'B', "B'", 'u', "u'", 'r', "r'", 'l', "l'", 'b', "b'"]}
-        />
-      ) : activeTab === 'skewb' ? (
-        <PatternPuzzleSolverPage
-          adapter={skewbAdapter}
-          definition={getPuzzleDefinition('skewb')}
-          manualMoves={['U', "U'", 'R', "R'", 'L', "L'", 'B', "B'"]}
-        />
+      ) : activeTab === 'pyraminx' || activeTab === 'skewb' ? (
+        <PatternSolver key={activeTab} puzzle={activeTab} />
       ) : isProductPage ? (
         <ProductPage
           activeTab={activeTab}
@@ -1375,15 +1437,11 @@ function App() {
           <div className="stage-toolbar">
             <div>
               <div className="panel-heading compact">
-                <span className="step-badge">{activeTab === 'solve' || activeTab === 'scan' ? '2' : '1'}</span>
+                <span className="step-badge">{activeTab === 'solve' ? '2' : '1'}</span>
                 <div>
                   <h2>
                     {activeTab === 'solve'
                       ? t('stage.solveCoach')
-                      : activeTab === 'steps'
-                        ? t('stage.operationGuide')
-                        : activeTab === 'scan'
-                          ? t('main.heading')
                         : showStepMode
                           ? t('stage.followSolution')
                           : t('stage.editNet')}
@@ -1391,10 +1449,6 @@ function App() {
                   <p>
                     {activeTab === 'solve'
                       ? t('stage.solveDescription')
-                      : activeTab === 'steps'
-                        ? t('stage.stepsDescription')
-                        : activeTab === 'scan'
-                          ? t('main.description')
                         : showStepMode
                       ? t('stage.followDescription')
                       : t('stage.paintDescription')}
@@ -1402,12 +1456,10 @@ function App() {
                 </div>
               </div>
             </div>
-            {activeTab !== 'steps' && (
               <div className="tool-buttons">
                 <button onClick={handleRotateView}>{t('stage.rotateView')}</button>
-                <button onClick={handleShare}>{t('stage.share')}</button>
+                <button onClick={() => shareCube(state)}>{t('stage.share')}</button>
               </div>
-            )}
           </div>
 
           {activeTab === 'solve' ? (
@@ -1465,176 +1517,7 @@ function App() {
               </section>
             </div>
           </div>
-        ) : activeTab === 'steps' ? (
-            <section className="guide-panel">
-              <OperationManual
-                selectedPuzzleId={guidePuzzleId}
-                onSelectPuzzle={setGuidePuzzleId}
-                onOpenPuzzle={(puzzleId) => switchTab(SOLVER_TAB_BY_PUZZLE_ID[puzzleId])}
-                onPhotoSolve={() => setShowScanner(true)}
-                onRandomScramble={() => {
-                  handleRandomScramble()
-                  switchTab('scan')
-                }}
-                onSetCube={() => switchTab('scan')}
-              />
-            </section>
-          ) : (
-            <div className="main-control-screen">
-              <div className="main-cube-frame" aria-label={t('main.preview')}>
-                <Cube3D state={displayState} highlights={highlight.length > 0 ? highlight : undefined} />
-
-                <div className="corner-actions top-left">
-                  <button className="glass-action" onClick={() => setShowScanner(true)}>
-                    <span aria-hidden="true">▣</span>
-                    {t('scan.photoSolve')}
-                  </button>
-                </div>
-                <div className="corner-actions top-right">
-                  <button className="glass-action" onClick={handleRandomScramble}>
-                    <span aria-hidden="true">↻</span>
-                    {t('scan.randomScramble')}
-                  </button>
-                </div>
-                <div className="corner-actions bottom-left">
-                  <button className="glass-action" onClick={handleResetScan}>
-                    <span aria-hidden="true">⌂</span>
-                    {t('scan.reset')}
-                  </button>
-                </div>
-                <div className="corner-actions bottom-right">
-                  <label className="glass-action file-glass-action">
-                    <span aria-hidden="true">＋</span>
-                    {t('scan.importImage')}
-                    <input
-                      className="visually-hidden"
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageImport}
-                    />
-                  </label>
-                </div>
-
-                {currentMoveText && (
-                  <div className="step-hud">
-                    <span>{t('main.nowPlaying')}</span>
-                    <strong>{currentMoveText}</strong>
-                    <small>{t('solution.moveOf', { current: stepIndex + 1, total: moves?.length ?? 0 })}</small>
-                  </div>
-                )}
-
-                {aiRouteVisible ? (
-                  <div className="floating-playback-dock" aria-label={t('main.playbackDock')}>
-                    <button
-                      onClick={() => manualSetStep(Math.max(0, stepIndex - 1))}
-                      disabled={stepIndex === 0}
-                    >
-                      ← {t('solution.prev')}
-                    </button>
-                    <button
-                      className="play-toggle primary"
-                      onClick={() => setAutoPlay((p) => !p)}
-                      disabled={stepIndex >= moves.length}
-                      aria-pressed={autoPlay}
-                    >
-                      {autoPlay ? `⏸ ${t('solution.pause')}` : `▶ ${t('solution.play')}`}
-                    </button>
-                    <button
-                      onClick={() => manualSetStep(Math.min(moves.length, stepIndex + 1))}
-                      disabled={stepIndex >= moves.length}
-                    >
-                      {t('solution.next')} →
-                    </button>
-                  </div>
-                ) : (
-                  <section className="solve-choice-dock" aria-label={t('main.solveDock')}>
-                    <button
-                      className={solveSurface === 'manual' ? 'active' : ''}
-                      onClick={handleManualSolveStart}
-                      disabled={!validationOk}
-                    >
-                      {t('main.manualSolve')}
-                    </button>
-                    <button
-                      className="primary"
-                      onClick={handleSolveFast}
-                      disabled={!canRequestSolve}
-                      title={
-                        !validation.ok
-                          ? validation.reason
-                          : !reachable
-                            ? t('solve.unreachableTitle')
-                          : t('solve.fastTitle')
-                      }
-                    >
-                      {solveBusy === 'fast' ? t('solve.solving') : t('main.aiSolve')}
-                    </button>
-                  </section>
-                )}
-              </div>
-
-              {aiRouteVisible && (
-                <section className="main-route-panel" aria-label={t('main.route')}>
-                  <div className="route-title-row">
-                    <strong>{t('main.aiRoute')}</strong>
-                    <span>{t('algorithm.step', {
-                      current: Math.min(stepIndex + 1, moves?.length ?? 0),
-                      total: moves?.length ?? 0,
-                    })}</span>
-                  </div>
-                  <div className="compact-moves">
-                    {moves.map((move, index) => (
-                      <span
-                        key={`${move}-${index}`}
-                        className={
-                          index < stepIndex
-                            ? 'move done'
-                            : index === stepIndex
-                              ? 'move current'
-                              : 'move'
-                        }
-                      >
-                        {move}
-                      </span>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {solveSurface === 'manual' && (
-                <section className="main-manual-panel" aria-label={t('controls.operation')}>
-                  <div className="operation-title-row">
-                    <h2>{t('main.manualSolve')}</h2>
-                    <span>{t('controls.moves', { count: manualMoves.length })}</span>
-                  </div>
-                  <div className="manual-controls">
-                    {FACES.map((face) => (
-                      <button key={face} onClick={() => handleManualMove(face)}>
-                        {face}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="operation-meta">
-                    <span>{t('controls.timer', { seconds: solveElapsedSeconds })}</span>
-                    <span>{validationMessage}</span>
-                  </div>
-                </section>
-              )}
-
-              <section className="solve-status-strip">
-                <div>
-                  <strong>{t('solve.solve')}</strong>
-                  <span>{aiRouteVisible ? t('main.playbackReady') : editMessage ?? validationMessage}</span>
-                </div>
-                <div className="status-metrics" aria-label={t('main.solveSummary')}>
-                  <span>{validationMessage}</span>
-                  <span>{t('coach.progress', { percent: solvedPercent })}</span>
-                  <span>{t('coach.manualMoves', { count: manualMoves.length })}</span>
-                  <span>{t('coach.timer', { seconds: solveElapsedSeconds })}</span>
-                </div>
-              </section>
-            </div>
-          )}
+        ) : null}
 
           {showStepMode && (
             <Solution
@@ -1650,7 +1533,6 @@ function App() {
 
         </section>
 
-        {activeTab !== 'steps' && activeTab !== 'scan' && (
         <aside className="inspector-stack">
           {activeTab !== 'solve' && (
           <section className="preview-panel panel">
@@ -1731,7 +1613,7 @@ function App() {
             <section className="algorithm-card panel">
               <div className="card-title-row">
                 <h2>{t('algorithm.heading')}</h2>
-                <button onClick={handleShare}>{t('algorithm.copy')}</button>
+                <button onClick={() => copyCurrentLink(state)}>{t('algorithm.copy')}</button>
               </div>
               <div className="compact-moves">
                 {moves.slice(0, 10).map((move, index) => (
@@ -1765,16 +1647,48 @@ function App() {
             </section>
           )}
         </aside>
-        )}
       </section>
       )}
 
+      </Suspense>
+      {activeTab === 'learn' && <Walkthrough onTry={selectLevel} reducedMotion={reducedMotion} />}
       <footer className="footer-grid">
-        {showNotation && <Notation activePuzzleId={activePuzzleId} />}
-        <HowToPlay activePuzzleId={activePuzzleId} className="how-to-footer" />
-        <Faq activePuzzleId={activePuzzleId} />
-        <SeoResourceLinks onNavigate={switchTab} />
-        {moves && moves.length === 0 && (
+        {activeTab === 'blind' || activeTab === 'lantern' ? (
+          <section className="how-to panel how-to-footer">
+            <h1>{metadata.heading}</h1>
+            <p>{hub.teamText[activeTab === 'blind' ? 1 : 2]}</p><p>{hub.shareNote}</p>
+          </section>
+        ) : activeTab === 'trail' ? (
+          <section className="how-to panel how-to-footer">
+            <h1>{metadata.heading}</h1><p>{hub.trailIntro}</p>
+            <ol>{hub.trailTips.map((tip, i) => <li key={tip}>{hub.puzzles[i]} · {tip}</li>)}</ol>
+          </section>
+        ) : inParty ? (
+          <section className="how-to panel how-to-footer">
+            <h1>{metadata.heading}</h1>
+            <ol><li>{partyUi.learn}</li><li>{partyUi.together}</li><li>{partyUi.real}</li></ol>
+          </section>
+        ) : inCourse ? (
+          <section className="how-to panel how-to-footer">
+            <h1>{metadata.heading}</h1>
+            <ol>
+              <li>{courseLabels[language].introText}</li>
+              <li>{courseLabels[language].hold} {courseLabels[language].follow}</li>
+              <li>{courseLabels[language].soloText}</li>
+            </ol>
+          </section>
+        ) : solverId ? <HowToPlay activePuzzleId={activePuzzleId} className="how-to-footer" /> : null}
+        {metadata.questions.length > 0 && <section className="help-questions">
+          <h2>{activeTab === 'learn' ? homeQuestionHeading[language] : t('faq.summary')}</h2>
+          {metadata.questions.map(({ name, text }) =>
+            <details key={name}>
+              <summary>{name}<Plus aria-hidden /></summary>
+              <p>{text}</p>
+            </details>)}
+        </section>}
+        {showNotation && !!(solverId || inCourse || activeTab === 'steps') && <Notation activePuzzleId={activePuzzleId} />}
+        <SeoResourceLinks onNavigate={target => target === 'steps' ? openGuideForPuzzle('333') : switchTab(target)} />
+        {activeTab === 'solve' && moves && moves.length === 0 && (
           <p className="already-solved">{t('footer.alreadySolved')}</p>
         )}
         {moves && moves.length > 0 && solveMode === 'tight' && tightInfo && tightInfo.baseline > tightInfo.current && (
@@ -1795,6 +1709,8 @@ function App() {
         )}
       </footer>
     </main>
+    </NotationContext.Provider>
+    </CubeThemeContext.Provider>
   )
 }
 
@@ -1831,12 +1747,12 @@ function SeoArticlePage({
       <section className="seo-article-hero panel">
         <div>
           <span className="about-kicker">{article.kicker}</span>
-          <h2>{article.title}</h2>
+          <h1>{article.title}</h1>
           <p>{article.intro}</p>
         </div>
         <a
           className="seo-article-cta"
-          href={article.primaryCta.href}
+          href={appPath(article.primaryCta.href)}
           onClick={(event) => {
             event.preventDefault()
             onNavigate(article.primaryCta.target)
@@ -1878,7 +1794,7 @@ function SeoArticlePage({
               {article.related.map((link) => (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={appPath(link.href)}
                   onClick={(event) => {
                     event.preventDefault()
                     onNavigate(link.target)
@@ -1896,17 +1812,23 @@ function SeoArticlePage({
 }
 
 function SeoResourceLinks({ onNavigate }: { onNavigate: (tab: WorkspaceTab) => void }) {
+  const { language } = useI18n()
   const resourceIds: SeoArticleTab[] = ['how2x2', 'how4x4', 'cubeStats']
   return (
     <section className="seo-resources panel">
-      <h2>Learning pages</h2>
+      <h2>{lessonCopy[language].resources}</h2>
       <div className="seo-link-list">
+        <a href={guidePath('333')} onClick={event => {
+          if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+          event.preventDefault()
+          onNavigate('steps')
+        }}>{journeyCopy[language].meta[1]}</a>
         {resourceIds.map((id) => {
           const article = SEO_ARTICLES[id]
           return (
             <a
               key={id}
-              href={SEO_ARTICLE_ROUTES[id]}
+              href={appPath(SEO_ARTICLE_ROUTES[id])}
               onClick={(event) => {
                 event.preventDefault()
                 onNavigate(id)
@@ -1932,7 +1854,7 @@ function AboutPage({
   onOpenArticle: (tab: WorkspaceTab) => void
   onOpenSolver: () => void
 }) {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const featureKeys = ['scan', 'validate', 'solve', 'playback'] as const
   const audienceKeys = ['beginner', 'learner', 'player'] as const
   const articleIds: SeoArticleTab[] = ['how2x2', 'how4x4', 'cubeStats']
@@ -1941,7 +1863,7 @@ function AboutPage({
       <section className="about-hero panel">
         <div>
           <span className="about-kicker">{t('about.kicker')}</span>
-          <h2>{t('about.heading')}</h2>
+          <h1>{t('about.heading')}</h1>
           <p>{t('about.description')}</p>
         </div>
         <button className="primary" onClick={onOpenSolver}>
@@ -2006,7 +1928,7 @@ function AboutPage({
 
       <section className="about-section">
         <div className="about-section-heading">
-          <h2>Learning pages</h2>
+          <h2>{lessonCopy[language].resources}</h2>
           <p>Focused guides for common cube questions, with links back to the matching solver tools.</p>
         </div>
         <div className="seo-resource-grid">
@@ -2015,7 +1937,7 @@ function AboutPage({
             return (
               <a
                 key={id}
-                href={SEO_ARTICLE_ROUTES[id]}
+                href={appPath(SEO_ARTICLE_ROUTES[id])}
                 onClick={(event) => {
                   event.preventDefault()
                   onOpenArticle(id)
@@ -2044,127 +1966,6 @@ function AboutPage({
         </div>
       </section>
     </section>
-  )
-}
-
-function OperationManual({
-  onPhotoSolve,
-  onOpenPuzzle,
-  onRandomScramble,
-  onSelectPuzzle,
-  onSetCube,
-  selectedPuzzleId,
-}: {
-  onPhotoSolve: () => void
-  onOpenPuzzle: (puzzleId: PuzzleId) => void
-  onRandomScramble: () => void
-  onSelectPuzzle: (puzzleId: PuzzleId) => void
-  onSetCube: () => void
-  selectedPuzzleId: PuzzleId
-}) {
-  const { t } = useI18n()
-  const showBeginnerTutorial = selectedPuzzleId === '333'
-  return (
-    <div className="guide-content">
-      <section className="tutorial-hero">
-        <div>
-          <span className="tutorial-kicker">{t('guide.kicker')}</span>
-          <h2>{t(`guide.${selectedPuzzleId}.heading`)}</h2>
-          <p>{t(`guide.${selectedPuzzleId}.description`)}</p>
-        </div>
-        <div className="tutorial-actions">
-          <button className="primary" onClick={() => onOpenPuzzle(selectedPuzzleId)}>
-            {t('guide.openSelectedSolver', { puzzle: t(`puzzle.${selectedPuzzleId}.shortName`) })}
-          </button>
-          {showBeginnerTutorial && (
-            <>
-              <button onClick={onPhotoSolve}>{t('scan.photoSolve')}</button>
-              <button onClick={onRandomScramble}>{t('scan.randomScramble')}</button>
-              <button onClick={onSetCube}>{t('guide.openSolver')}</button>
-            </>
-          )}
-        </div>
-      </section>
-
-      <div className="guide-selector" aria-label={t('guide.selectorLabel')}>
-        {GUIDE_PUZZLE_IDS.map((puzzleId) => (
-          <button
-            key={puzzleId}
-            className={puzzleId === selectedPuzzleId ? 'active' : ''}
-            onClick={() => onSelectPuzzle(puzzleId)}
-            aria-pressed={puzzleId === selectedPuzzleId}
-          >
-            <span>{t(`puzzle.${puzzleId}.shortName`)}</span>
-            <small>{t(`guide.${puzzleId}.selectorNote`)}</small>
-          </button>
-        ))}
-      </div>
-
-      <section className="guide-layout">
-        <ol className="guide-step-list">
-          {GUIDE_STEP_IDS.map((stepId, index) => (
-            <li key={stepId} className="guide-card">
-              <span className="tutorial-step">{index + 1}</span>
-              <h3>{t(`guide.${selectedPuzzleId}.step.${stepId}.title`)}</h3>
-              <p>{t(`guide.${selectedPuzzleId}.step.${stepId}.body`)}</p>
-            </li>
-          ))}
-        </ol>
-
-        <aside className="guide-note guide-fact-panel">
-          <strong>{t('guide.puzzleFacts')}</strong>
-          <ul>
-            {GUIDE_FACT_IDS.map((factId) => (
-              <li key={factId}>{t(`guide.${selectedPuzzleId}.fact.${factId}`)}</li>
-            ))}
-          </ul>
-          <button onClick={() => onOpenPuzzle(selectedPuzzleId)}>
-            {t('guide.openSelectedSolver', { puzzle: t(`puzzle.${selectedPuzzleId}.shortName`) })}
-          </button>
-        </aside>
-      </section>
-
-      {showBeginnerTutorial && (
-        <section className="tutorial-section">
-          <div className="about-section-heading">
-            <h2>{t('tutorial.heading')}</h2>
-            <p>{t('tutorial.description')}</p>
-          </div>
-          <div className="tutorial-grid">
-            {BEGINNER_TUTORIAL.map((item, index) => (
-              <article key={item.id} className="guide-card tutorial-card">
-                <MiniFaceDiagram colors={item.colors} />
-                <span className="tutorial-step">{index + 1}</span>
-                <h3>{t(item.titleKey)}</h3>
-                <p>{t(item.bodyKey)}</p>
-                <div className="formula-row">
-                  <strong>{t('tutorial.formula')}</strong>
-                  <code>{item.formula}</code>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-    </div>
-  )
-}
-
-function MiniFaceDiagram({ colors }: { colors: readonly Face[] }) {
-  const cells = [
-    colors[0], 'U', colors[1],
-    'L', 'U', 'R',
-    colors[2], 'D', colors[3],
-  ] as const
-  return (
-    <div className="mini-face" aria-hidden="true">
-      {cells.map((face, index) => (
-        <span
-          key={`${face}-${index}`}
-          style={{ '--face-color': FACE_COLORS[face] } as CSSProperties}
-        />
-      ))}
-    </div>
   )
 }
 
@@ -2482,15 +2283,15 @@ function Solution({
   setPlaySpeed: (s: PlaySpeed) => void
 }) {
   const { t } = useI18n()
+  const moveList = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const list = moveList.current
+    const current = list?.children[Math.min(stepIndex, moves.length - 1)] as HTMLElement | undefined
+    if (list && current) list.scrollLeft = current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2
+  }, [stepIndex, moves.length])
   const completed = stepIndex >= moves.length
   const upcoming = !completed ? parseMove(moves[stepIndex]) : null
   const speeds: PlaySpeed[] = ['slow', 'normal', 'fast']
-  const describeMoveText = (move: ParsedMove) => {
-    const face = t(`face.name.${move.face}`)
-    if (move.turns === 1) return t('move.clockwise', { face })
-    if (move.turns === -1) return t('move.counter', { face })
-    return t('move.double', { face })
-  }
   return (
     <section className="solution">
       <h2>
@@ -2499,7 +2300,7 @@ function Solution({
           movesLabel: moves.length === 1 ? t('solution.moveSingular') : t('solution.movePlural'),
         })}
       </h2>
-      <p className="move-list">
+      <div className="move-list" ref={moveList}>
         {moves.map((m, i) => {
           const cls =
             i < stepIndex
@@ -2508,12 +2309,14 @@ function Solution({
                 ? 'move current'
                 : 'move'
           return (
-            <span key={i} className={cls}>
-              {m}
-            </span>
+            <button key={i} className={cls} aria-current={i === stepIndex ? 'step' : undefined}
+              aria-label={t('solution.moveOf', { current: i + 1, total: moves.length }) + ' · ' + m}
+              onClick={() => setStepIndex(i)}>
+              <MoveCue move={m} compact />
+            </button>
           )
         })}
-      </p>
+      </div>
       <div className="step-controls">
         <button
           onClick={() => setStepIndex(Math.max(0, stepIndex - 1))}
@@ -2535,7 +2338,7 @@ function Solution({
           ) : (
             <>
               {t('solution.moveOf', { current: stepIndex + 1, total: moves.length })}
-              {upcoming && <span className="step-detail"> — {describeMoveText(upcoming)}</span>}
+              {upcoming && <span className="step-detail"> <MoveCue move={moves[stepIndex]} detailed omitCode /></span>}
             </>
           )}
         </span>
@@ -2592,29 +2395,6 @@ function Notation({ activePuzzleId }: { activePuzzleId: PuzzleId }) {
           <code>2</code> {t('notation.double').replace('2 ', '')}
         </li>
       </ul>
-    </details>
-  )
-}
-
-function Faq({ activePuzzleId }: { activePuzzleId: PuzzleId }) {
-  const { t } = useI18n()
-  return (
-    <details className="seo-faq panel">
-      <summary>{t('faq.summary')}</summary>
-      <div className="faq-list">
-        <article>
-          <h2>{t(`faq.${activePuzzleId}.solve.question`)}</h2>
-          <p>{t(`faq.${activePuzzleId}.solve.answer`)}</p>
-        </article>
-        <article>
-          <h2>{t(`faq.${activePuzzleId}.limits.question`)}</h2>
-          <p>{t(`faq.${activePuzzleId}.limits.answer`)}</p>
-        </article>
-        <article>
-          <h2>{t('faq.install.question')}</h2>
-          <p>{t('faq.install.answer')}</p>
-        </article>
-      </div>
     </details>
   )
 }

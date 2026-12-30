@@ -20,10 +20,17 @@ const appMocks = vi.hoisted(() => ({
   terminateSolver: vi.fn(),
 }))
 
+// jsdom has no canvas renderer. Poster rendering is tested in socialPoster.test.ts.
+vi.mock('./socialPoster', () => ({
+  createSocialPoster: vi.fn().mockRejectedValue(new Error('Canvas unavailable')),
+}))
+
 // jsdom has no WebGL, so swap the 3D component for a stub.
 vi.mock('./Cube3D', () => ({
   Cube3D: () => null,
 }))
+
+vi.mock('cubing/twisty', () => import('./testTwistyPlayer'))
 
 vi.mock('./MiniCube3D', () => ({
   MiniCube3D: () => (
@@ -86,6 +93,9 @@ vi.mock('./solver', async () => {
 
 import App from './App'
 import { I18nProvider } from './i18n'
+import { applyMoves } from './solver-core'
+import { lessons } from './lessons'
+import { encodeRelay, type Relay } from './party'
 import { LIVE_PUZZLE_IDS } from './puzzles/catalog'
 
 describe('App', () => {
@@ -162,11 +172,154 @@ describe('App', () => {
 
   it('renders the title', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { name: /RubikSolver/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'SolveJoy · Learn' })).toHaveTextContent('SolveJoy')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Learn the 3×3 Rubik’s Cube')
+    expect(document.title).toMatch(/Rubik’s Cube Solver.+SolveJoy/)
+  })
+
+  it('shares the original lesson after a win and opens a challenge without inheriting stars', async () => {
+    window.history.replaceState(null, '', '/?lesson=3')
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'Half turn' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Stars earned 0' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Clockwise' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Clockwise' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }))
+    const panel = await screen.findByRole('dialog', { name: 'Share card' })
+    expect(within(panel).getByRole('link', { name: /lesson=3/ })).toHaveAttribute('href', location.origin + '/?lesson=3')
+  })
+
+  it('keeps the same daily challenge when shared across time zones', async () => {
+    window.history.replaceState(null, '', '/?mode=daily&day=2026-12-31')
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }))
+    const panel = await screen.findByRole('dialog', { name: 'Share card' })
+    expect(within(panel).getByRole('link', { name: /day=2026-12-31/ })).toHaveAttribute('href', location.href)
+  })
+
+  it('links the team games and keeps progress codes out of search and social metadata', async () => {
+    window.history.replaceState(null, '', '/?mode=blind#blind=S0357-4448')
+    render(<App />)
+    const team = within(screen.getByRole('navigation', { name: 'Play together' }))
+    const canonical = () => document.head.querySelector('link[rel=canonical]')?.getAttribute('href')
+    expect(canonical()).toBe('https://rubikssolver.pro/?mode=blind')
+    expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(canonical())
+    expect(screen.getByRole('main')).toHaveAttribute('data-world', 'cosmos')
+    fireEvent.click(team.getByRole('link', { name: 'Lantern festival' }))
+    expect(screen.getByRole('main')).toHaveAttribute('data-world', 'lunar')
+    expect(canonical()).toBe('https://rubikssolver.pro/?mode=lantern')
+    expect(window.location.hash).toBe('')
+    fireEvent.click(team.getByRole('link', { name: 'Mystery duo' }))
+    expect(window.location.hash).toBe('#blind=S0357-4448')
+    fireEvent.click(team.getByRole('link', { name: 'Patterns' }))
+    expect(await screen.findByRole('button', { name: 'Right layer up 90° · R' })).toBeVisible()
+    expect(window.location.search).toBe('?mode=party')
+  })
+
+  it('opens an invitation at the next player and carries that game through navigation', async () => {
+    const game: Relay = { level: 1, theme: 'lunar', players: 2, moves: ['U'] }
+    const code = encodeRelay(game)
+    window.history.replaceState(null, '', '/?mode=party#play=' + code)
+    render(<App />)
+    expect(await screen.findByText('Player 2')).toBeVisible()
+    expect(screen.getByRole('main')).toHaveAttribute('data-world', 'lunar')
+    const nav = within(screen.getByLabelText('Workspace'))
+    fireEvent.click(nav.getByRole('link', { name: 'SolveJoy · Learn' }))
+    expect(screen.getByRole('main')).toHaveAttribute('data-world', 'classic')
+    fireEvent.click(nav.getByRole('link', { name: 'Party' }))
+    expect(window.location.hash).toBe('#play=' + code)
+    fireEvent.click(await screen.findByRole('button', { name: "Right layer down 90° · R'" }))
+    expect(screen.getByText('Team victory!')).toBeVisible()
+    expect(window.location.hash).toBe('#play=' + encodeRelay({ ...game, moves: ['U', "R'"] }))
+  })
+
+  it('keeps the chosen notation and learning world separate from the party theme', async () => {
+    const { unmount } = render(<App />)
+    fireEvent.click(screen.getByTitle('Cube theme'))
+    fireEvent.click(screen.getByRole('button', { name: 'Reef' }))
+    fireEvent.click(screen.getByTitle('Settings'))
+    fireEvent.click(screen.getByRole('button', { name: 'Visual' }))
+    unmount()
+    render(<App />)
+    expect(screen.getByRole('main')).toHaveAttribute('data-world', 'ocean')
+    fireEvent.click(screen.getByRole('link', { name: 'Party' }))
+    expect(await screen.findByRole('button', { name: 'Right layer up 90°' })).toBeVisible()
+    expect(screen.getByRole('main')).toHaveAttribute('data-world', 'plush')
+    fireEvent.click(screen.getByTitle('Settings'))
+    fireEvent.click(screen.getByRole('button', { name: 'Notation' }))
+    expect(screen.getByRole('button', { name: 'R' })).toHaveTextContent(/^R$/)
+  })
+
+  it('enters the full course from the daily challenge and accepts the cube displayed by the solver', async () => {
+    window.history.replaceState(null, '', '/?mode=daily')
+    render(<App />)
+    const nav = within(screen.getByLabelText('Workspace'))
+    fireEvent.click(nav.getByRole('link', { name: 'Full solve' }))
+    expect(window.location.search).toBe('?mode=course')
+    expect(await screen.findByRole('heading', { name: '3×3 adventure' })).toBeInTheDocument()
+    fireEvent.click(nav.getByRole('link', { name: 'Cube Solver' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Play with this cube' }))
+    const editor = await screen.findByRole('dialog', { name: 'Enter my cube' })
+    fireEvent.click(within(editor).getByRole('button', { name: 'Play with this cube' }))
+    expect(screen.getByRole('button', { name: 'I made the turn · R' })).toBeEnabled()
+  })
+
+  it('coaches mistakes and saves one star per completed level on this device', () => {
+    const { unmount } = render(<App />)
+    expect(screen.getByRole('heading', { name: 'White cross' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Turn down' }))
+    expect(screen.getByText(/other direction/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Stars earned 0' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Undo/ }))
+    expect(screen.getByRole('button', { name: 'Hint' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Turn up' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Turn up' }))
+    expect(screen.getByRole('link', { name: 'Stars earned 1' })).toBeInTheDocument()
+    unmount()
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'Top layer' })).toBeInTheDocument()
+  })
+
+  it('supports a half turn in either direction without counting a demo as a win', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /Half turn/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show me' }))
+    expect(screen.getByRole('button', { name: 'Clockwise' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Show me' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Counterclockwise' }))
+    expect(screen.getByRole('link', { name: 'Stars earned 0' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Counterclockwise' }))
+    expect(screen.getByRole('heading', { name: 'Nicely done!' })).toBeInTheDocument()
+  })
+
+  it('walks a real cube through setup and solves the exact lesson state on request', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /Top layer/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Try on a real cube/ }))
+    expect(screen.getByText(/Start solved, white on top and green in front/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Next · U/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ready to play' }))
+    fireEvent.click(screen.getByRole('button', { name: 'See the solution' }))
+    await waitFor(() => expect(appMocks.solve).toHaveBeenCalledWith(applyMoves(IMPORTED_STATE, lessons[1].setup)))
+  })
+
+  it('opens shared states in the solver and blocks impossible edits until corrected', () => {
+    window.history.replaceState(null, '', '/#state=' + IMPORTED_STATE)
+    render(<App />)
+    expect(screen.queryByRole('heading', { name: 'White cross' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Paint' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show all faces' }))
+    fireEvent.click(screen.getByRole('button', { name: 'R1: R' }))
+    expect(screen.getByRole('button', { name: 'Auto solve' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Red · 8/9' }))
+    fireEvent.click(screen.getByRole('button', { name: 'R1: U' }))
+    expect(screen.getByRole('button', { name: 'Auto solve' })).toBeEnabled()
   })
 
   it('automatically solves a valid imported image state on the main screen', async () => {
     const { container } = render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Import net' }))
     const input = container.querySelector('input[type="file"]') as HTMLInputElement
 
     fireEvent.change(input, {
@@ -174,16 +327,69 @@ describe('App', () => {
     })
 
     await waitFor(() => expect(appMocks.solve).toHaveBeenCalledWith(IMPORTED_STATE))
-    expect(await screen.findByLabelText('AI solution route')).toBeInTheDocument()
+    expect(await screen.findByLabelText('Solution steps')).toBeInTheDocument()
     expect(screen.getByLabelText('Playback controls')).toBeInTheDocument()
   })
 
-  it('renders solver-family navigation without duplicate phase rails', () => {
+  it('connects all six puzzle types to practice and solving with visible FAQ matching the structured data', () => {
+    const { container } = render(<App />)
+    const collection = within(container.querySelector<HTMLElement>('.puzzle-map')!)
+    for (const id of LIVE_PUZZLE_IDS) {
+      expect(collection.getAllByRole('link').some(link => link.getAttribute('href') === '/?mode=trail&cube=' + id)).toBe(true)
+    }
+    expect(collection.getAllByRole('link', { name: /Open solver/ })).toHaveLength(6)
+    const questions = [...container.querySelectorAll('.help-questions details')]
+    expect(questions).toHaveLength(9)
+    const schema = JSON.parse(document.querySelector('script[data-page-schema]')!.textContent!)
+    const faq = schema['@graph'].find((item: Record<string, unknown>) => item['@type'] === 'FAQPage')
+    expect(faq.mainEntity).toHaveLength(questions.length)
+    questions.forEach((item, i) => {
+      expect(faq.mainEntity[i].name).toBe(item.querySelector('summary')!.textContent)
+      expect(faq.mainEntity[i].acceptedAnswer.text).toBe(item.querySelector('p')!.textContent)
+    })
+  })
+
+  it('edits the chosen 3D sticker without turning a layer and supports undo', () => {
+    window.history.replaceState(null, '', '/#state=' + IMPORTED_STATE)
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Paint' }))
+    const cube = screen.getByLabelText('3D cube preview')
+    fireEvent.pointerDown(cube.querySelector('[data-index="9"] path')!, { pointerId: 1 })
+    fireEvent.pointerUp(cube, { pointerId: 1 })
+    expect(screen.getByRole('status')).toHaveTextContent('White 10/9')
+    expect(screen.getByRole('button', { name: 'Auto solve' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.getByRole('button', { name: 'Auto solve' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'White · 9/9' })).toBeInTheDocument()
+  })
+
+  it('offers a manual correction for a recognized net with incorrect color counts', async () => {
+    appMocks.parseNet.mockReturnValueOnce({ ok: true, state: 'R' + IMPORTED_STATE.slice(1), samples: {} })
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Import net' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Try this example' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/possible cube/i)
+    fireEvent.click(screen.getByRole('button', { name: 'Review colors' }))
+    expect(screen.getByRole('button', { name: 'Auto solve' })).toBeDisabled()
+  })
+
+  it('returns a localized guide URL on a direct visit and puzzle change', async () => {
+    window.history.replaceState(null, '', '/?mode=guide&cube=222')
+    render(<App />)
+    expect(await screen.findByRole('heading', { level: 1, name: /2x2 Mini Cube Guide/i })).toBeVisible()
+    expect(document.querySelector('link[rel=canonical]')).toHaveAttribute('href', 'https://rubikssolver.pro/?mode=guide&cube=222')
+    fireEvent.click(screen.getByRole('button', { name: '3x3' }))
+    expect(document.title).toContain('How to Solve a Rubik’s Cube')
+    expect(location.search).toBe('?mode=guide')
+  })
+
+  it('renders solver-family navigation without duplicate phase rails', async () => {
     const { container } = render(<App />)
     const nav = screen.getByLabelText('Workspace')
 
     expect(within(nav).getByRole('link', { name: /Cube Solver/i })).toBeInTheDocument()
     expect(within(nav).getByRole('button', { name: /All Solvers/i })).toBeInTheDocument()
+    fireEvent.click(within(nav).getByRole('button', { name: /All Solvers/i }))
     expect(within(nav).getByRole('link', { name: /2x2 Solver/i })).toHaveAttribute(
       'href',
       '/2x2x2-solver',
@@ -211,7 +417,7 @@ describe('App', () => {
     expect(container.querySelector('.phase-rail')).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('link', { name: /Guide/i }))
-    expect(screen.getAllByRole('heading', { name: /Operation Guide/i }).length).toBeGreaterThan(0)
+    expect(await screen.findByRole('heading', { name: /Operation Guide/i })).toBeVisible()
     expect(screen.queryByText(/Solve Flow/i)).not.toBeInTheDocument()
   })
 
@@ -242,16 +448,16 @@ describe('App', () => {
     expect(window.location.pathname).toBe('/5x5x5-solver')
   })
 
-  it('prioritizes photo solve and random scramble as the main setup actions', () => {
+  it('keeps capture and input tools on the home page and reserves manual controls for the solver', () => {
     render(<App />)
 
-    expect(screen.getByRole('heading', { name: /3D Cube Control/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Photo Solve/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Random Scramble/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Manual Solve/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /AI Solve/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Solve your own cube/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Scan 6 faces/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Random Scramble/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Turn by hand/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /See the solution/i })).toBeEnabled()
 
-    fireEvent.click(screen.getByRole('button', { name: /Photo Solve/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Scan 6 faces/i }))
     expect(screen.getByText(/6-face capture/i)).toBeInTheDocument()
     expect(screen.getByText(/0 \/ 6 faces captured/i)).toBeInTheDocument()
     const captureFaces = screen.getByLabelText('Faces to capture')
@@ -262,12 +468,13 @@ describe('App', () => {
   })
 
   it('keeps the main screen focused on 3D preview and solve choices', () => {
+    window.history.replaceState(null, '', '/?mode=solve')
     render(<App />)
 
     expect(screen.queryByRole('button', { name: /Review U/i })).not.toBeInTheDocument()
     expect(screen.getByLabelText(/3D cube preview/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/Solve choices/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /AI Solve/i })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: /Auto solve/i })).not.toBeDisabled()
     expect(screen.queryByRole('heading', { name: /Edit Net/i })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /Rotate View/i }))
@@ -275,23 +482,24 @@ describe('App', () => {
   })
 
   it('supports solve controls and records manual moves', async () => {
+    window.history.replaceState(null, '', '/?mode=solve')
     render(<App />)
 
     fireEvent.click(screen.getByRole('button', { name: /Random Scramble/i }))
-    fireEvent.click(screen.getByRole('button', { name: /AI Solve/i }))
-    const routePanel = await screen.findByLabelText('AI solution route')
-    expect(within(routePanel).getByText(/^AI route$/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Auto solve/i }))
+    const routePanel = await screen.findByLabelText('Solution steps')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Solution steps')
     expect(await screen.findByLabelText('Playback controls')).toBeInTheDocument()
     expect(screen.queryByLabelText('Solve choices')).not.toBeInTheDocument()
     expect(within(routePanel).getByText(/^R$/)).toBeInTheDocument()
   })
 
-  it('renders puzzle-specific guides for every live solver', () => {
+  it('renders puzzle-specific guides for every live solver', async () => {
     render(<App />)
 
     fireEvent.click(screen.getByRole('link', { name: /Guide/i }))
-    expect(screen.getByRole('heading', { name: /3x3 Rubik's Cube Guide/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /Learn the solve in four visual stages/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /3x3 Rubik's Cube Guide/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Seven levels to solve/i })).toBeInTheDocument()
 
     const expectedHeadings: Record<(typeof LIVE_PUZZLE_IDS)[number], RegExp> = {
       '222': /2x2 Mini Cube Guide/i,
@@ -316,38 +524,43 @@ describe('App', () => {
     }
 
     fireEvent.click(screen.getByRole('button', { name: selectorNames['333'] }))
-    expect(screen.getByText(/White cross/i)).toBeInTheDocument()
-    expect(screen.getByText(/First two layers/i)).toBeInTheDocument()
-    expect(screen.getByText(/Orient the last layer/i)).toBeInTheDocument()
-    expect(screen.getByText(/Permute the last layer/i)).toBeInTheDocument()
+    for (const name of [/White cross/i, /White corners/i, /Middle layer/i, /Yellow cross/i,
+      /Match the edges/i, /Place the corners/i, /Turn the corners/i]) {
+      expect(screen.getByRole('button', { name })).toBeVisible()
+    }
     expect(screen.queryByRole('heading', { name: /Edit Net/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /3D Preview/i })).not.toBeInTheDocument()
     expect(screen.queryByText(/F2L_01/i)).not.toBeInTheDocument()
   })
 
   it('does not expose cube-size selector buttons in the solve surface', () => {
+    window.history.replaceState(null, '', '/?mode=solve')
     render(<App />)
 
     expect(screen.queryByRole('button', { name: /2x2/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /4x4/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /5x5/i })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /AI Solve/i })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: /Auto solve/i })).not.toBeDisabled()
   })
 
-  it('shows a share card with a copyable state link', async () => {
+  it('shares a copyable cube state from the 3×3 solver', async () => {
+    window.history.replaceState(null, '', '/?mode=solve')
     render(<App />)
 
     fireEvent.click(screen.getByRole('button', { name: /^Share$/i }))
 
     expect(await screen.findByLabelText('Share card')).toBeInTheDocument()
     expect(screen.getByText(/#state=/i)).toBeInTheDocument()
-    expect(window.navigator.clipboard.writeText).toHaveBeenCalled()
+    expect(window.navigator.clipboard.writeText).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
+    expect(window.navigator.clipboard.writeText).toHaveBeenCalledWith(expect.stringContaining('#state='))
   })
 
   it('shows manual turn controls on the main screen', () => {
+    window.history.replaceState(null, '', '/?mode=solve')
     render(<App />)
 
-    fireEvent.click(screen.getByRole('button', { name: /Manual Solve/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Turn by hand/i }))
 
     expect(screen.getByLabelText('Operation Controls')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^U$/i })).toBeInTheDocument()
@@ -366,6 +579,7 @@ describe('App', () => {
 
     const nav = screen.getByLabelText('工作区')
     expect(within(nav).getByRole('link', { name: /魔方求解/i })).toBeInTheDocument()
+    fireEvent.click(within(nav).getByRole('button', { name: /全部求解器/i }))
     expect(within(nav).getByRole('link', { name: /介绍/i })).toBeInTheDocument()
     expect(within(nav).queryByRole('link', { name: /^求解$/i })).not.toBeInTheDocument()
   })
@@ -423,10 +637,11 @@ describe('App', () => {
   it('links from the home page to an SEO about page with route metadata', async () => {
     render(<App />)
 
+    fireEvent.click(screen.getByRole('button', { name: /All Solvers/i }))
     fireEvent.click(screen.getByRole('link', { name: /About/i }))
 
     expect(screen.getByRole('heading', { name: /Online help for every supported twisty puzzle/i })).toBeInTheDocument()
-    expect(screen.getByText(/What RubikSolver can do/i)).toBeInTheDocument()
+    expect(screen.getByText(/What SolveJoy can do/i)).toBeInTheDocument()
     expect(screen.getByText(/Independent puzzle introductions/i)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /2x2 Mini Cube/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Rubik's Revenge 4x4/i })).toBeInTheDocument()
@@ -434,7 +649,7 @@ describe('App', () => {
     expect(screen.getByText(/How it helps in practice/i)).toBeInTheDocument()
     expect(window.location.pathname).toBe('/about')
     await waitFor(() => {
-      expect(document.title).toMatch(/What RubikSolver Can Do/i)
+      expect(document.title).toMatch(/What SolveJoy Can Do/i)
       expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
         'href',
         'https://rubikssolver.pro/about',
@@ -443,7 +658,8 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Open Cube Solver/i }))
     expect(window.location.pathname).toBe('/')
-    expect(screen.getByRole('heading', { name: /3D Cube Control/i })).toBeInTheDocument()
+    expect(window.location.search).toBe('?mode=solve')
+    expect(screen.getByRole('heading', { level: 1, name: '3×3 Cube Solver' })).toBeInTheDocument()
   })
 
   it('opens the 2x2 how-to SEO page with guide copy and solver CTA', async () => {
@@ -504,7 +720,7 @@ describe('App', () => {
     expect(screen.getByText(/There is no single official live count/i)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Why the number is hard to measure/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /What counts as being able to solve it/i })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Try the 3x3 solver/i })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: /Try the 3x3 solver/i })).toHaveAttribute('href', '/?mode=solve')
     expect(screen.getByRole('link', { name: /Learn with the 2x2 guide/i })).toHaveAttribute(
       'href',
       '/how-to-solve-a-2x2-rubiks-cube',
@@ -523,7 +739,7 @@ describe('App', () => {
 
     render(<App />)
 
-    expect(screen.getByRole('heading', { name: /Mini Cube Solver 2x2x2/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Mini Cube Solver 2x2x2/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /2x2 Cube Control/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Rotate View/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Share/i })).toBeInTheDocument()
@@ -581,7 +797,7 @@ describe('App', () => {
 
     render(<App />)
 
-    expect(screen.getByRole('heading', { name: /Rubik's Revenge Solver 4x4x4/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Rubik's Revenge Solver 4x4x4/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /4x4 Cube Control/i })).toBeInTheDocument()
     expect(screen.getByLabelText('4x4 main cube frame')).toBeInTheDocument()
     expect(screen.getByLabelText('4x4 solve dock')).toBeInTheDocument()
@@ -643,9 +859,9 @@ describe('App', () => {
       'pyraminx',
     )
     expect(screen.getByLabelText('Pyraminx Solver solve dock')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Random Pyraminx scramble/i })).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: /Random Pyraminx scramble/i }))
+    const scramble = screen.getByRole('button', { name: /Random Pyraminx scramble/i })
+    await waitFor(() => expect(scramble).toBeEnabled())
+    fireEvent.click(scramble)
     await screen.findByText(/Scramble ready/i)
     await waitFor(() =>
       expect(screen.getByLabelText('Pyraminx Solver interactive puzzle preview')).not.toHaveAttribute(
@@ -681,9 +897,9 @@ describe('App', () => {
       'skewb',
     )
     expect(screen.getByLabelText('Skewb Solver solve dock')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Random Skewb scramble/i })).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: /Random Skewb scramble/i }))
+    const scramble = screen.getByRole('button', { name: /Random Skewb scramble/i })
+    await waitFor(() => expect(scramble).toBeEnabled())
+    fireEvent.click(scramble)
     await screen.findByText(/Scramble ready/i)
     fireEvent.click(screen.getByRole('button', { name: /AI Solve/i }))
 

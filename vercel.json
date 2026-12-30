@@ -1,9 +1,24 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build && mv dist/index.html dist/learn.html",
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+      "source": "/",
+      "has": [
+        { "type": "query", "key": "mode", "value": "guide" },
+        { "type": "query", "key": "cube", "value": "(?<cubeId>222|444|555|pyraminx|skewb)" }
+      ],
+      "destination": "/guide-:cubeId.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "mode", "value": "(?<modeName>solve|course|daily|party|blind|lantern|trail|guide)" }],
+      "destination": "/:modeName.html"
+    },
+    {
+      "source": "/:slug(about|2x2x2-solver|4x4x4-solver|5x5x5-solver|pyraminx-solver|skewb-solver|how-to-solve-a-2x2-rubiks-cube|how-to-solve-a-4x4-rubiks-cube|how-many-people-can-solve-a-rubiks-cube)",
+      "destination": "/:slug.html"
+    },
+    { "source": "/", "destination": "/learn.html" }
   ]
 }

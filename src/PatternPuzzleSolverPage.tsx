@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from './i18n'
 import { invertMove, invertMoves } from './puzzles/alg'
+import { getPuzzleDefinition } from './puzzles/catalog'
+import { pyraminxAdapter } from './puzzles/pyraminx'
+import { skewbAdapter } from './puzzles/skewb'
 import type { CubingPatternAdapter, CubingPatternState } from './puzzles/cubingPattern'
 import type { PuzzleDefinition } from './puzzles/types'
 import { msg, msgKey, rawMsg, translateMessage } from './solverText'
-import type { SolverMessage, Translate } from './solverText'
+import type { SolverMessage } from './solverText'
+import { PuzzleKey } from './PuzzleCue'
+import { PuzzleStage } from './PuzzleStage'
 
 type PatternPuzzleStatus =
   | 'loading'
@@ -26,6 +31,17 @@ const TWISTY_PUZZLE_IDS = new Set(['pyraminx', 'skewb'])
 
 type TwistyPracticePuzzleId = 'pyraminx' | 'skewb'
 
+export function PatternSolver({ puzzle }: { puzzle: TwistyPracticePuzzleId }) {
+  const moves = ['U', "U'", 'R', "R'", 'L', "L'", 'B', "B'"]
+  return (
+    <PatternPuzzleSolverPage
+      adapter={puzzle === 'pyraminx' ? pyraminxAdapter : skewbAdapter}
+      definition={getPuzzleDefinition(puzzle)}
+      manualMoves={puzzle === 'pyraminx' ? [...moves, ...moves.map(move => move.toLowerCase())] : moves}
+    />
+  )
+}
+
 type TwistyPlayerElement = HTMLElement & {
   alg: string
   experimentalSetupAlg: string
@@ -39,10 +55,6 @@ function isTwistyPracticePuzzle(id: string): id is TwistyPracticePuzzleId {
   return TWISTY_PUZZLE_IDS.has(id)
 }
 
-function statusLabel(status: PatternPuzzleStatus, t: Translate): string {
-  return t(`practice.status.${status}`)
-}
-
 function stateFingerprint(state: CubingPatternState | null): string {
   if (!state) return 'loading'
   const serialized = JSON.stringify(state.patternData)
@@ -51,10 +63,6 @@ function stateFingerprint(state: CubingPatternState | null): string {
     hash = (hash * 31 + serialized.charCodeAt(i)) >>> 0
   }
   return hash.toString(36).toUpperCase().padStart(7, '0')
-}
-
-function solveScopeLabel(definition: PuzzleDefinition, t: Translate): string {
-  return t(`practice.scope.${definition.capabilities.solveScope}`)
 }
 
 function PatternPuzzlePlayer({
@@ -74,8 +82,10 @@ function PatternPuzzlePlayer({
   autoPlay: boolean
   currentMove: string | null
 }) {
+  const { t } = useI18n()
   const hostRef = useRef<HTMLDivElement | null>(null)
   const playerRef = useRef<TwistyPlayerElement | null>(null)
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading')
   const completedSolutionMoves = solutionMoves?.slice(0, stepIndex) ?? []
   const visualSetupMoves = [...setupMoves, ...completedSolutionMoves]
   const setupAlg = visualSetupMoves.join(' ')
@@ -94,7 +104,7 @@ function PatternPuzzlePlayer({
       const { TwistyPlayer } = await import('cubing/twisty')
       if (cancelled) return
 
-      const player = new TwistyPlayer({
+      const mounted = new TwistyPlayer({
         puzzle: puzzleId,
         visualization: '3D',
         background: 'none',
@@ -103,15 +113,20 @@ function PatternPuzzlePlayer({
         experimentalSetupAnchor: 'start',
         cameraLatitude: definition.id === 'pyraminx' ? 28 : 22,
         cameraLongitude: definition.id === 'pyraminx' ? 32 : 38,
-        cameraDistance: definition.id === 'pyraminx' ? 5.4 : 5.8,
+        cameraDistance: definition.id === 'pyraminx' ? 6 : 6.25,
       }) as TwistyPlayerElement
 
-      player.classList.add('pattern-twisty-player-element')
-      target.replaceChildren(player)
-      playerRef.current = player
+      mounted.classList.add('pattern-twisty-player-element')
+      target.replaceChildren(mounted)
+      // The dynamic import may finish after a scramble or a view reset.
+      // Reapply the latest setup as soon as the player exists.
+      playerRef.current = mounted
+      setPhase('ready')
     }
 
-    void mountTwistyPlayer()
+    void mountTwistyPlayer().catch(() => {
+      if (!cancelled) setPhase('error')
+    })
 
     return () => {
       cancelled = true
@@ -131,7 +146,7 @@ function PatternPuzzlePlayer({
     player.alg = visibleAlg
     player.jumpToStart({ flash: false })
     if (autoPlay && visibleAlg) player.play()
-  }, [autoPlay, setupAlg, visibleAlg])
+  }, [phase, autoPlay, setupAlg, visibleAlg])
 
   return (
     <div
@@ -143,24 +158,9 @@ function PatternPuzzlePlayer({
       data-current-move={visibleAlg}
     >
       <div ref={hostRef} className="pattern-twisty-host" aria-hidden="true" />
-      <div className={`pattern-puzzle-fallback ${definition.id}`} aria-hidden="true">
-        {definition.id === 'pyraminx' ? (
-          <>
-            <span className="pattern-pyramid-face face-U" />
-            <span className="pattern-pyramid-face face-R" />
-            <span className="pattern-pyramid-face face-L" />
-            <span className="pattern-pyramid-face face-B" />
-          </>
-        ) : (
-          <>
-            <span className="pattern-skewb-face face-U" />
-            <span className="pattern-skewb-face face-R" />
-            <span className="pattern-skewb-face face-F" />
-            <span className="pattern-skewb-face face-L" />
-            <span className="pattern-skewb-face face-B" />
-          </>
-        )}
-      </div>
+      {phase !== 'ready' && <span className="puzzle-placeholder">
+        {phase === 'error' ? t('practice.message.initFailed', { puzzle: displayName }) : t('practice.status.loading')}
+      </span>}
     </div>
   )
 }
@@ -172,12 +172,7 @@ export function PatternPuzzleSolverPage({
 }: PatternPuzzleSolverPageProps) {
   const { t } = useI18n()
   const puzzleValue = useMemo(() => msgKey(`practice.short.${definition.id}`), [definition.id])
-  const notationValue = useMemo(() => msgKey(`practice.notation.${definition.id}`), [definition.id])
-  const puzzleName = t(`practice.short.${definition.id}`)
   const displayName = t(`practice.display.${definition.id}`)
-  const randomLabel = t(`practice.random.${definition.id}`)
-  const description = t(`practice.pattern.${definition.id}.description`)
-  const notation = t(`practice.notation.${definition.id}`)
   const [state, setState] = useState<CubingPatternState | null>(null)
   const [solutionHint, setSolutionHint] = useState<string[] | null>(
     definition.capabilities.solveScope === 'known-history' ? [] : null,
@@ -193,7 +188,6 @@ export function PatternPuzzleSolverPage({
   const [message, setMessage] = useState<SolverMessage>(() =>
     msg('practice.message.preparing', { puzzle: puzzleValue }),
   )
-  const [shareMessage, setShareMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -223,7 +217,6 @@ export function PatternPuzzleSolverPage({
 
   const displayState = moves ? (solutionStates[stepIndex] ?? state) : state
   const fingerprint = useMemo(() => stateFingerprint(displayState), [displayState])
-  const canPlayback = !!moves && moves.length > 0
   const canManualMove = !!state && !busy && status !== 'loading'
   const canSolve =
     !!state &&
@@ -231,7 +224,6 @@ export function PatternPuzzleSolverPage({
     status !== 'loading' &&
     (definition.capabilities.solveScope !== 'known-history' || solutionHint !== null)
   const currentMove = moves && stepIndex < moves.length ? moves[stepIndex] : null
-  const moveCount = moves?.length ?? 0
   const messageText = translateMessage(message, t)
 
   useEffect(() => {
@@ -304,7 +296,7 @@ export function PatternPuzzleSolverPage({
     clearSolution()
     setManualActive(true)
     setStatus('ready')
-    setMessage(msg('practice.message.manualActive.notation', { notation: notationValue }))
+    setMessage(msg(`practice.notation.${definition.id}`))
   }
 
   async function handleManualMove(move: string) {
@@ -393,194 +385,21 @@ export function PatternPuzzleSolverPage({
     setMessage(msg('practice.message.ready', { puzzle: puzzleValue }))
   }
 
-  function handleRotateView() {
-    setShareMessage(t('practice.message.previewOrbits', { puzzle: puzzleName }))
-    window.setTimeout(() => setShareMessage(null), 2500)
-  }
-
-  async function handleShare() {
-    const url = window.location.href
-    try {
-      await window.navigator.clipboard?.writeText(url)
-      setShareMessage(t('practice.message.linkCopied', { puzzle: puzzleName }))
-    } catch {
-      setShareMessage(url)
-    }
-    window.setTimeout(() => setShareMessage(null), 3500)
-  }
-
   return (
-    <section className="workspace workspace-scan workspace-pattern-puzzle" aria-label={displayName}>
-      {shareMessage && <p className="share-feedback mini-cube-share-feedback">{shareMessage}</p>}
-
-      <section className="stage-panel panel mini-cube-stage-panel">
-        <div className="stage-toolbar">
-          <div>
-            <div className="panel-heading compact">
-              <span className="step-badge">{definition.id === '555' ? '5' : '*'}</span>
-              <div>
-                <h2>{displayName}</h2>
-                <p>{description}</p>
-              </div>
-            </div>
-          </div>
-          <div className="tool-buttons">
-            <button onClick={handleRotateView}>{t('practice.inspectState')}</button>
-            <button onClick={handleShare}>{t('stage.share')}</button>
-          </div>
-        </div>
-
-        <div className="main-control-screen mini-cube-main-control pattern-puzzle-main-control">
-          <div
-            className="main-cube-frame mini-cube-main-frame pattern-puzzle-main-frame"
-            aria-label={`${displayName} main puzzle frame`}
-          >
-              <PatternPuzzlePlayer
-                definition={definition}
-                displayName={displayName}
-                setupMoves={setupMoves}
-              solutionMoves={moves}
-              stepIndex={stepIndex}
-              autoPlay={autoPlay}
-              currentMove={currentMove}
-            />
-
-            <div className="corner-actions top-right">
-              <button
-                className="glass-action"
-                onClick={handleRandomScramble}
-                disabled={busy || status === 'loading'}
-                aria-label={randomLabel}
-              >
-                <span aria-hidden="true">↻</span>
-                {t('scan.randomScramble')}
-              </button>
-            </div>
-
-            <div className="corner-actions bottom-left">
-              <button className="glass-action" onClick={handleReset} disabled={busy || status === 'loading'}>
-                <span aria-hidden="true">⌂</span>
-                {t('scan.reset')}
-              </button>
-            </div>
-
-            {canPlayback && (
-              <div className="step-hud mini-cube-step-hud" aria-label={`${displayName} current step`}>
-                <span>{t('practice.currentStep')}</span>
-                <strong>{currentMove ?? t('practice.solved')}</strong>
-                <small>
-                  {stepIndex >= moveCount
-                    ? t('practice.solvedInMoves', { count: moveCount })
-                    : t('practice.moveOf', { current: stepIndex + 1, total: moveCount })}
-                </small>
-              </div>
-            )}
-
-            {canPlayback ? (
-              <div className="floating-playback-dock" aria-label={`${displayName} playback controls`}>
-                <button onClick={() => setPlaybackStep(stepIndex - 1)} disabled={stepIndex === 0}>
-                  ← {t('solution.prev')}
-                </button>
-                <button
-                  className="play-toggle primary"
-                  onClick={() => setAutoPlay((playing) => !playing)}
-                  disabled={stepIndex >= moveCount}
-                  aria-pressed={autoPlay}
-                >
-                  {autoPlay ? `⏸ ${t('solution.pause')}` : `▶ ${t('solution.play')}`}
-                </button>
-                <button onClick={() => setPlaybackStep(stepIndex + 1)} disabled={stepIndex >= moveCount}>
-                  {t('solution.next')} →
-                </button>
-              </div>
-            ) : (
-              <section
-                className="solve-choice-dock mini-cube-solve-dock"
-                aria-label={`${displayName} solve dock`}
-              >
-                <button
-                  className={manualActive ? 'active' : ''}
-                  onClick={handleManualSolveStart}
-                  disabled={!canManualMove}
-                >
-                  {t('main.manualSolve')}
-                </button>
-                <button className="primary" onClick={handleSolve} disabled={!canSolve}>
-                  {status === 'solving' ? t('solve.solving') : t('main.aiSolve')}
-                </button>
-              </section>
-            )}
-          </div>
-
-          {manualActive && !canPlayback && (
-            <section className="main-manual-panel mini-cube-manual-panel" aria-label={`${displayName} manual controls`}>
-              <div className="operation-title-row">
-                <h2>{t('main.manualSolve')}</h2>
-                <span>{t('practice.manualMoveCount', { count: manualHistory.length })}</span>
-              </div>
-              <div className="manual-controls pattern-manual-controls">
-                {manualMoves.map((move) => (
-                  <button key={move} onClick={() => handleManualMove(move)} disabled={!canManualMove}>
-                    {move}
-                  </button>
-                ))}
-              </div>
-              <div className="operation-meta">
-                <span>{manualHistory.length ? manualHistory.join(' ') : t('practice.noManualMoves')}</span>
-                <span>{statusLabel(status, t)}</span>
-              </div>
-            </section>
-          )}
-
-          <section className="solve-status-strip">
-            <div>
-              <strong>{displayName}</strong>
-              <span>{messageText}</span>
-            </div>
-            <div className="status-metrics" aria-label={`${displayName} state summary`}>
-              <span>{statusLabel(status, t)}</span>
-              <span>{solveScopeLabel(definition, t)}</span>
-              <span>{t('practice.metric.state', { fingerprint })}</span>
-              <span>{moves ? t('practice.metric.moves', { count: moves.length }) : t('practice.metric.noRoute')}</span>
-              <span>{t('practice.metric.manualMoves', { count: manualHistory.length })}</span>
-              <span>{t('practice.metric.stickers', { count: definition.stickerCount })}</span>
-            </div>
-          </section>
-
-          <section className="main-route-panel mini-cube-route" aria-label={`${displayName} solution route`}>
-            <div className="route-title-row">
-              <strong>{t('practice.route.title', { puzzle: displayName })}</strong>
-              <span>{moves ? t('practice.route.verified') : notation}</span>
-            </div>
-
-            {moves && moves.length > 0 ? (
-              <div className="compact-moves" aria-label={`${displayName} move sequence`}>
-                {moves.map((move, index) => (
-                  <span
-                    key={`${move}-${index}`}
-                    className={
-                      index < stepIndex
-                        ? 'move done'
-                        : index === stepIndex
-                          ? 'move current'
-                          : 'move'
-                    }
-                    data-testid="pattern-puzzle-move"
-                  >
-                    {move}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className="mini-cube-empty-route">
-                {status === 'solved'
-                  ? t('practice.route.alreadySolved')
-                  : t('practice.route.empty', { puzzle: displayName })}
-              </p>
-            )}
-          </section>
-        </div>
-      </section>
-    </section>
+    <PuzzleStage puzzle={definition.id} status={status} message={messageText} busy={busy}
+      fingerprint={fingerprint} onScramble={handleRandomScramble} onReset={handleReset}
+      manual={{
+        active: manualActive, enabled: canManualMove, start: handleManualSolveStart, history: manualHistory,
+        controls: manualMoves.map(move => (
+          <PuzzleKey key={move} puzzle={definition.id} move={move} disabled={!canManualMove} onMove={handleManualMove} />
+        )),
+      }}
+      solution={{
+        enabled: canSolve, solve: handleSolve, moves, step: stepIndex, go: setPlaybackStep,
+        playing: autoPlay, play: setAutoPlay,
+      }}>
+      <PatternPuzzlePlayer definition={definition} displayName={displayName} setupMoves={setupMoves}
+        solutionMoves={moves} stepIndex={stepIndex} autoPlay={autoPlay} currentMove={currentMove} />
+    </PuzzleStage>
   )
 }

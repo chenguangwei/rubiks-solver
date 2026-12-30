@@ -1,0 +1,121 @@
+import type { Plugin } from 'vite'
+import { courseCopy } from '../src/courseCopy'
+import { deskCopy } from '../src/deskCopy'
+import { homeQuestionHeading } from '../src/homeQuestions'
+import { journey, journeyCopy, journeyPath } from '../src/journey'
+import type { PuzzleId } from '../src/puzzles/types'
+import { pageMetadata, type SeoPage } from '../src/seo'
+
+const ui = journeyCopy.en
+const desk = deskCopy.en
+
+function entry(page: SeoPage, puzzle: PuzzleId = '333') {
+  const meta = pageMetadata(page, puzzle, 'en')
+  const { pathname, search, searchParams } = new URL(meta.url)
+  const mode = searchParams.get('mode')
+  const cube = searchParams.get('cube')
+  const name = mode ? [mode, cube].filter(Boolean).join('-') : pathname.slice(1) || 'index'
+  return { page, meta, pathname, mode, cube, href: pathname + search, file: name + '.html' }
+}
+
+const home = entry('learn')
+const pages = [
+  home, entry('course'), entry('daily'), entry('party'), entry('blind'), entry('lantern'), entry('trail'),
+  ...journey.map(id => entry(id, id)), ...journey.map(id => entry('guide', id)),
+  entry('about'), entry('how2x2'), entry('how4x4'), entry('cubeStats'),
+]
+
+function findPage(request: string, base: string) {
+  const { pathname, searchParams } = new URL(request, 'https://localhost')
+  if (!pathname.startsWith(base)) return
+  const path = '/' + pathname.slice(base.length).replace(/\/+$/, '')
+  if (path !== '/') return pages.find(page => page.pathname === path)
+  const mode = searchParams.get('mode')
+  const cube = searchParams.get('cube')
+  return pages.find(page => page.mode === mode && page.cube === cube)
+    ?? pages.find(page => page.mode === mode && !page.cube) ?? home
+}
+
+function escape(text: string) {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+}
+
+function render(html: string, { page, meta, cube }: typeof home, base: string) {
+  const title = escape(meta.title)
+  const description = escape(meta.description)
+  const url = escape(meta.url)
+  const link = (path: string, text: string) => `<a href="${escape(base + path.slice(1))}">${escape(text)}</a>`
+  const head = `<title>${title}</title>
+    <meta name="description" content="${description}" />
+    <meta name="keywords" content="${escape(meta.keywords)}" />
+    <link rel="canonical" href="${url}" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${description}" />
+    <meta property="og:url" content="${url}" />
+    <meta property="og:locale" content="${escape(meta.ogLocale)}" />
+    <meta name="twitter:title" content="${title}" />
+    <meta name="twitter:description" content="${description}" />
+    <script type="application/ld+json" data-page-schema>${JSON.stringify(meta.schema).replaceAll('<', '\\u003c')}</script>`
+
+  // The initial document and the React app use the same copy. createRoot
+  // replaces this content on startup, leaving a readable page without scripts.
+  const examples = page === 'learn' ? `<h2>${escape(ui.examples)}</h2>
+    ${ui.exampleTitles.map((title, i) => `<h3>${escape(title)}</h3>
+      <p>${escape(ui.notes[i])} ${escape(ui.answers[i])}</p>
+      ${link(['/?lesson=1', '/?lesson=2', '/?mode=course'][i], ui.ctas[i])}`).join('\n')}
+    <h2>${escape(desk.collection)}</h2>
+    <ul>${journey.map((id, i) => `<li>${link(journeyPath(id, false), ui.puzzles[i] + ' solver')}
+      — ${escape(desk.types[i])} ${link(journeyPath(id, true), ui.try)}
+      · ${link('/?mode=guide' + (id === '333' ? '' : '&cube=' + id), desk.guide)}</li>`).join('\n')}</ul>` : ''
+  const stages = page === 'course' || (page === 'guide' && !cube)
+    ? `<h2>Seven stages</h2><ol>${courseCopy.en.map(stage =>
+      `<li><strong>${escape(stage.title)}</strong> ${escape(stage.goal)} ${escape(stage.tip)}</li>`).join('\n')}</ol>` : ''
+  const faq = meta.questions.length ? `<h2>${page === 'learn' ? escape(homeQuestionHeading.en) : 'Frequently asked questions'}</h2>
+    ${meta.questions.map(({ name, text }) => `<details><summary>${escape(name)}</summary><p>${escape(text)}</p></details>`).join('\n')}` : ''
+  const links = pages.filter(item => item.meta.url !== meta.url && !item.cube
+      && (page !== 'learn' || !journey.some(id => id === item.page)))
+    .map(item => link(item.href, item.meta.heading))
+  const body = `<main class="seo-fallback">
+    <h1>${escape(meta.heading)}</h1>
+    <p>${description}</p>
+    <noscript>Turn on JavaScript to try the interactive puzzles and animations.</noscript>
+    ${examples}${stages}${faq}
+    <nav aria-label="SolveJoy"><h2>Explore SolveJoy</h2>${links.join(' · ')}</nav>
+  </main>`
+  return html.replace('<!-- page-head -->', () => head).replace('<!-- page-body -->', () => body)
+}
+
+export function publicPages(): Plugin {
+  let base: string
+  return {
+    name: 'solvejoy-public-pages',
+    configResolved(config) { base = config.base },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (ctx.server) return render(html, findPage(ctx.originalUrl ?? ctx.path, base) ?? home, base)
+      },
+    },
+    // Use the final Vite entry so every page receives the same hashed assets.
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const index = bundle['index.html']
+        if (index?.type !== 'asset') return
+        const template = String(index.source)
+        for (const page of pages) {
+          const source = render(template, page, base)
+          if (page === home) index.source = source
+          else this.emitFile({ type: 'asset', fileName: page.file, source })
+        }
+      },
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const page = findPage(req.url ?? '/', base)
+        if (page) req.url = base + page.file
+        next()
+      })
+    },
+  }
+}

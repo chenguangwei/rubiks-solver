@@ -4,6 +4,7 @@ import { FACE_COLORS, FACES } from './cube'
 import type { Face } from './cube'
 import { useI18n } from './i18n'
 import {
+  centersOverlap,
   classifyScannedFaces,
   classifyScannedFaces2x2,
   classifyScannedFaces4x4,
@@ -11,205 +12,224 @@ import {
   parseFace,
   sampleFace,
 } from './parser'
-import type { ParseResult, RgbSample } from './parser'
+import type { RgbSample } from './parser'
+import './CameraScanner.css'
 
 interface CameraScannerProps {
   onComplete: (state: string) => void
   onCancel: () => void
+  onPaint?: () => void
   gridSize?: 2 | 3 | 4 | 5
 }
 
-export default function CameraScanner({ onComplete, onCancel, gridSize = 3 }: CameraScannerProps) {
-  const { t } = useI18n()
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [scannedFaces, setScannedFaces] = useState<Partial<Record<Face, Face[]>>>({})
-  const [sampledFaces, setSampledFaces] = useState<Partial<Record<Face, RgbSample[]>>>({})
-  const [currentFaceIndex, setCurrentFaceIndex] = useState(0)
-  const [videoReady, setVideoReady] = useState(false)
+const classify = {
+  2: classifyScannedFaces2x2,
+  3: classifyScannedFaces,
+  4: classifyScannedFaces4x4,
+  5: classifyScannedFaces5x5,
+}
 
-  const targetFace = FACES[currentFaceIndex]
-  const capturedCount = Object.keys(scannedFaces).length
+// The first row of each face in the unfolded net borders this neighbor.
+const above: Record<Face, Face> = { U: 'B', R: 'U', F: 'U', D: 'F', L: 'U', B: 'U' }
+const guideRatio = 0.8
+const guidance = {
+  en: { front: 'Face camera', top: 'Keep on top', retry: 'Try again', help: 'Check camera access for this site and close other apps using your camera.' },
+  zh: { front: '朝向镜头', top: '朝上', retry: '重试', help: '请允许此网站使用相机，并关闭占用相机的其他应用。' },
+  ja: { front: 'カメラ側', top: '上に向ける面', retry: '再試行', help: 'このサイトでカメラを許可し、カメラを使用中の他のアプリを閉じてください。' },
+  ko: { front: '카메라 쪽', top: '위쪽', retry: '다시 시도', help: '이 사이트의 카메라 접근을 허용하고 카메라를 사용하는 다른 앱을 닫아 주세요.' },
+  fr: { front: 'Face à la caméra', top: 'Au-dessus', retry: 'Réessayer', help: 'Autorisez la caméra pour ce site et fermez les autres applications qui l’utilisent.' },
+}
+
+const repeated = {
+  en: 'That center looks like one you already captured. Check the center color and retake this face.',
+  zh: '这个中心颜色和拍过的面太接近。请对照上方提示，避开反光后重拍这一面。',
+  ja: '撮影済みの面と中心の色が似ています。中心の色を確認して撮り直してください。',
+  ko: '이미 촬영한 면과 중앙 색이 비슷해요. 중앙 색을 확인하고 이 면을 다시 찍어 주세요.',
+  fr: 'Ce centre ressemble à un centre déjà photographié. Vérifie la couleur et reprends cette face.',
+}
+
+export default function CameraScanner({ onComplete, onCancel, onPaint, gridSize = 3 }: CameraScannerProps) {
+  const { t, language } = useI18n()
+  const copy = guidance[language]
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [unavailable, setUnavailable] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [shots, setShots] = useState<{ colors: Face[]; samples: RgbSample[] }[]>([])
+  const [videoReady, setVideoReady] = useState(false)
+  const targetFace = FACES[shots.length]
 
   useEffect(() => {
-    let stream: MediaStream | null = null
+    const dialog = dialogRef.current!
+    if (dialog.showModal) dialog.showModal()
+    else dialog.setAttribute('open', '')
+    return () => dialog.close?.()
+  }, [])
+
+  useEffect(() => {
+    if (unavailable) return
+    let cancelled = false
+    let stream: MediaStream | undefined
+    const lostCamera = () => { if (!cancelled) setUnavailable(true) }
+    const stop = () => stream?.getTracks().forEach(track => {
+      track.removeEventListener?.('ended', lostCamera)
+      track.stop()
+    })
     async function startCamera() {
       try {
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'environment', width: { ideal: 720 }, height: { ideal: 720 } },
         })
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream
-        }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : String(err))
+        if (cancelled || !videoRef.current) return stop()
+        stream.getTracks().forEach(track => track.addEventListener?.('ended', lostCamera))
+        videoRef.current.srcObject = stream
+      } catch {
+        lostCamera()
       }
     }
     startCamera()
     return () => {
-      if (stream) {
-        stream.getTracks().forEach((track) => track.stop())
-      }
+      cancelled = true
+      stop()
     }
-  }, [])
+  }, [unavailable])
 
   function handleCapture() {
-    if (!videoRef.current) return
     const video = videoRef.current
-    const size = Math.min(video.videoWidth, video.videoHeight)
-    if (!videoReady || size <= 0) {
-      setError(t('camera.frameNotReady'))
-      return
-    }
-
+    if (!video) return
+    // object-fit: cover displays the centered square. Sample only the marked
+    // region inside it so the outer sticker rows don't sample the background.
+    const size = Math.round(Math.min(video.videoWidth, video.videoHeight) * guideRatio)
     const canvas = document.createElement('canvas')
     canvas.width = size
     canvas.height = size
     const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    // Crop the center square of the video
+    if (!videoReady || video.readyState < 2 || size <= 0 || !ctx) {
+      setError(t('camera.frameNotReady'))
+      return
+    }
     const startX = (video.videoWidth - size) / 2
     const startY = (video.videoHeight - size) / 2
-    ctx.drawImage(video, startX, startY, size, size, 0, 0, size, size)
-
-    const imageData = ctx.getImageData(0, 0, size, size)
-    const imgBuffer = {
-      width: size,
-      height: size,
-      data: imageData.data,
+    let img: ImageData
+    try {
+      ctx.drawImage(video, startX, startY, size, size, 0, 0, size, size)
+      img = ctx.getImageData(0, 0, size, size)
+    } catch {
+      setError(t('camera.frameNotReady'))
+      return
     }
-    
-    const samples = sampleFace(imgBuffer, { gridSize })
-    const colors = parseFace(imgBuffer, { gridSize })
-    const newScanned = { ...scannedFaces, [targetFace]: colors }
-    const newSamples = { ...sampledFaces, [targetFace]: samples }
-    setScannedFaces(newScanned)
-    setSampledFaces(newSamples)
-
-    if (currentFaceIndex < 5) {
-      setCurrentFaceIndex(currentFaceIndex + 1)
-    } else {
-      let result: ParseResult
-      if (gridSize === 2) {
-        result = classifyScannedFaces2x2(newSamples)
-      } else if (gridSize === 4) {
-        result = classifyScannedFaces4x4(newSamples)
-      } else if (gridSize === 5) {
-        result = classifyScannedFaces5x5(newSamples)
-      } else {
-        result = classifyScannedFaces(newSamples)
-      }
-      if (result.ok) {
-        onComplete(result.state)
-      } else {
-        setError(result.reason)
-      }
+    const samples = sampleFace(img, { gridSize })
+    if (gridSize === 3 && centersOverlap([...shots.map(shot => shot.samples[4]), samples[4]])) {
+      setError(repeated[language])
+      return
     }
+    setError(null)
+    if (shots.length < FACES.length - 1) {
+      setShots([...shots, { samples, colors: parseFace(img, { gridSize }) }])
+      return
+    }
+
+    const allSamples = Object.fromEntries(FACES.map((face, i) => [face, shots[i]?.samples ?? samples]))
+    const result = classify[gridSize](allSamples)
+    if (result.ok) onComplete(result.state)
+    else setError(result.reason)
   }
 
-  function handleUndo() {
-    if (currentFaceIndex > 0) {
-      const previousFace = FACES[currentFaceIndex - 1]
-      setCurrentFaceIndex(currentFaceIndex - 1)
-      setScannedFaces((current) => {
-        const next = { ...current }
-        delete next[previousFace]
-        return next
-      })
-      setSampledFaces((current) => {
-        const next = { ...current }
-        delete next[previousFace]
-        return next
-      })
-      setError(null)
-    }
-  }
-
-  if (error) {
+  function thumbnail(colors: (Face | null)[]) {
     return (
-      <div className="camera-scanner error-state panel">
-        <h3>{t('camera.errorTitle')}</h3>
-        <p>{error}</p>
-        <button onClick={onCancel}>{t('camera.close')}</button>
-      </div>
+      <span className="face-thumb-grid" aria-hidden="true" style={{ '--grid-size': gridSize } as CSSProperties}>
+        {colors.map((color, i) => (
+          <span key={i} style={{ backgroundColor: color ? FACE_COLORS[color] : '#9faeae' }} />
+        ))}
+      </span>
+    )
+  }
+
+  function faceCue(face: Face) {
+    // Even cubes have no fixed center to identify a face by color.
+    if (gridSize % 2 === 0) return <strong>{face} · {t(`face.name.${face}`)}</strong>
+    const center = Math.floor(gridSize ** 2 / 2)
+    return (
+      <strong>
+        {thumbnail(Array.from({ length: gridSize ** 2 }, (_, i) => i === center ? face : null))}
+        {t(`face.color.${face}`)} · {face}
+      </strong>
     )
   }
 
   return (
-    <div className="camera-scanner panel">
+    <dialog
+      ref={dialogRef}
+      className="camera-scanner"
+      aria-label={t('camera.title')}
+      onCancel={onCancel}
+      onKeyDown={(event) => event.stopPropagation()}
+    >
       <div className="camera-header">
         <div>
           <strong>{t('camera.title')}</strong>
-          <p>{t('camera.progress', { current: capturedCount, total: FACES.length })}</p>
+          <p>{t('camera.progress', { current: shots.length, total: FACES.length })}</p>
         </div>
-        <button className="close-btn" onClick={onCancel}>✕</button>
+        <button className="close-btn" aria-label={t('camera.close')} onClick={onCancel}>✕</button>
       </div>
-
-      <div className="face-thumbnails" aria-label={t('camera.faces')}>
-        {FACES.map((face, idx) => (
-          <div 
-            key={face} 
-            className={`face-thumb ${idx === currentFaceIndex ? 'active' : ''} ${scannedFaces[face] ? 'done' : ''}`}
-            title={`${face} ${t(`face.name.${face}`)}`}
-          >
-            {scannedFaces[face] ? (
-              <>
-                <span
-                  className="face-thumb-grid"
-                  aria-hidden="true"
-                  style={{ '--grid-size': gridSize } as CSSProperties}
-                >
-                  {scannedFaces[face]!.map((sticker, stickerIndex) => (
-                    <span
-                      key={`${face}-${stickerIndex}`}
-                      style={{ '--face-color': FACE_COLORS[sticker] } as CSSProperties}
-                    />
-                  ))}
-                </span>
+      {unavailable ? (
+        <div className="camera-controls">
+          <strong role="alert">{t('camera.errorTitle')}</strong>
+          <p className="camera-tip">{copy.help}</p>
+          <div className="camera-actions">
+            {onPaint && <button onClick={onPaint}>{t('mode.paint')}</button>}
+            <button className="primary" onClick={() => {
+              setUnavailable(false)
+              setVideoReady(false)
+              setError(null)
+            }}>{copy.retry}</button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="face-thumbnails" aria-label={t('camera.faces')}>
+            {FACES.map((face, idx) => (
+              <div
+                key={face}
+                className={`face-thumb ${idx === shots.length ? 'active' : ''} ${shots[idx] ? 'done' : ''}`}
+                title={`${face} ${t(`face.name.${face}`)}`}
+                aria-current={idx === shots.length ? 'step' : undefined}
+              >
+                {shots[idx] && thumbnail(shots[idx].colors)}
                 <span className="face-thumb-label">
                   <strong>{face}</strong>
-                  <small>{t(`face.name.${face}`)}</small>
+                  {!shots[idx] && <small>{t(`face.name.${face}`)}</small>}
                 </span>
-              </>
-            ) : (
-              <span className="face-thumb-label">
-                <strong>{face}</strong>
-                <small>{t(`face.name.${face}`)}</small>
-              </span>
-            )}
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-
-      <div className="camera-viewport">
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted
-          onLoadedMetadata={() => setVideoReady(true)}
-          onCanPlay={() => setVideoReady(true)}
-        />
-        <div className="ar-overlay">
-          <div className="ar-grid" style={{ '--grid-size': gridSize } as CSSProperties}>
-             {Array.from({ length: gridSize * gridSize }).map((_, i) => <div key={i} className="ar-cell" />)}
+          <div className="camera-orientation" aria-live="polite">
+            <span>{copy.front}{faceCue(targetFace)}</span>
+            <span>{copy.top}{faceCue(above[targetFace])}</span>
           </div>
-        </div>
-      </div>
-
-      <div className="camera-controls">
-        <p className="instruction">
-          {t('camera.scanInstruction', { face: targetFace })}
-        </p>
-        <p className="camera-tip">{t('camera.tip')}</p>
-        <div className="camera-actions">
-          <button disabled={currentFaceIndex === 0} onClick={handleUndo}>{t('camera.undo')}</button>
-          <button className="primary" disabled={!videoReady} onClick={handleCapture}>
-            {videoReady ? t('camera.capture', { face: targetFace }) : t('camera.loading')}
-          </button>
-        </div>
-      </div>
-    </div>
+          <div className="camera-viewport">
+            <video ref={videoRef} autoPlay playsInline muted onCanPlay={() => setVideoReady(true)}
+              onError={() => setUnavailable(true)} />
+            <div className="ar-overlay" aria-hidden="true">
+              <div className="ar-grid" style={{ '--grid-size': gridSize, width: `${guideRatio * 100}%` } as CSSProperties}>
+                {Array.from({ length: gridSize * gridSize }, (_, i) => <div key={i} className="ar-cell" />)}
+              </div>
+            </div>
+          </div>
+          <div className="camera-controls">
+            {error ? <p role="alert">{error}</p> : <p className="camera-tip">{t('camera.tip')}</p>}
+            <div className="camera-actions">
+              <button disabled={!shots.length} onClick={() => {
+                setShots(shots.slice(0, -1))
+                setError(null)
+              }}>{t('camera.undo')}</button>
+              <button className="primary" disabled={!videoReady} onClick={handleCapture}>
+                {videoReady ? t('camera.capture', { face: targetFace }) : t('camera.loading')}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </dialog>
   )
 }

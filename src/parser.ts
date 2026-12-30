@@ -18,7 +18,7 @@ export type ParseResult =
 export type ParseOptions = {
   /**
    * Half-size of the sample patch around each sticker center, in pixels.
-   * Final patch is (2k+1) x (2k+1). Default 4 -> 9x9 patch.
+   * Final patch is (2k+1) x (2k+1). Defaults to 4 or a quarter of a sticker for small images.
    */
   sampleHalfWidth?: number
   /**
@@ -224,19 +224,15 @@ function findContentBounds(
   return { x0, y0, x1, y1 }
 }
 
-function cropImage(img: ImageBuffer, x0: number, y0: number, w: number, h: number): ImageBuffer {
-  const data = new Uint8ClampedArray(w * h * 4)
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const srcI = ((y0 + y) * img.width + (x0 + x)) * 4
-      const dstI = (y * w + x) * 4
-      data[dstI] = img.data[srcI]
-      data[dstI + 1] = img.data[srcI + 1]
-      data[dstI + 2] = img.data[srcI + 2]
-      data[dstI + 3] = img.data[srcI + 3]
-    }
-  }
-  return { width: w, height: h, data }
+// A near-identical pair of center colors cannot reliably label two faces.
+// Use a small Lab radius so red and orange remain distinct even in warm light.
+export function centersOverlap(centers: RgbSample[]) {
+  const labs = centers.map(rgbToLab)
+  return labs.some((lab, i) => labs.some((other, j) => j < i && labDistance(lab, other) < 6 ** 2))
+}
+
+function sampleRadius(width: number, height: number) {
+  return Math.min(4, Math.floor(Math.min(width, height) / 4))
 }
 
 /**
@@ -245,39 +241,39 @@ function cropImage(img: ImageBuffer, x0: number, y0: number, w: number, h: numbe
  * surrounding background and will be cropped automatically.
  */
 export function parseNet(img: ImageBuffer, options: ParseOptions = {}): ParseResult {
-  const sampleHalfWidth = options.sampleHalfWidth ?? 4
   const calibrate = options.calibrateFromCenters ?? true
-  const autoCrop = options.autoCrop ?? true
-  const backgroundTolerance = options.backgroundTolerance ?? 16
+  const bounds = options.autoCrop === false
+    ? { x0: 0, y0: 0, x1: img.width - 1, y1: img.height - 1 }
+    : findContentBounds(img, options.backgroundTolerance ?? 16)
+  if (!bounds) return { ok: false, reason: 'Image appears to be entirely background' }
 
-  let workingImg = img
-  if (autoCrop) {
-    const bounds = findContentBounds(img, backgroundTolerance)
-    if (!bounds) return { ok: false, reason: 'Image appears to be entirely background' }
-    workingImg = cropImage(
-      img,
-      bounds.x0,
-      bounds.y0,
-      bounds.x1 - bounds.x0 + 1,
-      bounds.y1 - bounds.y0 + 1,
-    )
+  let { x0, y0 } = bounds
+  let stickerW = (bounds.x1 - x0 + 1) / GRID_COLS
+  let stickerH = (bounds.y1 - y0 + 1) / GRID_ROWS
+  // A row of white stickers disappears into white page margins. If the
+  // resulting crop is too short or narrow, try the opposite margin.
+  if (stickerH < stickerW * .9) {
+    y0 = Math.min(y0, img.height - 1 - bounds.y1)
+    stickerH = (img.height - 2 * y0) / GRID_ROWS
+  } else if (stickerW < stickerH * .9) {
+    x0 = Math.min(x0, img.width - 1 - bounds.x1)
+    stickerW = (img.width - 2 * x0) / GRID_COLS
   }
-
-  const stickerW = workingImg.width / GRID_COLS
-  const stickerH = workingImg.height / GRID_ROWS
   const aspectMismatch = Math.abs(stickerW - stickerH) / Math.max(stickerW, stickerH)
-  if (aspectMismatch > 0.1) {
+  if (stickerW < 1 || stickerH < 1 || aspectMismatch > 0.1) {
     return {
       ok: false,
       reason: `Image aspect doesn't match a 12×9 grid (sticker w=${stickerW.toFixed(1)}, h=${stickerH.toFixed(1)})`,
     }
   }
 
+  // Sample the original pixels without allocating a second full-size buffer.
+  const sampleHalfWidth = options.sampleHalfWidth ?? sampleRadius(stickerW, stickerH)
   const samples: Record<number, RgbSample> = {}
   for (const p of PLACEMENTS) {
     const cx = Math.floor((p.col + 0.5) * stickerW)
     const cy = Math.floor((p.row + 0.5) * stickerH)
-    samples[p.index] = sampleAverage(workingImg, cx, cy, sampleHalfWidth)
+    samples[p.index] = sampleAverage(img, x0 + cx, y0 + cy, sampleHalfWidth)
   }
 
   // Reference Lab values for the six WCA face colors. Used either directly
@@ -288,6 +284,9 @@ export function parseNet(img: ImageBuffer, options: ParseOptions = {}): ParseRes
   const stateChars: string[] = new Array(54)
 
   if (calibrate) {
+    if (centersOverlap(FACES.map(face => samples[CENTER_INDICES[face]]))) {
+      return { ok: false, reason: 'The image must show six distinct center colors.' }
+    }
     const centerLab: Record<Face, LabSample> = {} as Record<Face, LabSample>
     for (const face of FACES) {
       centerLab[face] = rgbToLab(samples[CENTER_INDICES[face]])
@@ -325,10 +324,10 @@ export function parseFace(img: ImageBuffer, options: ParseOptions = {}): Face[] 
  * six center stickers calibrate the camera's lighting and color cast.
  */
 export function sampleFace(img: ImageBuffer, options: ParseOptions = {}): RgbSample[] {
-  const sampleHalfWidth = options.sampleHalfWidth ?? 4
   const gridSize = options.gridSize ?? 3
   const stickerW = img.width / gridSize
   const stickerH = img.height / gridSize
+  const sampleHalfWidth = options.sampleHalfWidth ?? sampleRadius(stickerW, stickerH)
   const samples: RgbSample[] = []
   for (let row = 0; row < gridSize; row++) {
     for (let col = 0; col < gridSize; col++) {
@@ -353,6 +352,9 @@ export function classifyScannedFaces(
     centerLab[face] = rgbToLab(samples[4])
   }
 
+  if (centersOverlap(FACES.map(face => samplesByFace[face]![4]))) {
+    return { ok: false, reason: 'Capture six distinct center colors.' }
+  }
   const centerPosToWcaFace = bestCenterAssignment(centerLab)
   const stateChars: string[] = []
   for (const face of FACES) {

@@ -1,0 +1,198 @@
+/* A single large viewer remains in place while input and playback change. */
+.adventure .solve-space { width: min(92%, 1380px); gap: clamp(18px,3vw,50px); padding: 10px 0 30px; }
+@media (min-width:801px) {
+  .adventure .solve-space {
+    grid-template-columns: minmax(0, 1fr) clamp(365px, 34vw, 435px);
+    --cube: clamp(302px, min(41vw, 52svh), 578px);
+  }
+  .adventure[data-page=scan] .solve-space { min-height: calc(min(100svh,940px) - var(--bar) - var(--strip)); }
+  .solve-space .cube-island { width: 132%; left: -16%; }
+}
+.adventure .solver-desk { border-radius: 25px; border-width: 3px; padding: 18px 21px 19px; min-width: 0; }
+.solver-desk::after { border-radius: 17px; }
+.solver-desk .desk-title { gap: 4px; margin-bottom: 6px; }
+.solver-desk .desk-title h1 { margin: 0; font-family: var(--display); font-size: clamp(18px,1.68vw,23px); line-height: 1.2; text-align: left; }
+.solver-desk .desk-title > div, .input-tools, .solve-buttons, .paint-tools, .net-example,
+.solver-desk button, .solver-actions button, .solver-desk label.tile-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.adventure :is(.desk-title,.input-tools,.solve-buttons,.net-example,.paint-tools) button:not(.tile-button) {
+  color: var(--ink);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  min-height: 42px;
+  padding: 4px 7px;
+  font-size: 14px;
+  gap: 5px;
+  font-weight: 850;
+  line-height: 1.18;
+  border-radius: 12px;
+}
+.adventure .desk-title button[title]:last-child { min-width: 38px; }
+.solver-desk :is(.desk-title,.net-example,.paint-tools) svg.lucide,
+.solver-actions svg.lucide, .solve-buttons button svg { width: 18px; height: 18px; flex: none; }
+.solver-desk p { font-size: 14px; color: var(--muted); margin: 3px 0 10px; line-height: 1.5; }
+.solver-desk .desk-warning { color: #963a1d; background: #ffebd4; border-radius: 12px; padding: 7px 9px; }
+.adventure .solver-actions { display: grid; gap: 12px; grid-template-columns: 1fr; }
+.input-tools { border: 1px solid #c6ded0; border-radius: 14px; background: #f0f9f0; padding: 2px; }
+.adventure .input-tools button:not(.tile-button) { flex: 1 1 auto; padding: 4px; color: #0b6656; }
+.input-tools > button + button { position: relative; }
+.input-tools > button + button::before { content: ''; height: 20px; width: 1px; background: #c7ded0; position: absolute; left: 0; }
+.adventure :is(.desk-title,.input-tools,.net-example,.paint-tools) button:not(.tile-button):hover { background: #d7eddf; }
+.solve-buttons { gap: 9px; }
+.adventure .solve-buttons .tile-button, .adventure .solve-buttons button:not(.tile-button) {
+  flex: 1.4; min-height: 46px; padding: 7px; font-size: 16px; gap: 6px; border-radius: 14px; cursor: pointer; text-align: center;
+}
+.adventure .solve-buttons button:not(.tile-button) {
+  flex: 1;
+  background: white;
+  border: 1px solid #c8dad0;
+  box-shadow: 0 3px #cadbd3;
+}
+.adventure .solve-buttons .tile-button:focus-within { outline: 3px solid #0c5a97; }
+.adventure .solver-desk .course-entry { font-size: 14px; min-height: 40px; margin: 8px auto -9px; color: var(--blue-deep); }
+.course-entry svg { width: 18px; }
+.solver-desk .color-editor .swatches { margin: 8px 0; flex-wrap: nowrap; }
+.color-editor .swatches button { min-width: 0; border: 1px solid #d4dedb; padding: 5px 1px; border-radius: 11px; line-height: 1.3; }
+.color-editor .swatches i { margin: 0 auto 3px; width: min(25px, 100%); height: 24px; }
+.color-editor .swatches .unbalanced { color: #9e3d09; background: #ffeed0; }
+.color-editor .swatches button { flex-direction: column; font-weight: 900; }
+.paint-tools { justify-content: space-between; margin-bottom: 8px; }
+.edit-flat { width: min(94%, 600px); padding: 3%; border-radius: 24px; background: #f1fcffca; box-shadow: 0 6px #184d5a19; }
+.edit-flat svg { margin: auto; }
+.net-example { gap: 14px; padding: 4px 0 15px; }
+.net-example > svg { width: 42%; flex: none; }
+.net-example p { margin-bottom: 2px; }
+.adventure .net-example button:not(.tile-button) { padding-left: 0; color: #006950; }
+.adventure .quick-solve { display: flex; gap: 18px; align-items: center; padding: 22px 0; }
+.quick-solve h2 { font-size: clamp(19px, 2vw, 25px); }
+.adventure .quick-solve .solver-actions { display: flex; margin: 0 0 0 auto; gap: 10px; }
+.adventure .quick-solve .input-tools button { padding-inline: 18px; }
+.adventure .quick-solve .tile-button { padding-inline: 17px; }
+@media (max-width:1000px) {
+  .adventure .quick-solve .input-tools button { padding-inline: 7px; }
+  .adventure .quick-solve .tile-button { padding-inline: 9px; }
+  .adventure .solver-desk { padding: 14px 16px 16px; }
+  .task-nav .guide-link > svg { display: none; }
+}
+@media (max-width:800px) {
+  .adventure .quick-solve { display: block; }
+  .adventure .quick-solve .solver-actions { display: grid; margin-top: 12px; }
+  .adventure .solve-space { width: min(calc(100% - 20px), 476px); min-height: 0; gap: 16px; padding-top: 2px; --cube: clamp(180px,min(72vw,32svh),330px); }
+  .adventure .solve-space:not([data-surface=setup]) { --cube: clamp(156px,min(62vw,26svh),290px); }
+  .solve-space .cube-island { width: 128%; left: -14%; }
+  .solve-space .view-tools { margin-top: 1px; }
+  .solve-space .view-tools button { flex-shrink: 0; }
+  .solve-space .view-tools span { max-width: calc(100vw - 114px); }
+  .adventure .solver-desk { padding: 10px 14px 13px; border-radius: 21px; }
+  .solver-desk .desk-title { margin: 0; }
+  .adventure .solve-buttons .tile-button, .adventure .solve-buttons button:not(.tile-button) { font-size: 15px; }
+  .solver-desk .desk-title h1 { font-size: 18px; }
+  .solver-desk p { font-size: 13px; margin: 0 0 7px; }
+  .edit-flat { width: 100%; }
+  .adventure .task-nav .guide-link { padding-inline: 9px; }
+}
+@media (max-width:370px) {
+  .adventure .input-tools button:not(.tile-button) { font-size: 12px; padding-inline: 1px; gap: 3px; }
+  .solver-desk .desk-title h1 { font-size: 16px; }
+  .adventure .quick-solve .input-tools button { padding-inline: 2px; }
+  .adventure .task-nav .guide-link { padding-inline: 4px; }
+}
+
+/* Public puzzle directory and short, independent questions. */
+.puzzle-map {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  column-gap: 3.6%;
+  margin: 12px 0 25px;
+}
+.puzzle-map article { display: flex; align-items: center; gap: 15px; padding: 22px 0 13px; border-bottom: 1px solid #d7e7d8; }
+.puzzle-map .puzzle-image { position: relative; width: 27%; max-width: 105px; flex: none; }
+.puzzle-image svg:first-child { display: block; width: 100%; filter: drop-shadow(0 6px 0 #0a2d3926); }
+.adventure:not(.reduce-motion) .puzzle-image svg:first-child { transition: transform .2s; }
+.adventure:not(.reduce-motion) .puzzle-image:hover svg:first-child { transform: translateY(-6px) rotate(-7deg); }
+.puzzle-map h3, .explore .other-play { margin: 0; font: 640 23px/1.2 var(--display); }
+.puzzle-map p { margin: 5px 0 0; font-size: 15px; font-weight: 700; line-height: 1.48; color: var(--muted); }
+.puzzle-links { display: flex; flex-wrap: wrap; column-gap: 18px; align-items: center; }
+.puzzle-links a { display: inline-flex; align-items: center; min-height: 40px; gap: 5px; font-weight: 900; font-size: 15px; text-decoration: none; color: #08755c; }
+.puzzle-links a + a { color: #375c7d; }
+.puzzle-links svg { width: 17px; height: 17px; }
+.puzzle-links a:hover { text-decoration: underline; }
+.explore .other-play { margin-bottom: 18px; }
+.adventure .footer-grid .how-to-footer h1 { margin: 0; font: 640 25px/1.25 var(--display); }
+.adventure .footer-grid .help-questions { padding: 20px 0 40px; }
+.adventure .footer-grid .help-questions h2 { font-size: clamp(25px,3.5vw,43px); margin: 0 0 24px; color: #13483d; }
+.help-questions details { border-bottom: 1px solid #d4e2d6; }
+.adventure .footer-grid .help-questions summary {
+  padding: 20px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+  color: #143e40;
+  font-size: clamp(16px,1.75vw,21px);
+}
+.help-questions summary::-webkit-details-marker { display: none; }
+.help-questions summary svg { color: var(--tone, #098466); flex: none; stroke-width: 2.8; }
+.help-questions details[open] summary svg { transform: rotate(45deg); }
+.help-questions p { margin: 0; padding: 0 32px 24px 3px; max-width: 78ch; color: #375a56; font-size: clamp(16px,1.5vw,20px); line-height: 1.73; font-weight: 670; }
+.help-questions summary:hover { background: #e8f7ed85; }
+@media (max-width:1060px) {
+  .puzzle-map { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .puzzle-map .puzzle-image { width: 24%; }
+}
+@media (max-width:800px) {
+  .puzzle-map { grid-template-columns: 1fr; margin-top: 8px; }
+  .puzzle-map .puzzle-image { max-width: 90px; }
+  .puzzle-map article { padding-block: 15px 7px; }
+  .puzzle-map h3 { font-size: 19px; }
+  .puzzle-map p { font-size: 14px; }
+  .lesson-path .path-heading h1 { font-size: 20px; }
+  .adventure .footer-grid .help-questions h2 { margin-bottom: 10px; }
+  .help-questions p { padding-right: 10px; }
+  .adventure .footer-grid .help-questions summary { padding-block: 16px; }
+}
+
+/* Long routes keep the current move in view without moving the page. */
+.playback .solution .move-list {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  position: relative;
+  gap: 5px;
+  margin: 6px 0;
+  scrollbar-width: thin;
+  padding-bottom: 3px;
+}
+.playback .solution .move {
+  min-width: 40px;
+  min-height: 38px;
+  padding: 4px 6px;
+  flex-shrink: 0;
+  box-shadow: none;
+  font-size: 14px;
+}
+.playback .solution .move.current { background: #08775f; color: white; }
+.playback .solution .step-status { text-align: center; }
+.playback .solution .step-controls button { padding-inline: 4px; min-height: 42px; }
+.playback .solution .step-hint { font-size: 12px; text-align: center; }
+.playback .solution .speed-controls button { min-width: 38px; min-height: 36px; }
+@media (max-width:800px) {
+  .playback .solution .step-hint { display: none; }
+  .playback .solution .speed-controls { margin-top: 6px; }
+  .adventure .playback .text-button { margin-top: 4px; min-height: 36px; }
+  .solver-desk .playback .solution { margin-top: 0; }
+  .playback .solution > h2 { display: none; }
+  .adventure .solve-space[data-surface=route] { --cube: clamp(160px,min(60vw,25svh),295px); }
+}
+@media (max-height:730px) and (max-width:800px) {
+  .adventure .solve-space { --cube: clamp(160px, min(60vw,29svh),230px); gap: 10px; }
+  .adventure .solve-space[data-surface=setup] .solver-desk > .desk-hint { display: none; }
+  .adventure .solve-space .view-tools { margin-top: -3px; }
+  .adventure .solve-space .desk-title { margin-bottom: 3px; }
+  .adventure .solver-desk { padding: 7px 12px 12px; }
+}

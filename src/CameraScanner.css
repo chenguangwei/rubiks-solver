@@ -1,0 +1,122 @@
+dialog.camera-scanner {
+  --ink: #193e49;
+  --muted: #496668;
+  --blue: #078567;
+  --blue-deep: #07624e;
+  --line: #dce6df;
+  width: min(460px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: #fffdf2;
+  color: var(--ink);
+}
+
+.camera-scanner > * {
+  flex-shrink: 0;
+}
+
+.camera-scanner .close-btn {
+  width: 44px;
+  height: 44px;
+  font-size: 1.1rem;
+}
+
+.camera-scanner .face-thumbnails {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  padding: 10px;
+}
+
+.camera-scanner .face-thumb {
+  min-width: 0;
+  padding: 2px;
+  background: #f1efe4;
+  color: var(--muted);
+}
+
+.camera-scanner .face-thumb-label {
+  text-align: center;
+}
+
+.camera-scanner .face-thumb.done {
+  flex-direction: column;
+  gap: 2px;
+  border: none;
+}
+
+.camera-scanner .face-thumb.active {
+  color: var(--blue-deep);
+  background: #dbf6e9;
+}
+
+.camera-orientation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  font-size: 0.85rem;
+  padding-bottom: 12px;
+}
+
+.camera-orientation strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 1.04rem;
+}
+
+.camera-orientation .face-thumb-grid {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+}
+
+.camera-scanner .camera-viewport {
+  width: min(100% - 24px, max(210px, 100dvh - 364px));
+  align-self: center;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.camera-scanner .camera-viewport video {
+  position: absolute;
+  inset: 0;
+}
+
+.camera-scanner .camera-controls {
+  padding: 14px;
+  gap: 12px;
+}
+
+.camera-scanner .camera-controls [role="alert"] {
+  margin: 0;
+  color: #ad3520;
+}
+
+.camera-scanner .camera-actions button {
+  border-radius: 14px;
+  min-height: 48px;
+  color: var(--ink);
+}
+
+.camera-scanner .camera-actions .primary {
+  flex-grow: 2;
+  color: white;
+  border: 0;
+  background: #08795e;
+  box-shadow: 0 3px #055840;
+}
+
+@media (max-height: 640px) {
+  .camera-scanner .camera-header { padding-block: 5px; }
+  .camera-scanner .face-thumbnails { padding-block: 6px; }
+  .camera-scanner .camera-controls { padding: 8px 10px 12px; gap: 7px; }
+  .camera-scanner .camera-tip { font-size: 13px; }
+}
