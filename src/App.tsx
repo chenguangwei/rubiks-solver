@@ -46,6 +46,8 @@ import '@fontsource-variable/nunito'
 import './Adventure.css'
 import './ThemeWorld.css'
 import { Explore, GameTabs, PuzzleIcon, PuzzleStrip, Walkthrough } from './Hub'
+import { PseoGeoSummary, PseoShowcase } from './PseoShowcase'
+import type { PseoPageKey } from './pseoContent'
 import { initialTrail, journeyCopy, journeyPath } from './journey'
 import './Hub.css'
 import './Workspace.css'
@@ -947,6 +949,31 @@ function App() {
     switchTab('steps', trailId, puzzleId)
   }
 
+  function navigateHref(href: string) {
+    const parsed = new URL(href, 'https://rubikssolver.pro')
+    const pathname = parsed.pathname.replace(/\/+$/, '') || '/'
+    if (pathname === '/about') return switchTab('about')
+    const matchedArticle = (Object.keys(SEO_ARTICLE_ROUTES) as SeoArticleTab[]).find(
+      id => SEO_ARTICLE_ROUTES[id] === pathname,
+    )
+    if (matchedArticle) return switchTab(matchedArticle)
+    const matchedPuzzle = (Object.keys(SOLVER_TAB_BY_PUZZLE_ID) as PuzzleId[]).find(
+      id => getPuzzleDefinition(id).route === pathname,
+    )
+    if (matchedPuzzle && matchedPuzzle !== '333') return switchTab(SOLVER_TAB_BY_PUZZLE_ID[matchedPuzzle])
+    const mode = parsed.searchParams.get('mode')
+    if (mode === 'guide') {
+      const cube = parsed.searchParams.get('cube')
+      const targetCube = LIVE_PUZZLE_IDS.find(id => id === cube) ?? '333'
+      return openGuideForPuzzle(targetCube)
+    }
+    if (mode === 'solve') return switchTab('scan')
+    if (mode === 'course' || mode === 'daily' || mode === 'party' || mode === 'blind' || mode === 'lantern' || mode === 'trail') {
+      return switchTab(mode)
+    }
+    switchTab('learn')
+  }
+
   function paintTile(index: number) {
     if (!paintColor) return setPaintColor(state[index] as Face)
     if (state[index] === paintColor) return
@@ -1537,33 +1564,31 @@ function App() {
       )}
 
       </Suspense>
-      {activeTab === 'learn' && <Walkthrough onTry={selectLevel} reducedMotion={reducedMotion} />}
+      {activeTab === 'learn' && (
+        <>
+          <PseoGeoSummary pageKey="learn" onNavigate={navigateHref} />
+          <Walkthrough onTry={selectLevel} reducedMotion={reducedMotion} />
+        </>
+      )}
       <footer className="footer-grid">
-        {activeTab === 'blind' || activeTab === 'lantern' ? (
-          <section className="how-to panel how-to-footer">
-            <h1>{metadata.heading}</h1>
-            <p>{hub.teamText[activeTab === 'blind' ? 1 : 2]}</p><p>{hub.shareNote}</p>
-          </section>
-        ) : activeTab === 'trail' ? (
-          <section className="how-to panel how-to-footer">
-            <h1>{metadata.heading}</h1><p>{hub.trailIntro}</p>
-            <ol>{hub.trailTips.map((tip, i) => <li key={tip}>{hub.puzzles[i]} · {tip}</li>)}</ol>
-          </section>
-        ) : inParty ? (
-          <section className="how-to panel how-to-footer">
-            <h1>{metadata.heading}</h1>
-            <ol><li>{partyUi.learn}</li><li>{partyUi.together}</li><li>{partyUi.real}</li></ol>
-          </section>
-        ) : inCourse ? (
-          <section className="how-to panel how-to-footer">
-            <h1>{metadata.heading}</h1>
-            <ol>
-              <li>{courseLabels[language].introText}</li>
-              <li>{courseLabels[language].hold} {courseLabels[language].follow}</li>
-              <li>{courseLabels[language].soloText}</li>
-            </ol>
-          </section>
-        ) : solverId ? <HowToPlay activePuzzleId={activePuzzleId} className="how-to-footer" /> : null}
+        {(() => {
+          const footerHeaded = activeTab === 'blind' || activeTab === 'lantern' || activeTab === 'trail' || inParty || inCourse
+          const pseoKey: PseoPageKey | null =
+            footerHeaded ? activeTab
+              : solverId ? solverId
+              : activeTab === 'steps' ? 'guide'
+              : activeTab === 'daily' ? 'daily'
+              : null
+          if (!pseoKey) return null
+          return (
+            <PseoShowcase
+              pageKey={pseoKey}
+              activePuzzleId={activePuzzleId}
+              pageHeading={footerHeaded ? metadata.heading : undefined}
+              onNavigate={navigateHref}
+            />
+          )
+        })()}
         {metadata.questions.length > 0 && <section className="help-questions">
           <h2>{activeTab === 'learn' ? homeQuestionHeading[language] : t('faq.summary')}</h2>
           {metadata.questions.map(({ name, text }) =>
@@ -1597,26 +1622,6 @@ function App() {
     </main>
     </NotationContext.Provider>
     </CubeThemeContext.Provider>
-  )
-}
-
-function HowToPlay({
-  activePuzzleId,
-  className = '',
-}: {
-  activePuzzleId: PuzzleId
-  className?: string
-}) {
-  const { t } = useI18n()
-  return (
-    <section className={`how-to panel ${className}`.trim()}>
-      <h2>{t('how.heading', { puzzle: t(`puzzle.${activePuzzleId}.shortName`) })}</h2>
-      <ol>
-        <li>{t(`how.${activePuzzleId}.step.1`)}</li>
-        <li>{t(`how.${activePuzzleId}.step.2`)}</li>
-        <li>{t(`how.${activePuzzleId}.step.3`)}</li>
-      </ol>
-    </section>
   )
 }
 

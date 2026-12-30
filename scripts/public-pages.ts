@@ -6,6 +6,7 @@ import { journey, journeyCopy, journeyPath } from '../src/journey'
 import type { PuzzleId } from '../src/puzzles/types'
 import { pageMetadata, type SeoArticlePage, type SeoPage } from '../src/seo'
 import { SEO_ARTICLES } from '../src/seoArticles'
+import { getPseoPageContent, getPuzzleCategories, pseoCategoryHeading, type PseoPageKey } from '../src/pseoContent'
 import { translatedText } from '../src/i18n'
 
 const ui = journeyCopy.en
@@ -69,16 +70,31 @@ function render(html: string, { page, meta, cube }: typeof home, base: string) {
     <ul>${journey.map((id, i) => `<li>${link(journeyPath(id, false), ui.puzzles[i] + ' solver')}
       — ${escape(desk.types[i])} ${link(journeyPath(id, true), ui.try)}
       · ${link('/?mode=guide' + (id === '333' ? '' : '&cube=' + id), desk.guide)}</li>`).join('\n')}</ul>` : ''
+  const pseoKeys = new Set<PseoPageKey>([
+    'learn', '333', '222', '444', '555', 'pyraminx', 'skewb',
+    'course', 'guide', 'daily', 'trail', 'party', 'blind', 'lantern',
+  ])
+  const isPseo = pseoKeys.has(page as PseoPageKey)
+  const pseo = isPseo ? getPseoPageContent(page as PseoPageKey, 'en') : null
+  const geoSummary = pseo
+    ? `<section><h2>${escape(pseo.summaryLabel)}</h2><p>${escape(pseo.summary)}</p><p>${link(pseo.cta.href, pseo.cta.title)}</p></section>`
+    : ''
+  const pseoWalkthrough = pseo && page !== 'learn'
+    ? `<section><h2>${escape(pseo.sectionHeading)}</h2>${pseo.steps.map((step, index) =>
+        `<article><h3>0${index + 1} ${escape(step.tag)}: ${escape(step.title)}</h3><p>${escape(step.body)}</p><ol>${
+          step.points.map(point => `<li>${escape(point)}</li>`).join('')
+        }</ol></article>`).join('\n')}</section>`
+    : ''
+  const catHead = pseoCategoryHeading('en')
+  const pseoCategories = pseo && page !== 'learn'
+    ? `<section><h2>${escape(catHead.heading)}</h2><p>${escape(catHead.lead)}</p><ul>${getPuzzleCategories('en').map(cat =>
+        `<li><strong>${escape(cat.title)}</strong> (${escape(cat.spec)}) — ${escape(cat.body)} ${
+          link(cat.solverHref, cat.solverLabel)
+        } · ${link(cat.guideHref, cat.guideLabel)}</li>`).join('\n')}</ul></section>`
+    : ''
   const stages = page === 'course' || (page === 'guide' && !cube)
     ? `<h2>7-Step 3×3 Rubik’s Cube Beginner Method</h2><ol>${courseCopy.en.map(stage =>
       `<li><strong>${escape(stage.title)}</strong> ${escape(stage.goal)} ${escape(stage.tip)}</li>`).join('\n')}</ol>` : ''
-  const solverSteps = journey.some(id => id === page)
-    ? (() => {
-        const id = page as PuzzleId
-        const puzzleLabel = translatedText('en', `puzzle.${id}.shortName`)
-        return `<h2>How to Use the ${escape(puzzleLabel)} Solver Online</h2>
-          <ol>${[1, 2, 3].map(n => `<li>${escape(translatedText('en', `how.${id}.step.${n}`))}</li>`).join('')}</ol>`
-      })() : ''
   const article = page === 'how2x2' || page === 'how4x4' || page === 'cubeStats'
     ? (() => {
         const item = SEO_ARTICLES[page as SeoArticlePage]
@@ -102,7 +118,7 @@ function render(html: string, { page, meta, cube }: typeof home, base: string) {
     <h1>${escape(meta.heading)}</h1>
     <p>${description}</p>
     <noscript>Turn on JavaScript to try the interactive puzzles and animations.</noscript>
-    ${examples}${stages}${solverSteps}${article}${about}${faq}
+    ${geoSummary}${examples}${stages}${pseoWalkthrough}${pseoCategories}${article}${about}${faq}
     <nav aria-label="SolveJoy"><h2>More Online Cube Solvers &amp; Guides</h2>${links.join(' · ')}</nav>
   </main>`
   return html.replace('<!-- page-head -->', () => head).replace('<!-- page-body -->', () => body)
