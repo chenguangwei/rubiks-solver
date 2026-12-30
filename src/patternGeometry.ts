@@ -37,14 +37,14 @@ export type PatternPuzzleModel = {
   orbitNumOri: Readonly<Record<string, number>>
 }
 
-// Harmonize cubing.js raw hex colors with SolveJoy's warm toy palette.
+// Harmonize cubing.js raw hex colors with SolveJoy's high-contrast toy palette.
 const PALETTE_MAP: Record<string, string> = {
-  '#44ee00': '#12d682',
-  '#f4f400': '#ffdb19',
-  '#ff0000': '#ff3936',
-  '#2266ff': '#2588ff',
+  '#44ee00': '#0ec976',
+  '#f4f400': '#ffe61a',
+  '#ff0000': '#d80b2a',
+  '#2266ff': '#1c7cf0',
   '#ffffff': '#ffffff',
-  '#ff8000': '#ff811b',
+  '#ff8000': '#ff7300',
 }
 
 function tuneColor(hex: string): string {

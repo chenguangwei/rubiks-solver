@@ -209,7 +209,7 @@ export function PartyBoard({ game, update, reducedMotion, sound, paused }: Party
               <div className="party-recipe">
                 <h2>{ui.recipe}</h2>
                 <p>{ui.start}</p>
-                <div className="party-steps" ref={steps} aria-label={ui.steps}>
+                <div className="party-steps" data-count={target.formula.length} ref={steps} aria-label={ui.steps}>
                   {target.formula.map((m, i) => <button key={i} className={i < recipe ? 'past' : ''}
                     aria-current={i === recipe ? 'step' : undefined} disabled={busy} onClick={() => showRecipe(i)}>
                     <MoveCue move={m} compact />

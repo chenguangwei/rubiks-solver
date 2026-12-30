@@ -5,6 +5,11 @@ import { publicPages } from './scripts/public-pages'
 export default defineConfig({
   base: process.env.VITE_BASE_PATH ?? '/',
   plugins: [react(), publicPages()],
+  build: {
+    // Keep modulePreload disabled: cubing.js dynamically imports inside a module
+    // Web Worker, and Vite's preload-helper references `document` which crashes workers.
+    modulePreload: false,
+  },
   optimizeDeps: {
     exclude: ['cubing'],
   },

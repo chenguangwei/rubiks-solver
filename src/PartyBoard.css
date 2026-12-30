@@ -107,21 +107,77 @@
 .party-pad .tile-button:disabled { opacity: .76; }
 .party-space .party-pad .move-cue { gap: .2em; }
 .party-pad .cue-gesture { gap: .15em; }
-.party-help { margin-top: 14px; gap: 14px; flex-wrap: wrap; }
-.party-help button, .party-coach .party-real { font-size: 15px; min-height: 38px; }
+.party-help { margin-top: 12px; gap: 16px; flex-wrap: wrap; }
+.party-help button { font-size: 15px; min-height: 38px; }
 .party-help button:first-child svg { color: #a4550f; fill: #ffd865; }
-.party-coach .party-real { margin: 5px auto 0; color: var(--tone, #08785d); }
+.party-coach button.party-real {
+  width: 100%;
+  margin: 12px auto 4px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--tint, #e4f6ee) 100%);
+  border: 2px solid var(--tone, #087861);
+  color: var(--tone-dark, #055a48);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--tone, #087861) 58%, transparent);
+  font-size: 15.5px;
+  font-weight: 900;
+  gap: 8px;
+  transition: transform 120ms ease-out, background-color 140ms ease, box-shadow 120ms ease;
+}
+.party-coach button.party-real:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--tint, #e4f6ee) 85%, var(--tone, #087861)) 100%);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--tone, #087861) 68%, transparent);
+}
+.party-coach button.party-real:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--tone, #087861) 50%, transparent);
+}
 .party-hint { margin-top: 6px; }
 .party-coach .party-invalid, .party-stuck p { color: #96302c; }
 .party-stuck, .party-success { margin-bottom: 15px; }
 .party-compare > div { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-block: 24px; }
 .party-compare figure { margin: 0; font-weight: 850; }
 .party-compare .party-real { margin-top: 16px; }
-.party-steps { flex-wrap: wrap; margin-block: 14px; gap: 5px; }
-.party-coach .party-steps button { background: #eeeadd; border-radius: 8px; font-size: 15px; }
+.party-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: 14px;
+  gap: 7px;
+}
+.party-steps[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.party-steps[data-count="3"],
+.party-steps[data-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.party-coach .party-steps button {
+  background: #f3efe2;
+  border: 1px solid #e2dcc9;
+  border-radius: 10px;
+  min-height: 38px;
+  padding: 6px 4px;
+  font-size: 14.5px;
+  width: 100%;
+  white-space: nowrap;
+  gap: 3px;
+}
 .party-coach .party-steps .past { opacity: .55; }
-.party-coach .party-steps [aria-current] { background: var(--tone, #08785d); color: white; }
-.recipe-cue { font-size: 17px; font-weight: 850; margin-bottom: 16px; min-height: 36px; }
+.party-coach .party-steps [aria-current] {
+  background: var(--tone, #08785d);
+  border-color: var(--tone-dark, #055a48);
+  color: white;
+  box-shadow: 0 3px 0 var(--tone-dark, #055a48);
+}
+.recipe-cue {
+  font-size: 16px;
+  font-weight: 850;
+  margin-bottom: 16px;
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--tint, #eaf7f2);
+  border: 1px solid color-mix(in srgb, var(--tone, #087861) 20%, transparent);
+  flex-wrap: wrap;
+}
 .party-album { margin: 32px auto; width: min(92%, 1090px); }
 .party-album ol { display: grid; padding: 0; margin: 18px 0; list-style: none; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 12px; }
 .party-album button {
@@ -225,9 +281,17 @@
   }
   .party-space .party-coach button { scroll-margin-top: calc(var(--cube) * 1.13 + 56px); }
   .party-coach .party-steps {
-    max-height: 100px;
+    max-height: 124px;
     overflow-y: auto;
     overscroll-behavior: contain;
+    gap: 5px;
   }
-  .party-coach .party-steps button { scroll-margin-top: 4px; }
+  .party-coach .party-steps button {
+    scroll-margin-top: 4px;
+    min-height: 34px;
+    font-size: 13px;
+    padding: 5px 2px;
+  }
+  .recipe-cue { font-size: 14px; padding: 8px 10px; }
+  .party-coach button.party-real { min-height: 44px; font-size: 14.5px; }
 }

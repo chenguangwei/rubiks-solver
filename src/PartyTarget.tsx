@@ -7,12 +7,12 @@ import { useCubeTheme, type CubeTheme } from './themes'
 // Match PlayCube's sticker gradients. Keep the casing dark for contrast
 // between adjoining white/yellow tiles at thumbnail sizes.
 const colors = {
-  U: ['#ffffff', '#f9fdff', '#dae7f6'],
-  R: ['#ff7160', '#ff3936', '#e4162b'],
-  F: ['#42ef9d', '#12d682', '#02af69'],
-  D: ['#ffed67', '#ffdb19', '#ffb900'],
-  L: ['#ffb040', '#ff811b', '#ff5c07'],
-  B: ['#58baff', '#2588ff', '#0752e7'],
+  U: ['#ffffff', '#f8fbff', '#dce6f2'],
+  R: ['#f02a46', '#d80b2a', '#a8001d'],
+  F: ['#3ce896', '#0ec976', '#029e5a'],
+  D: ['#fff873', '#ffe61a', '#f2cf00'],
+  L: ['#ff9b24', '#ff7300', '#e05800'],
+  B: ['#4faeff', '#1c7cf0', '#074fd6'],
 }
 const casing = { classic: '#152232', lunar: '#541628', plush: '#502f3d', ocean: '#0b355e', cosmos: '#231549' }
 

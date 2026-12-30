@@ -3,12 +3,12 @@ export type Face = 'U' | 'R' | 'F' | 'D' | 'L' | 'B'
 export const FACES: readonly Face[] = ['U', 'R', 'F', 'D', 'L', 'B'] as const
 
 export const FACE_COLORS: Readonly<Record<Face, string>> = {
-  U: '#ffffff', // white
-  R: '#b71234', // red
-  F: '#009b48', // green
-  D: '#ffd500', // yellow
-  L: '#ff5800', // orange
-  B: '#0046ad', // blue
+  U: '#ffffff', // crisp white
+  R: '#d80b2a', // deep crimson red (well separated from orange)
+  F: '#00a859', // vivid emerald green
+  D: '#ffe61a', // bright lemon-canary yellow (well separated from orange)
+  L: '#ff7300', // pure tangerine orange
+  B: '#0052cc', // rich royal blue
 }
 
 export const SOLVED_STATE: string =

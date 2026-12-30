@@ -230,15 +230,21 @@
 .coach-extras button:last-child svg { color: #0b8867; }
 .adventure .physical-link {
   width: fit-content;
-  margin: 23px auto 0;
+  min-height: 44px;
+  margin: 20px auto 0;
   font-size: 16px;
   font-weight: 900;
-  padding: 0 14px;
+  padding: 8px 18px;
   border-radius: 22px;
-  background: #f8fff3e0;
-  border: 1px solid #f7ffff;
-  color: #1c514f;
-  box-shadow: 0 3px 0 #397a8b32;
+  background: #fffdf5;
+  border: 1.5px solid color-mix(in srgb, var(--tone, #087861) 34%, #c6e2d9);
+  color: var(--tone-dark, #125049);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--tone, #087861) 20%, #397a8b32), 0 6px 14px #16516c1c;
+  transition: transform 120ms ease-out, border-color 140ms ease;
+}
+.adventure .physical-link:hover {
+  transform: translateY(-1px);
+  border-color: var(--tone, #087861);
 }
 .sequence { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 18px; }
 .sequence span { background: #e7ede5; border-radius: 8px; padding: 4px 9px; font-weight: 900; }

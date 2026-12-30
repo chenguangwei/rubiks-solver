@@ -10,11 +10,11 @@
 }
 .move-cue em { font-style: normal; }
 .move-cue .cue-dot {
-  width: .7em;
-  height: .7em;
+  width: .72em;
+  height: .72em;
   border-radius: 32%;
   flex: none;
-  box-shadow: inset 0 0 0 1px #14394736, 0 0 0 1px #ffffffa3;
+  box-shadow: inset 0 0 0 1.5px rgba(20, 57, 71, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.72);
 }
 .adventure .move-cue .cue-gesture .cue-arrow {
   width: 1.15em;

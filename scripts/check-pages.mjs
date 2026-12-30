@@ -55,4 +55,13 @@ for (const file of readdirSync(out).filter(f => f.endsWith('.html'))) {
 }
 assert.deepEqual(canonicals, new Set(targets))
 assert.equal(titles.size, targets.length)
-console.log(`Checked ${titles.size} static pages and sitemap${preview ? ' through ' + preview : ''}.`)
+
+// Regression guard: cubing's module worker entry must not pass non-empty preload deps
+// (__vite__mapDeps) to preload-helper, because preload-helper accesses `document` and crashes Web Workers.
+const assetsDir = join(out, 'assets')
+for (const workerFile of readdirSync(assetsDir).filter(f => f.startsWith('search-worker-entry-') && f.endsWith('.js'))) {
+  const source = readFileSync(join(assetsDir, workerFile), 'utf8')
+  assert.ok(!source.includes('__vite__mapDeps'), `${workerFile} must not use __vite__mapDeps (breaks Web Workers)`)
+}
+
+console.log(`Checked ${titles.size} static pages, worker bundle, and sitemap${preview ? ' through ' + preview : ''}.`)
