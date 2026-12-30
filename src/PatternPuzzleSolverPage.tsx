@@ -290,6 +290,39 @@ export function PatternPuzzleSolverPage({
     }
   }
 
+  async function handleUndoMove() {
+    if (!state || !canManualMove || !manualHistory.length) return
+    const last = manualHistory[manualHistory.length - 1]
+    const inverse = invertMove(last)
+    setBusy(true)
+    clearSolution()
+    setPlaybackTurnMove(inverse)
+    setMessage(msg('practice.message.applying', { move: inverse }))
+    try {
+      const nextState = await adapter.applyMoves(state, inverse)
+      const solved = await adapter.isSolved(nextState)
+      setState(nextState)
+      setSetupMoves((current) => current.slice(0, -1))
+      setSolutionHint((current) =>
+        definition.capabilities.solveScope === 'known-history' && current
+          ? current.slice(1)
+          : current,
+      )
+      setManualHistory((current) => current.slice(0, -1))
+      setStatus(solved ? 'solved' : 'ready')
+      setMessage(
+        solved
+          ? msg('practice.message.solvedVerified')
+          : msg('practice.message.manualMoveApplied', { move: inverse }),
+      )
+    } catch (error) {
+      setStatus('error')
+      setMessage(error instanceof Error ? rawMsg(error.message) : rawMsg(`Could not undo ${last}.`))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function handleSolve() {
     if (!state) return
     setBusy(true)
@@ -350,7 +383,7 @@ export function PatternPuzzleSolverPage({
     <PuzzleStage puzzle={definition.id} status={status} message={messageText} busy={busy}
       fingerprint={fingerprint} onScramble={handleRandomScramble} onReset={handleReset}
       manual={{
-        active: manualActive, enabled: canManualMove, start: handleManualSolveStart, history: manualHistory,
+        active: manualActive, enabled: canManualMove, start: handleManualSolveStart, onUndo: handleUndoMove, history: manualHistory,
         controls: manualMoves.map(move => (
           <PuzzleKey key={move} puzzle={definition.id} move={move} disabled={!canManualMove} onMove={handleManualMove} />
         )),

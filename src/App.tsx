@@ -9,6 +9,7 @@ import { deskCopy } from './deskCopy'
 import { CubeNet } from './CubeNet'
 import { parseMove } from './moves'
 import type { ParsedMove } from './moves'
+import { invertMove } from './puzzles/alg'
 import { faqHeading, useSeoMetadata } from './seo'
 import type { SeoPage } from './seo'
 import { SEO_ARTICLES } from './seoArticles'
@@ -1257,7 +1258,28 @@ function App() {
             onMove={!moves?.length && validationOk && !solveBusy && (solveSurface === 'setup' || solveSurface === 'manual') ? handleManualMove : undefined}
             onPaint={solveSurface === 'paint' && !solveBusy ? paintTile : undefined}
             reducedMotion={reducedMotion} highlightFace={upcomingMove?.face}
-            guidanceMove={aiRouteVisible ? moves?.[stepIndex] : undefined} />}
+            guidanceMove={aiRouteVisible ? moves?.[stepIndex] : undefined}
+            focus={{
+              title: '3×3',
+              moveCount: manualMoves.length,
+              solved: validationOk && displayState === SOLVED_STATE && (manualMoves.length > 0 || moves?.length === 0 || (!!moves && stepIndex >= moves.length)),
+              onUndo: () => {
+                const last = manualMoves[manualMoves.length - 1]
+                if (last) handleManualMove(invertMove(last), true)
+              },
+              canUndo: manualMoves.length > 0 && !moves?.length && !solveBusy && solveSurface !== 'paint',
+              onScramble: handleRandomScramble,
+              onReset: handleResetScan,
+              disabled: !!solveBusy,
+              playback: aiRouteVisible && moves ? {
+                moves,
+                step: stepIndex,
+                playing: autoPlay,
+                onGo: manualSetStep,
+                onPlay: setAutoPlay,
+                renderCue: move => <MoveCue move={move} compact />,
+              } : undefined,
+            }} />}
           <SolveDesk route={aiRouteVisible} onReset={handleResetScan} onScramble={handleRandomScramble}
             surface={solveSurface} onClose={() => setSolveSurface('setup')} invalid={!validationOk}
             message={solveSurface === 'import' ? undefined : !validationOk ? repairMessage

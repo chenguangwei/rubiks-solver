@@ -1,13 +1,14 @@
 import { ArrowRight, Box, Check, CirclePlay, Flag,
-  Hand, Lightbulb, Map, Pause, RotateCcw, Scan, Share2, Sparkle, Star,
+  Hand, Lightbulb, Map, Pause, Rotate3D, RotateCcw, Share2, Sparkle, Star,
   Trophy, Undo2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { clickSound } from './clickSound'
 import { AssistControls } from './DirectGizmo'
 import { directOperationHint } from './directTurn'
+import { FocusLaunchButton, FocusStageOverlay, type FocusPlayback } from './FocusStageOverlay'
 import { PlayCube } from './PlayCube'
-import { MoveCue } from './MoveCue'
+import { MoveCue, MovePad } from './MoveCue'
 import { useNotation } from './themes'
 import { SOLVED_STATE, type Face } from './cube'
 import { parseMove } from './moves'
@@ -21,6 +22,20 @@ import { lessonCopy } from './lessonCopy'
 import { journeyCopy } from './journey'
 import { SkillBurst } from './SkillBurst'
 import { Mascot, StageBase } from './ThemeWorld'
+
+export type CubeFocusOptions = {
+  title?: string
+  moveCount?: number
+  solved?: boolean
+  statusBanner?: ReactNode
+  onUndo?: () => void
+  canUndo?: boolean
+  onScramble?: () => void
+  onReset?: () => void
+  disabled?: boolean
+  keypad?: ReactNode
+  playback?: FocusPlayback
+}
 
 type StageProps = {
   state: string
@@ -38,26 +53,37 @@ type StageProps = {
   swipeTurns?: boolean
   resetKey?: number
   celebrate?: boolean
+  focus?: CubeFocusOptions
 }
 
-export function CubeStage({ onShare, viewAction, toolLabel, resetKey = 0, celebrate, swipeTurns, ...cube }: StageProps) {
+export function CubeStage({ onShare, viewAction, toolLabel, resetKey = 0, celebrate, swipeTurns, focus, ...cube }: StageProps) {
   const { t, language } = useI18n()
   const copy = lessonCopy[language]
   const [view, setView] = useState(0)
   const [help, setHelp] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [turnTick, setTurnTick] = useState(0)
   useEffect(() => {
     if (!help) return
     const id = window.setTimeout(() => setHelp(false), 2300)
     return () => window.clearTimeout(id)
   }, [help])
   const effectiveSwipe = swipeTurns ?? (!!cube.onMove && !cube.onPaint)
+  const handleMove = cube.onMove
+    ? (move: string) => {
+        setTurnTick(n => n + 1)
+        cube.onMove?.(move)
+      }
+    : undefined
+  const cubeEl = <PlayCube {...cube} onMove={handleMove} swipeTurns={effectiveSwipe} resetKey={resetKey + view} />
   return (
     <div className="cube-stage">
+      <FocusLaunchButton onClick={() => setFocused(true)} />
       <div className="cube-scene">
         <StageBase />
         <div className="cube-shadow" />
         <div className="cube-model">
-          <PlayCube {...cube} swipeTurns={effectiveSwipe} resetKey={resetKey + view} />
+          {!focused && cubeEl}
         </div>
         <Sparkle className="glint glint-a" /><Sparkle className="glint glint-b" />
         <Sparkle className="glint glint-c" />
@@ -72,10 +98,29 @@ export function CubeStage({ onShare, viewAction, toolLabel, resetKey = 0, celebr
       </div>
       <div className="view-tools">
         <button title={copy.view} aria-label={t('stage.rotateView') + ' · ' + copy.view}
-          onClick={() => { setView(v => v + 1); setHelp(true) }}><Scan /></button>
+          onClick={() => { setView(v => v + 1); setHelp(true) }}><Rotate3D /></button>
         {!help && toolLabel ? toolLabel : <span><Hand size={18} />{help ? t('practice.message.previewDraggable', { puzzle: '3D' }) : copy.drag}</span>}
         {viewAction ?? <button title={t('stage.share')} aria-label={t('stage.share')} disabled={!onShare} onClick={() => onShare?.(cube.state)}><Share2 /></button>}
       </div>
+      <FocusStageOverlay
+        open={focused}
+        onClose={() => setFocused(false)}
+        title={focus?.title ?? '3×3'}
+        moveCount={focus?.moveCount}
+        solved={focus?.solved ?? celebrate}
+        turnTick={turnTick}
+        statusBanner={focus?.statusBanner}
+        onUndo={focus?.onUndo}
+        canUndo={focus?.canUndo}
+        onScramble={focus?.onScramble}
+        onReset={focus?.onReset}
+        onResetView={() => setView(v => v + 1)}
+        disabled={focus?.disabled}
+        keypad={focus?.keypad ?? (handleMove ? <MovePad onMove={handleMove} /> : undefined)}
+        playback={focus?.playback}
+      >
+        {focused && <div className="cube-model">{cubeEl}</div>}
+      </FocusStageOverlay>
     </div>
   )
 }
@@ -172,6 +217,16 @@ export function LessonBoard({ level, daily, cleared, onEarn, onLevel, onShare, r
   const setupMove = physical !== null ? setup[physical] : null
   const focus = setupMove ? parseMove(setupMove)?.face
     : (hint || wrong || demo) && physical === null ? face : undefined
+  function undo() {
+    if (wrong) {
+      setWrong('')
+      return
+    }
+    if (step > 0 && !demo && physical === null) {
+      setStep(step - 1)
+    }
+  }
+
   return (
     <>
       <div className="play-space warmup-space" data-intro={first}>
@@ -180,7 +235,16 @@ export function LessonBoard({ level, daily, cleared, onEarn, onLevel, onShare, r
           toolLabel={ready ? <span><Hand />{first ? hub.swipe : hub.gesture}</span> : undefined} state={demo === 'turn' ? applyMoves(state, expected) : state}
           resetKey={resetKey} onShare={physical !== null ? onShare : () => setSharing(true)} onMove={ready ? turn : undefined}
           guidanceMove={first ? expected : setupMove ?? (physical === null && !wrong && (demo === 'focus' || (hint && !demo)) ? expected : undefined)}
-          reducedMotion={reducedMotion} highlightFace={focus} celebrate={complete} />
+          reducedMotion={reducedMotion} highlightFace={focus} celebrate={complete}
+          focus={{
+            title: daily ? copy.daily : copy.titles[level],
+            moveCount: step,
+            solved: complete,
+            statusBanner: wrong ? description : expected && !complete ? <MoveCue move={expected} detailed /> : undefined,
+            onUndo: undo,
+            canUndo: Boolean(wrong || (step > 0 && !demo && physical === null)),
+            onReset: reset,
+          }} />
         <section className="coach-wrap">
           <div className="coach-sheet">
             <Mascot mood={complete ? 'win' : wrong ? 'oops' : hint ? 'hint' : 'idle'} />

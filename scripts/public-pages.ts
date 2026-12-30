@@ -141,7 +141,32 @@ export function publicPages(): Plugin {
       handler(_options, bundle) {
         const index = bundle['index.html']
         if (index?.type !== 'asset') return
-        const template = String(index.source)
+        // Collect static imports of the main-thread entry chunk so browsers
+        // fetch critical ES modules in parallel (while keeping Vite's runtime
+        // modulePreload disabled so Web Workers never touch `document`).
+        const staticPreloads: string[] = []
+        const seen = new Set<string>()
+        const collectImports = (fileName: string) => {
+          const item = bundle[fileName]
+          if (!item || item.type !== 'chunk') return
+          for (const dep of item.imports) {
+            if (seen.has(dep)) continue
+            seen.add(dep)
+            staticPreloads.push(dep)
+            collectImports(dep)
+          }
+        }
+        const entryChunk = Object.values(bundle).find(
+          item => item.type === 'chunk' && item.isEntry && !item.fileName.includes('worker'),
+        )
+        if (entryChunk) collectImports(entryChunk.fileName)
+        const preloadLinks = staticPreloads
+          .map(dep => `    <link rel="modulepreload" crossorigin href="${escape(base + dep)}" />`)
+          .join('\n')
+        let template = String(index.source)
+        if (preloadLinks) {
+          template = template.replace('</head>', () => `${preloadLinks}\n  </head>`)
+        }
         for (const page of pages) {
           const source = render(template, page, base)
           if (page === home) index.source = source

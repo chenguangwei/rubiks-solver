@@ -27,6 +27,10 @@ for (const file of readdirSync(out).filter(f => f.endsWith('.html'))) {
   assert.equal(doc.querySelector('meta[property="og:url"]').content, url)
   assert.equal(doc.querySelector('meta[name=description]').content, doc.querySelector('main > p').textContent)
   assert.ok(doc.querySelector('script[type=module][src]'), file)
+  assert.ok(doc.querySelectorAll('link[rel=modulepreload]').length > 0, `${file} should preload static entry chunks`)
+  const rawHtml = read(file)
+  assert.ok(rawHtml.includes("document.documentElement.classList.add('js')"), `${file} should mark html.js synchronously`)
+  assert.ok(!rawHtml.includes('seo-fallback-reveal'), `${file} must not auto-reveal seo-fallback while JS boots`)
   assert.ok(doc.querySelector('main nav a[href]'), file)
   assert.equal(doc.querySelector('[hreflang]'), null, file)
   const graph = JSON.parse(doc.querySelector('script[data-page-schema]').textContent)['@graph']

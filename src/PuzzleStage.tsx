@@ -9,6 +9,7 @@ import { getPuzzleDefinition } from './puzzles/catalog'
 import type { PuzzleId } from './puzzles/types'
 import { PuzzleCue } from './PuzzleCue'
 import { directOperationHint } from './directTurn'
+import { FocusLaunchButton, FocusStageOverlay } from './FocusStageOverlay'
 import { SocialDialog } from './SocialShare'
 import './PuzzleStage.css'
 
@@ -28,6 +29,7 @@ type PuzzleStageProps = {
     active: boolean
     enabled: boolean
     start: () => void
+    onUndo?: () => void
     history: readonly string[]
     controls: ReactNode
     input?: ReactNode
@@ -60,9 +62,19 @@ export function PuzzleStage({
   const count = moves?.length ?? 0
   const ready = !busy && status !== 'loading'
   const [sharing, setSharing] = useState(false)
+  const [focused, setFocused] = useState(false)
   const [view, setView] = useState(0)
   const [notice, setNotice] = useState('')
   const sequence = useRef<HTMLDivElement>(null)
+  const [turnTick, setTurnTick] = useState(0)
+  const prevHistoryLenRef = useRef(manual.history.length)
+
+  useEffect(() => {
+    if (manual.history.length > prevHistoryLenRef.current) {
+      setTurnTick(n => n + 1)
+    }
+    prevHistoryLenRef.current = manual.history.length
+  }, [manual.history.length])
 
   useEffect(() => {
     if (!notice) return
@@ -85,7 +97,8 @@ export function PuzzleStage({
   return (
     <section className="puzzle-stage" aria-label={name} data-puzzle-id={puzzle}>
       <div className="puzzle-view" aria-label={label + (pattern ? ' main puzzle frame' : ' main cube frame')}>
-        <div className="puzzle-viewport" key={view}>{children}</div>
+        <FocusLaunchButton onClick={() => setFocused(true)} />
+        <div className="puzzle-viewport" key={view}>{!focused && children}</div>
         <div className="puzzle-view-tools">
           <button onClick={() => {
             setView(n => n + 1)
@@ -99,6 +112,32 @@ export function PuzzleStage({
         {sharing && <SocialDialog kind="puzzle" puzzle={puzzle} title={name}
           url={new URL(appPath(definition.route), location.origin).href} close={() => setSharing(false)} />}
         {notice && <p className="puzzle-notice" role="status">{notice}</p>}
+        <FocusStageOverlay
+          open={focused}
+          onClose={() => setFocused(false)}
+          title={label}
+          moveCount={manual.history.length}
+          solved={status === 'solved'}
+          turnTick={turnTick}
+          onUndo={manual.onUndo}
+          canUndo={ready && !count && manual.history.length > 0}
+          onScramble={onScramble}
+          onReset={onReset}
+          onResetView={() => setView(n => n + 1)}
+          disabled={!ready}
+          keypad={manual.controls}
+          keypadGrid={pattern ? 'pattern' : 'cube'}
+          playback={moves && count > 0 ? {
+            moves,
+            step,
+            playing,
+            onGo: seek,
+            onPlay: play,
+            renderCue: move => <PuzzleCue puzzle={puzzle} move={move} />,
+          } : undefined}
+        >
+          {focused && <div className="puzzle-viewport" key={view}>{children}</div>}
+        </FocusStageOverlay>
       </div>
 
       <section className="puzzle-desk">

@@ -378,6 +378,14 @@ export function CourseBoard({ reducedMotion, sound, input, paused }: Props) {
           viewAction={canCompare
             ? <button className="compare-button" onClick={() => setPanel('compare')}><Grid2X2 />{ui.compare}</button>
             : false}
+          focus={{
+            title: active ? `${copy.level} ${stage + 1} / ${STAGES}` : ui.nav,
+            moveCount: progress,
+            solved: passed || finished,
+            statusBanner: wrong ? ui.wrong : showGuide && expected ? <MoveCue move={expected} detailed /> : undefined,
+            onUndo: back,
+            canUndo: !demo && Boolean(progress || wrong),
+          }}
         />
         <section className="coach-wrap course-wrap">
           <div className="coach-sheet course-sheet">

@@ -220,6 +220,35 @@ export function Cube555SolverPage() {
     }
   }
 
+  async function handleUndoMove() {
+    if (!canManualMove || !manualMoves.length) return
+    const last = manualMoves[manualMoves.length - 1]
+    const inverse = invert555Move(last)
+    if (!parse555Move(inverse)) return
+    setBusy(true)
+    clearSolution()
+    setPlaybackTurnMove(inverse)
+    setMessage(msg('practice.message.applying', { move: inverse }))
+    try {
+      const nextState = await cube555HistoryAdapter.applyMoves(state, inverse)
+      const solved = await cube555HistoryAdapter.isSolved(nextState)
+      setState(nextState)
+      setSolutionHint((current) => (current ? current.slice(1) : null))
+      setManualMoves((current) => current.slice(0, -1))
+      setStatus(solved ? 'solved' : 'ready')
+      setMessage(
+        solved
+          ? msg('practice.message.solvedVerified')
+          : msg('practice.message.manualMoveApplied', { move: inverse }),
+      )
+    } catch (error) {
+      setStatus('error')
+      setMessage(error instanceof Error ? rawMsg(error.message) : rawMsg(`Could not undo ${last}.`))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function handleSolve() {
     setBusy(true)
     setStatus('solving')
@@ -306,7 +335,7 @@ export function Cube555SolverPage() {
         fingerprint={fingerprint} onScramble={handleRandomScramble} onReset={handleReset}
         stickers={stickers} onPhoto={handlePhotoSolve} historyHint={solutionHint}
         manual={{
-          active: manualActive, enabled: canManualMove, start: handleManualSolveStart, history: manualMoves,
+          active: manualActive, enabled: canManualMove, start: handleManualSolveStart, onUndo: handleUndoMove, history: manualMoves,
           controls: MANUAL_MOVES.map(move => (
             <PuzzleKey key={move} puzzle="555" move={move} disabled={!canManualMove} onMove={handleManualMove} />
           )),

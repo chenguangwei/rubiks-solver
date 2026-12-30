@@ -12,6 +12,7 @@ import { SocialButton } from './SocialShare'
 import { SkillBurst } from './SkillBurst'
 import { AssistControls } from './DirectGizmo'
 import { directOperationHint } from './directTurn'
+import { FocusLaunchButton, FocusStageOverlay } from './FocusStageOverlay'
 import { PlayCube } from './PlayCube'
 import { SOLVED_STATE } from './cube'
 import { applyMoves } from './solver-core'
@@ -192,27 +193,50 @@ export function TrailGame({ id, paused, sound, reducedMotion, choose, onTeam }: 
     setDemo(0)
   }
 
+  const [focused, setFocused] = useState(false)
+  const [viewKey, setViewKey] = useState(0)
+
+  const puzzleViewport = (
+    <TrailPuzzleViewport
+      key={viewKey}
+      id={id}
+      appliedMoves={appliedMoves}
+      turnMove={activeTurnMove}
+      onMove={canPlay ? guess : undefined}
+      reducedMotion={reducedMotion}
+      label={ui.puzzles[index]}
+    />
+  )
+
   return (
     <>
       <PuzzleStrip id={id} play choose={choose} earned={stamps} />
       <section className="play-space trail-stage" aria-label={ui.trail}>
         <div className="cube-stage">
+          <FocusLaunchButton onClick={() => setFocused(true)} />
           <div className="cube-scene">
             <StageBase />
             <div className="cube-shadow" />
             <div className="cube-model trail-model" aria-label={ui.puzzles[index]}>
-              <TrailPuzzleViewport
-                id={id}
-                appliedMoves={appliedMoves}
-                turnMove={activeTurnMove}
-                onMove={canPlay ? guess : undefined}
-                reducedMotion={reducedMotion}
-                label={ui.puzzles[index]}
-              />
+              {!focused && puzzleViewport}
             </div>
             {won && !reducedMotion && <SkillBurst />}
           </div>
           <div className="view-tools trail-score"><Star fill="currentColor" />{ui.progress} {stamps.length} / 6</div>
+          <FocusStageOverlay
+            open={focused}
+            onClose={() => setFocused(false)}
+            title={ui.puzzles[index]}
+            moveCount={step}
+            solved={won}
+            turnTick={step}
+            statusBanner={wrong ? ui.wrong : demo !== null ? ui.setup : undefined}
+            onReset={replay}
+            onResetView={() => setViewKey(k => k + 1)}
+            disabled={busy || demo !== null}
+          >
+            {focused && <div className="cube-model trail-model">{puzzleViewport}</div>}
+          </FocusStageOverlay>
         </div>
         <div className="coach-wrap">
           <div className="coach-sheet trail-sheet">

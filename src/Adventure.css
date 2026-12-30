@@ -115,7 +115,7 @@
 }
 .theme-focus .play-space::before { background: linear-gradient(#cceffc, #e7f8f2); }
 .theme-focus :is(.glint,.cube-island) { display: none; }
-.cube-stage { width: 100%; display: grid; justify-items: center; align-content: center; }
+.cube-stage { position: relative; width: 100%; display: grid; justify-items: center; align-content: center; }
 .cube-scene { width: var(--cube); aspect-ratio: 1 / 1.23; position: relative; }
 .cube-model { position: absolute; inset: 0 0 auto; aspect-ratio: 1; }
 .cube-island {
