@@ -9,7 +9,7 @@ import {
 import type { Face } from './cube'
 import type { RgbSample } from './parser'
 import { renderState } from './render'
-import { initSolverCore, randomState } from './solver-core'
+import { applyMoves, initSolverCore, randomState, solveFastSync } from './solver-core'
 
 describe('parseNet', () => {
   beforeAll(async () => {
@@ -51,6 +51,27 @@ describe('parseNet', () => {
     const result = parseNet(img)
     expect(result.ok).toBe(true)
     if (result.ok) expect(result.state).toBe(expected)
+  })
+
+  it('keeps white rows on a white page and solves the imported scramble', () => {
+    const expected = applyMoves(SOLVED_STATE, 'U D2')
+    expect(expected.slice(0, 9)).toBe('UUUUUUUUU')
+    const result = parseNet(renderState(expected, { background: [255, 255, 255] }))
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.state).toBe(expected)
+    expect(applyMoves(result.state, solveFastSync(result.state))).toBe(SOLVED_STATE)
+  })
+
+  it('keeps samples inside small stickers in a thumbnail', () => {
+    const expected = applyMoves(SOLVED_STATE, "R F U2 B' L D'")
+    const result = parseNet(renderState(expected, { stickerSize: 6, gap: 2 }))
+    expect(result.ok && result.state).toBe(expected)
+  })
+
+  it('rejects images with duplicate centers even at the right aspect ratio', () => {
+    const duplicate = SOLVED_STATE.replaceAll('L', 'R')
+    expect(parseNet(renderState(duplicate)).ok).toBe(false)
   })
 
   it('autoCrops surrounding whitespace', () => {

@@ -1,0 +1,242 @@
+.puzzle-guide {
+  --guide-height: 64px;
+  --guide-ink: var(--tone-dark, #096851);
+  --guide-tint: var(--tint, #e1f4df);
+  color: var(--ink);
+}
+.puzzle-guide :is(h1,h2,p,ol) { margin: 0; }
+.puzzle-guide :is(h1,h2) { font-family: var(--display); text-wrap: balance; }
+.puzzle-guide h2, .guide-puzzles button, .demo-controls button, .demo-options button, .demo-hold, .demo-move strong, .demo-chapter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.puzzle-guide h2 { font-size: clamp(21px, 2.3vw, 30px); line-height: 1.2; font-weight: 620; }
+.puzzle-guide ol { list-style: none; padding: 0; }
+.puzzle-guide .goal-cube { display: block; width: 49px; flex: none; }
+.puzzle-guide button { color: inherit; font-weight: 850; }
+.guide-puzzles {
+  width: min(100%, 820px);
+  height: var(--guide-height);
+  margin: auto;
+  display: flex;
+  padding: 4px 0 14px;
+  gap: 9px;
+}
+.guide-puzzles button {
+  min-width: 0;
+  flex: 1 1 auto;
+  border: 2px solid white;
+  border-radius: 16px;
+  background: var(--paper);
+  padding: 2px 7px;
+  box-shadow: var(--raised);
+}
+.guide-puzzles button[aria-pressed=true] {
+  background: var(--tone, #098362);
+  color: white;
+  box-shadow: 0 4px var(--guide-ink);
+  border-color: transparent;
+}
+.guide-puzzles svg { width: 31px; height: 31px; flex: none; }
+.puzzle-guide .guide-demo {
+  width: min(100%, 1110px);
+  min-height: min(calc(100svh - var(--bar) - var(--guide-height)), 590px);
+  grid-template-columns: 1.12fr minmax(370px, 1fr);
+  padding: 18px 0 38px;
+  --cube: clamp(268px, min(35vw, 48svh), 415px);
+}
+.puzzle-guide .guide-demo::before { top: calc(0px - var(--bar) - var(--guide-height)); }
+.guide-demo .cube-island { width: 133%; left: -16.5%; }
+.demo-placeholder {
+  display: grid;
+  justify-items: center;
+  position: absolute;
+  inset: 10%;
+  font-weight: 850;
+  text-align: center;
+}
+.demo-placeholder svg { width: 78%; }
+.demo-hold {
+  width: fit-content;
+  text-align: center;
+  text-wrap: balance;
+  max-width: min(100%, 440px);
+  margin: 9px auto 0;
+  padding: 9px 16px;
+  background: #fffff5ed;
+  border-radius: 24px;
+  box-shadow: var(--raised);
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 800;
+}
+.demo-hold svg { width: 19px; height: 19px; flex: none; }
+.guide-demo .demo-sheet { width: min(100%, 465px); text-align: center; padding: 25px 26px 15px; }
+.demo-sheet h1 { font-size: 17px; font-weight: 580; line-height: 1.4; color: var(--guide-ink); }
+.demo-chapter { margin: 8px 0; }
+.demo-chapter button {
+  border-radius: 50%;
+  color: #845009;
+  background: #fff1bd;
+  border: 2px solid transparent;
+  width: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.demo-chapter button[aria-expanded=true] { border-color: currentColor; }
+.demo-chapter button svg { fill: #ffcf26; height: 21px; }
+.demo-sheet .demo-tip {
+  font-size: 15px;
+  background: #fff1bd;
+  color: #73470c;
+  border-radius: 14px;
+  padding: 9px;
+  margin-bottom: 12px;
+}
+.demo-sheet p {
+  font-size: clamp(16px, 1.38vw, 19px);
+  line-height: 1.48;
+  min-height: 3em;
+  font-weight: 770;
+  text-wrap: balance;
+}
+.demo-move {
+  background: var(--guide-tint);
+  border-radius: 18px;
+  padding: 12px 10px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  font-size: 19px;
+  margin: 16px auto;
+  min-height: 96px;
+}
+.demo-move progress {
+  width: 90%;
+  height: 7px;
+  border-radius: 8px;
+  overflow: hidden;
+  appearance: none;
+  border: none;
+  background: #173c4218;
+}
+.demo-move progress::-webkit-progress-bar { background: transparent; }
+.demo-move progress::-webkit-progress-value { background: var(--tone, #138264); border-radius: 8px; }
+.demo-move progress::-moz-progress-bar { background: var(--tone, #138264); }
+.demo-move > span { font-size: 14px; font-weight: 850; color: var(--guide-ink); }
+.demo-move .puzzle-cue, .demo-move .puzzle-cue .cue-gesture { white-space: normal; text-wrap: balance; }
+.demo-controls { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; }
+.demo-controls button { border-radius: 16px; box-shadow: 0 4px #cddbd2; }
+.demo-options { display: flex; align-items: center; justify-content: space-evenly; gap: 8px; margin-top: 13px; }
+.demo-options button {
+  color: var(--guide-ink);
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  font-size: 15px;
+  gap: 5px;
+  padding: 4px;
+}
+.demo-options svg { width: 17px; flex: none; }
+.demo-options button:hover { background: var(--guide-tint); }
+.demo-path, .demo-steps { width: min(100%, 1060px); margin: 0 auto; padding: 35px 0 22px; }
+.demo-path ol { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 7px; margin: 20px 0 0; }
+.demo-path button {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  height: 100%;
+  gap: 11px;
+  border: 2px solid transparent;
+  border-radius: 19px;
+  background: transparent;
+  padding: 12px 4px;
+  font-size: 15px;
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+}
+.demo-path button[aria-current] { color: var(--guide-ink); border-color: currentColor; background: var(--guide-tint); }
+.demo-path + .demo-steps { border-top: 1px solid #c9ded3; }
+.demo-steps ol { counter-reset: guide; max-width: 730px; margin: 20px auto; }
+.demo-steps li {
+  counter-increment: guide;
+  position: relative;
+  padding: 2px 0 2px 44px;
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 680;
+}
+.demo-steps li + li { margin-top: 16px; }
+.demo-steps li::before {
+  content: counter(guide);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--guide-ink);
+  background: var(--guide-tint);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font: 620 19px/32px var(--display);
+  text-align: center;
+}
+.demo-steps > div { width: min(100%, 490px); margin: 30px auto 12px; display: flex; justify-content: center; gap: 15px; }
+.adventure .demo-steps .tile-button { max-width: 260px; font-size: 17px; }
+@media (max-width: 930px) {
+  .guide-puzzles { gap: 5px; }
+  .guide-puzzles button { font-size: 14px; gap: 4px; }
+  .guide-demo .demo-sheet { padding: 19px 19px 11px; }
+  .demo-path ol { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 800px) {
+  .puzzle-guide { --guide-height: 72px; }
+  .guide-puzzles {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.45fr 1.12fr 1fr 1fr;
+    max-width: 520px;
+    padding: 5px 0 13px;
+    gap: 4px;
+  }
+  .guide-puzzles button {
+    flex-direction: column;
+    font-size: clamp(11px, 3.2vw, 14px);
+    line-height: 1.14;
+    border-radius: 13px;
+    padding: 0;
+    gap: 3px;
+  }
+  .guide-puzzles svg { width: 24px; height: 24px; }
+  .puzzle-guide .guide-demo {
+    --cube: clamp(158px, min(58vw, 27svh), 274px);
+    grid-template-columns: minmax(0,1fr);
+    width: min(100%, 470px);
+    gap: 15px;
+    padding: 4px 0 25px;
+    min-height: auto;
+  }
+  .demo-hold { font-size: 12px; padding: 5px 10px; margin-top: 0; border-radius: 14px; }
+  .demo-hold svg { width: 16px; height: 16px; }
+  .guide-demo .demo-sheet { padding: 14px 17px 10px; }
+  .demo-sheet h1 { font-size: 14px; }
+  .demo-sheet h2 { font-size: 21px; }
+  .demo-chapter { margin: 3px 0; }
+  .demo-chapter .goal-cube { width: 40px; }
+  .demo-sheet p { font-size: 15px; line-height: 1.36; min-height: 0; }
+  .demo-move { min-height: 69px; font-size: 16px; padding: 7px 4px; gap: 2px; margin: 10px auto; }
+  .demo-move > span { font-size: 13px; }
+  .demo-controls button, .guide-demo .demo-controls .tile-button { min-height: 44px; }
+  .demo-options { margin-top: 8px; }
+  .demo-options button { font-size: 14px; min-height: 44px; }
+  .demo-path, .demo-steps { max-width: 540px; padding: 25px 0; }
+  .demo-path ol { margin-top: 14px; gap: 4px; }
+  .demo-path button { font-size: 13px; gap: 6px; padding: 8px 2px; }
+  .demo-path .goal-cube { width: 40px; }
+  .demo-steps li { padding-left: 36px; font-size: 16px; }
+  .demo-steps li::before { width: 27px; height: 27px; font-size: 17px; line-height: 27px; }
+  .adventure .demo-steps .tile-button { font-size: 15px; gap: 5px; }
+}

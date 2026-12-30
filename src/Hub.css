@@ -1,0 +1,359 @@
+/* The three choices describe goals. Individual puzzles have their own selector. */
+.task-nav, .choose-cube, .game-tabs, .puzzle-switch, .game-tabs a, .puzzle-switch a,
+.play-links a, .example-text button, .example-visual button, .example-text strong, .trail-combo {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+.task-nav {
+  gap: 4px;
+  border-radius: 26px;
+  padding: 5px;
+  background: var(--paper);
+  box-shadow: var(--raised);
+  font-weight: 950;
+  font-size: clamp(15px,1.24vw,19px);
+  line-height: 1.16;
+}
+.task-nav > a, .choose-cube { border-radius: 20px; }
+.task-nav > a, .choose-cube > a { padding: 0 clamp(10px, 1.2vw, 20px); min-height: 46px; }
+.task-nav svg { width: 1.25em; height: 1.25em; flex-shrink: 0; stroke-width: 2.4; }
+.task-nav .guide-link { padding-inline: 10px; }
+.task-nav > a:nth-child(1) svg { color: #06846b; }
+.task-nav > a:nth-child(2) svg { color: #ac4258; }
+.choose-cube > a svg { color: #2570a3; }
+.task-nav > a:hover, .choose-cube:hover { background-color: #ebefdb; }
+.task-nav > a[aria-current], .choose-cube:has(> a[aria-current]),
+.game-tabs > a[aria-current], .puzzle-switch > a[aria-current] {
+  background: var(--tone, #088264);
+  box-shadow: inset 0 -3px var(--tone-dark, #05604f);
+  color: white;
+}
+.task-nav a[aria-current] svg { color: white; }
+.choose-cube { position: relative; gap: 0; }
+.choose-cube > a { padding-right: 0; }
+.choose-cube > button { width: 36px; min-height: 42px; }
+.choose-cube > button[aria-expanded=true] svg { transform: rotate(180deg); }
+#mobile-solver-tray {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  width: min(402px, 94vw);
+  max-height: calc(100dvh - var(--bar) - 12px);
+  overflow: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid white;
+  padding: 15px;
+  border-radius: 20px;
+  box-shadow: var(--raised), 0 18px 54px #10334833;
+  font-size: 15px;
+}
+#mobile-solver-tray:not([hidden]) { display: grid; gap: 5px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+#mobile-solver-tray strong { grid-column: 1/-1; text-align: left; padding: 5px 7px; color: var(--muted); }
+#mobile-solver-tray a { padding: 8px 6px; justify-content: flex-start; min-height: 48px; border-radius: 12px; }
+#mobile-solver-tray a:hover, #mobile-solver-tray a[aria-current] { background: var(--tint, #e3f4ed); }
+#mobile-solver-tray svg { width: 32px; height: 32px; }
+#mobile-solver-tray .lucide { color: var(--blue); width: 24px; height: 24px; margin-inline: 4px; }
+.adventure[data-has-strip=true] { --strip: 64px; }
+.adventure[data-has-strip=true] .play-space::before { top: calc(-1 * (var(--bar) + var(--strip))); }
+.game-tabs, .puzzle-switch {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+  height: var(--strip);
+  padding: 0 0 14px;
+  gap: clamp(6px,.8vw,14px);
+}
+.game-tabs a, .puzzle-switch a {
+  background: var(--paper);
+  padding: 7px 16px;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 16px;
+  line-height: 1.14;
+  font-weight: 900;
+  border-radius: 16px;
+  position: relative;
+  border: 2px solid #fffff7;
+  box-shadow: 0 3px #decc9e, 0 6px 10px #10425c20;
+}
+.puzzle-switch a { padding: 5px 12px; }
+.game-tabs a > svg, .puzzle-switch a > svg { width: 29px; height: 29px; flex-shrink: 0; }
+.puzzle-switch a > svg.lucide-check, .puzzle-map .lucide-check {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  top: -6px;
+  right: -5px;
+  border-radius: 50%;
+  color: white;
+  stroke-width: 4;
+  background: #0a9959;
+  border: 2px solid white;
+  padding: 2px;
+}
+.puzzle-switch .switch-intent { background: #ffdc62; color: #70451a; gap: 0; box-shadow: 0 3px #df9236; }
+.puzzle-switch .switch-intent > svg { width: 19px; }
+.game-tabs a:not([aria-current]):hover, .puzzle-switch a:not([aria-current]):hover { translate: 0 -2px; }
+.game-tabs .lucide-users-round { color: #b14661; }
+.game-tabs .lucide-gift { color: #774ace; }
+.game-tabs a[aria-current] .lucide { color: white; }
+.adventure .game-tools { gap: 7px; }
+.warmup-space .view-tools span { max-width: 330px; text-align: center; }
+.warmup-space .coach-sheet { padding-top: 39px; }
+.warmup-space .coach-sheet h2 { display: flex; gap: 12px; justify-content: center; align-items: center; }
+.warmup-space .coach-sheet .instruction { font-size: clamp(17px, 1.4vw, 21px); line-height: 1.6; }
+.cross-goal {
+  width: 1.28em;
+  height: 1.28em;
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: #153d47;
+  border: 3px solid #153d47;
+  border-radius: 9px;
+  transform: rotate(-8deg);
+}
+.cross-goal i { background: #498693; border-radius: 2px; }
+.cross-goal i[data-lit=true] { background: white; }
+.warmup-space[data-intro=true] .tile-button:not(.emerald) { background: white; color: var(--ink); }
+.adventure .warmup-space .physical-link { background: #fffef3; box-shadow: var(--raised); }
+@media (min-width: 801px) {
+  .adventure .warmup-space {
+    width: min(90%,1380px);
+    grid-template-columns: 1.28fr 1fr;
+    --cube: clamp(324px, min(38vw, 54svh), 535px);
+    min-height: calc(min(100svh, 920px) - var(--bar));
+    padding: 10px 0 34px;
+  }
+  .warmup-space .coach-wrap { width: min(100%, 450px); padding-top: 118px; }
+  .warmup-space .cube-island { width: 137%; left: -18.5%; }
+  .warmup-space .view-tools { margin-top: 12px; }
+  .adventure[data-has-strip=true] .play-space { min-height: calc(min(100svh, 810px) - var(--bar) - var(--strip)); }
+}
+.explore, .walkthrough { margin: auto; width: min(90%,1090px); }
+.explore { padding: 30px 0 34px; border-top: 1px solid #d9e3cc; }
+.play-links { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+.play-links a {
+  color: #0f414c;
+  text-decoration: none;
+  font-weight: 900;
+  line-height: 1.2;
+  font-size: 18px;
+  background: #fff4ca;
+  border-radius: 17px;
+  box-shadow: 0 4px #edda99;
+  padding: 14px;
+}
+.play-links a > svg:first-child { width: 45px; height: 45px; flex-shrink: 0; }
+.play-links a > svg:last-child { margin-left: auto; flex-shrink: 0; }
+.play-links [data-kind=daily] svg:first-child { color: #c7830b; fill: #ffca3d; }
+.play-links [data-kind=party] { background: #ffe4ed; box-shadow: 0 4px #f2cad9; }
+.play-links [data-kind=blind] { background: #e8e2ff; box-shadow: 0 4px #d7c8f1; }
+.play-links [data-kind=lantern] { background: #ffdccc; box-shadow: 0 4px #efc3ac; }
+.walkthrough { padding: 40px 0; }
+.walkthrough > h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 680 clamp(24px, 3.6vw, 44px)/1.24 var(--display);
+  color: #13483d;
+  margin: 0;
+}
+.walkthrough > h2 svg { color: #ffad25; fill: #ffda51; width: 1em; height: 1em; }
+.learn-example {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: center;
+  gap: 7%;
+  padding-block: clamp(44px,6vw,80px);
+  border-bottom: 1px solid #d9e3cc;
+}
+.learn-example:nth-of-type(even) .example-visual { order: 1; background-image: url('./art/ocean.webp'); }
+.learn-example:nth-of-type(3) .example-visual { background-image: url('./art/cosmos.webp'); }
+.example-visual {
+  aspect-ratio: 1.24;
+  background: #93e2f0 url('./art/sky.webp') center / cover;
+  border: 6px solid #fff;
+  border-radius: 36px;
+  box-shadow: 0 6px #bcdab0, 0 15px 30px #264f361c;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  overflow: hidden;
+}
+.example-visual > div { width: 58%; filter: drop-shadow(0 16px 12px #18395855); }
+.example-visual button, .example-text button {
+  background: var(--paper);
+  color: #08694e;
+  border: none;
+  padding: 8px 17px;
+  border-radius: 20px;
+  font-size: 17px;
+  font-weight: 900;
+}
+.example-visual button { margin-top: 10px; box-shadow: var(--raised); }
+.example-text { font-size: clamp(17px,1.52vw,21px); line-height: 1.7; color: #345f54; font-weight: 680; }
+.example-text strong { color: #13765b; justify-content: start; font-size: .88em; }
+.example-text b { background: #d5f1d9; display: inline-grid; place-items: center; padding: 2px 10px; border-radius: 13px; font-family: var(--display); }
+.example-text h3 { font: 670 clamp(27px,2.55vw,38px)/1.3 var(--display); color: #124a3d; margin: 14px 0; text-wrap: balance; }
+.example-text details { border: 1.5px solid #cfdcc9; border-radius: 16px; background: #fffff9; box-shadow: 0 4px #e5ebd6; }
+.example-text summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 13px 18px; gap: 10px; font-size: .95em; font-weight: 900; }
+.example-text summary svg { flex: none; color: #078566; }
+.example-text [open] svg { transform: rotate(45deg); }
+.example-text details p { font-size: .9em; padding: 0 18px; margin-top: 0; }
+.example-text button { margin-top: 17px; padding: 6px 0; font-size: .97em; }
+.example-text button:hover { text-decoration: underline; }
+.trail-model twisty-player { width: 100%; height: 100%; max-width: none; }
+.trail-model > svg { width: 80%; margin: 10%; }
+.trail-sheet p { font-size: 18px; color: #315653; font-weight: 800; margin: 16px 0; }
+.trail-sheet [role=alert] { color: #9b3224; }
+.trail-score { padding: 10px 18px; }
+.trail-score svg { color: #ffbf2d; stroke: #d98c14; }
+.trail-combo { flex-wrap: wrap; gap: 7px; font-size: 15px; font-weight: 900; margin: 20px 0; }
+.trail-combo > span { background: #e5ecdb; padding: 6px; border-radius: 10px; }
+.trail-combo [data-done=true] { opacity: .45; text-decoration: line-through; }
+.trail-combo [aria-current] { background: #ffe797; }
+.trail-sheet .puzzle-cue, .trail-sheet .puzzle-cue .cue-gesture {
+  font-size: 15px;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+}
+.trail-sheet .puzzle-cue .cue-gesture { min-width: 0; }
+.trail-sheet .puzzle-cue span { overflow-wrap: anywhere; }
+.trail-sheet .tile-button { min-width: 0; padding-inline: 6px; }
+.skill-burst { position: absolute; inset: 0 0 auto; aspect-ratio: 1; pointer-events: none; z-index: 2; }
+.skill-burst > span { position: absolute; left: 47%; top: 44%; width: 7%; height: 7%; }
+.skill-burst svg { width: 100%; height: 100%; fill: #ffde56; color: white; filter: drop-shadow(0 2px 1px #ce7026); }
+.skill-burst span:nth-child(odd) svg { fill: #fff; stroke: #8fffe2; filter: drop-shadow(0 0 6px #09eba2); }
+.skill-aura, .skill-orbit, .skill-orbit i { position: absolute; inset: 0; border-radius: 50%; }
+.skill-aura { border: 6px solid #fff7a0; box-shadow: inset 0 0 28px #fff7a2, 0 0 30px #ffef8b; }
+.skill-orbit { inset: 12% -15% 2%; transform: rotate(-13deg) scaleY(.42); }
+.skill-orbit i { border: 10px solid transparent; border-top-color: white; border-right-color: #ffe154; filter: drop-shadow(0 0 8px #ffd44c); }
+.skill-orbit i + i { inset: 8%; border-top-color: #79ffe1; border-right-color: white; }
+@media (prefers-reduced-motion: no-preference) {
+  .adventure:not(.reduce-motion) .skill-aura { animation: skill-rise .84s ease-out .22s both; }
+  .adventure:not(.reduce-motion) .skill-burst span { animation: skill-stars 1.05s cubic-bezier(.15,.64,.33,1) calc(290ms + var(--time)) both; }
+  .adventure:not(.reduce-motion) .skill-orbit i { animation: skill-whirl .96s ease-out .22s both; }
+  .adventure:not(.reduce-motion) .skill-orbit i + i { animation-delay: .32s; }
+}
+@media (prefers-reduced-motion: reduce) { .skill-burst { display: none; } }
+.reduce-motion .skill-burst { display: none; }
+@keyframes skill-stars {
+  0% { transform: rotate(var(--a)) translateY(-10vw) scale(0); opacity: 0; }
+  45% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(calc(-.72 * var(--cube))) rotate(180deg) scale(1.35); opacity: 0; }
+}
+@keyframes skill-rise {
+  0% { transform: scale(.48); opacity: 0; }
+  35% { opacity: .88; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes skill-whirl {
+  from { transform: rotate(-320deg) scale(.68); opacity: 0; }
+  50% { opacity: .95; }
+  to { transform: rotate(135deg) scale(1.22); opacity: 0; }
+}
+@media (min-width: 801px) and (max-width: 1140px) {
+  .task-nav { gap: 0; font-size: 14px; }
+  .task-nav > a, .choose-cube > a { padding-inline: 8px; min-height: 42px; }
+  .choose-cube > a { padding-right: 0; }
+  .adventure .game-tools { gap: 5px; }
+  .puzzle-switch { gap: 6px; }
+  .puzzle-switch a { font-size: 14px; padding-inline: 6px; gap: 4px; }
+  .puzzle-switch a > svg { width: 24px; }
+  .play-links a { font-size: 16px; padding: 10px 8px; }
+  .play-links a > svg:first-child { width: 34px; height: 34px; }
+}
+@media (min-width: 801px) and (max-width: 913px) {
+  .task-nav > a:not(.guide-link) svg, .choose-cube > a svg { display: none; }
+}
+@media (max-width: 800px) {
+  .adventure .task-nav { grid-area: 2 / 1 / 3 / 3; padding: 4px; gap: 2px; border-radius: 21px; font-size: 14px; }
+  .task-nav > a, .choose-cube { flex: 1 1 auto; position: static; }
+  .task-nav > a, .choose-cube > a { gap: 4px; text-align: center; padding: 0 5px; min-height: 40px; border-radius: 17px; }
+  .choose-cube > a { padding-right: 0; }
+  .choose-cube > button { min-height: 38px; width: 24px; }
+  .task-nav .guide-link { padding-inline: 4px; flex-grow: .3; min-width: 30px; }
+  .adventure .game-tools { gap: 4px; }
+  #mobile-solver-tray { top: 100%; left: 50%; transform: translateX(-50%); font-size: 14px; padding: 10px; }
+  #mobile-solver-tray svg { width: 25px; height: 25px; }
+  .adventure[data-has-strip=true] { --strip: 60px; }
+  .game-tabs, .puzzle-switch { width: min(96%, 520px); gap: 5px; padding-bottom: 6px; }
+  .game-tabs a, .puzzle-switch a { min-height: 40px; gap: 4px; border-radius: 13px; padding: 4px 7px; font-size: 14px; text-align: center; }
+  .game-tabs a > svg { width: 22px; height: 22px; }
+  .puzzle-switch { display: grid; grid-template-columns: .84fr .84fr 1.45fr 1.12fr .84fr .84fr 1.06fr; height: 68px; }
+  .puzzle-switch a { flex-direction: column; padding: 3px 0; font-size: 12px; min-width: 0; min-height: 52px; gap: 2px; border-radius: 12px; }
+  .puzzle-switch a > svg { width: 24px; height: 24px; }
+  .puzzle-switch .switch-intent svg { display: none; }
+  .puzzle-switch .switch-intent { padding: 1px; overflow-wrap: anywhere; }
+  .adventure:has(.puzzle-switch) { --strip: 68px; }
+  .adventure:not(.sky-home):has(.puzzle-switch) { padding-inline: 10px; }
+  .puzzle-switch a > svg.lucide-check { width: 15px; height: 15px; right: -3px; }
+  .warmup-space .coach-sheet { padding: 26px 16px 10px; }
+  .warmup-space .coach-sheet .instruction { font-size: 16px; line-height: 1.45; }
+  .adventure .warmup-space { row-gap: 40px; }
+  .warmup-space .view-tools { z-index: 3; max-width: calc(100vw - 28px); }
+  .warmup-space .view-tools button { flex: none; min-width: 44px; min-height: 44px; }
+  .warmup-space .view-tools span { max-width: min(230px, calc(100vw - 125px)); font-size: 13px; }
+  .warmup-space .coach-wrap .fox.buddy { width: clamp(47px, 13.6vw, 58px); right: 1%; bottom: calc(100% - 19px); }
+  .adventure .warmup-space .physical-link { margin-top: 15px; }
+  .play-links { grid-template-columns: 1fr 1fr; }
+  .play-links a { font-size: 15px; padding: 9px 6px; gap: 5px; }
+  .play-links a > svg:first-child { width: 30px; height: 30px; }
+  .play-links a > svg:last-child { width: 17px; }
+  .walkthrough, .explore { width: min(92%, 540px); }
+  .learn-example { grid-template-columns: 1fr; gap: 26px; padding-block: 34px; }
+  .learn-example:nth-of-type(even) .example-visual { order: 0; }
+  .example-visual { aspect-ratio: 1.35; border-radius: 25px; }
+  .example-visual > div { width: 51%; }
+  .example-visual button { min-height: 38px; font-size: 14px; padding-block: 4px; }
+  .example-text h3 { font-size: 24px; }
+  .trail-stage { --cube: clamp(158px, min(52vw, 26svh), 244px); }
+  .trail-sheet p { font-size: 15px; margin-block: 9px; }
+  .trail-score { font-size: 13px; padding: 7px 12px; }
+}
+@media (max-width: 460px) {
+  .task-nav > a:not(.guide-link) svg, .choose-cube > a svg { display: none; }
+  .task-nav { text-wrap: balance; }
+  .game-tabs a { font-size: 13px; padding-inline: 5px; flex: 1; }
+  .puzzle-switch { width: 98%; gap: 3px; }
+  .puzzle-switch a { font-size: 11px; border-width: 1px; }
+  .puzzle-switch a:nth-child(3) { overflow-wrap: anywhere; }
+  .game-tabs a > svg { width: 18px; height: 18px; }
+  .adventure .game-header .site-brand { -webkit-text-stroke: 3px #fffff6; }
+}
+@media (max-width: 365px) {
+  .adventure .task-nav { font-size: 13px; }
+  .game-tabs a, .task-nav > a, .choose-cube > a { font-size: 12px; }
+  .game-tabs a { padding-inline: 2px; }
+  .puzzle-switch { width: 100%; }
+  .puzzle-switch :is(a:nth-child(3),a:nth-child(4)) { font-size: 10px; }
+}
+
+.game-header .site-brand .brand-name { display: block; font-size: 1.12em; line-height: .96; }
+.game-header .site-brand .brand-name > span { color: #e96016; }
+.game-header .site-brand .brand-name small {
+  display: block;
+  margin-top: 4px;
+  font-size: .397em;
+  font-weight: 600;
+  -webkit-text-stroke-width: .31em;
+  line-height: 1;
+  letter-spacing: .016em;
+}
+.game-header .site-brand img { width: 1.86em; transform: none; }
+.game-header .site-brand a { gap: 6px; }
+@media (max-width: 365px) {
+  .game-header .site-brand img { width: 1.7em; }
+  .game-header .site-brand a { gap: 3px; }
+  .game-header .site-brand .brand-name { font-size: 1.04em; }
+}
+.trail-sheet button.social-launch, .course-sheet button.social-launch { margin-block: 13px; }

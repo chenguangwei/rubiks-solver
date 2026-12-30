@@ -1,0 +1,153 @@
+.blind-space {
+  --cube: clamp(306px, min(32vw, 47vh), 435px);
+  width: min(88%, 1160px);
+  min-height: min(720px, calc(100svh - var(--bar)));
+  padding: 23px 0 36px;
+}
+.blind-space .view-tools > span { border-right: 0; padding: 0 18px; }
+.blind-scene { display: grid; place-items: center; min-width: 0; }
+.blind-scene > svg { display: block; width: 100%; height: auto; }
+.blind-gift { max-width: min(430px, 64vh); }
+.blind-art {
+  border-radius: 7%;
+  max-width: min(495px, 74vh);
+  box-shadow: 0 0 0 2px #fff9d6, 0 9px 0 #3b2752, 0 19px 46px #08032178;
+}
+.blind-coach { padding-top: 80px; width: min(100%, 456px); }
+.blind-coach .fox { width: 106px; left: calc(50% - 53px); }
+.blind-coach .coach-sheet { padding: 31px 26px 18px; }
+.blind-coach h2 {
+  font-size: clamp(24px, 2.25vw, 33px);
+  color: #392d69;
+  overflow-wrap: anywhere;
+}
+.blind-coach p { font-size: 16px; font-weight: 760; line-height: 1.45; margin: 11px auto 17px; color: #574d73; text-wrap: pretty; }
+.blind-coach .lesson-badge { white-space: nowrap; }
+.blind-coach button { font-weight: 860; }
+.blind-coach button > svg { max-width: 20px; flex: none; }
+.blind-coach .text-button { margin-top: 9px; min-height: 36px; }
+.duo-trail, .duo-clue, .duo-hit, .duo-credits, .duo-credits div, .duo-share > button, .duo-tiles button, .duo-tools, .duo-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.duo-trail { margin: 0 0 10px; gap: 12px; }
+.duo-trail > span {
+  position: relative;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ede9fa;
+  color: #6a569c;
+  font-weight: 900;
+  place-items: center;
+}
+.duo-trail > span + span::before { content: ''; position: absolute; right: 100%; width: 12px; height: 3px; background: #d8cef0; }
+.duo-trail > span[aria-current] { color: #fff; background: var(--tone, #6248c2); box-shadow: 0 0 0 2px white, 0 0 0 4px #e5bb59; }
+.duo-orb {
+  width: 40px;
+  aspect-ratio: 1;
+  padding: 4px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--orb);
+  box-shadow: inset 0 -4px 0 #35084426, inset 0 3px 0 #ffffff87, 0 2px 4px #27163424;
+}
+.duo-orb[data-orb=U] { --orb: #f4efff; }
+.duo-orb[data-orb=F] { --orb: #54edb4; }
+.duo-orb[data-orb=R] { --orb: #ff7169; }
+.duo-orb[data-orb=L] { --orb: #ffa057; }
+.duo-orb[data-orb=B] { --orb: #55c1ff; }
+.duo-orb[data-orb=D] { --orb: #ffd957; }
+.duo-trail .duo-orb { width: 100%; }
+.duo-clue { margin: 10px auto; font-size: 18px; font-weight: 900; color: #432f7f; }
+.duo-clue .duo-orb { width: 50px; outline: 3px solid #ffba25; }
+.blind-coach .duo-hit { color: #177954; font-size: 20px; }
+.duo-tiles, .duo-share { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.duo-tiles { margin: 0 auto 7px; }
+.duo-tiles button {
+  gap: 6px;
+  flex-direction: column;
+  padding: 11px 4px;
+  border: 2px solid #e3dac9;
+  border-radius: 20px;
+  color: #352661;
+  font-size: 17px;
+  line-height: 1.17;
+  background: linear-gradient(#fff, #fbf6ff);
+  box-shadow: 0 4px 0 #ded4e5;
+  overflow-wrap: anywhere;
+}
+.duo-tiles .duo-orb {
+  width: 71px;
+  padding: 7px;
+  border: 2px solid white;
+  outline: 2px solid #f5c353;
+  margin: 3px;
+}
+.duo-moves button { flex-direction: row; flex-wrap: wrap; font-size: 15px; }
+.duo-moves .duo-orb { width: 35px; padding: 2px; outline: none; border: 0; margin: 0; }
+.duo-moves .move-cue { width: 100%; font-size: 16px; flex-wrap: wrap; }
+.duo-tiles .duo-focus { border-color: #f6aa06; box-shadow: 0 4px #f6aa06; background: #fff4c5; }
+.duo-share { margin-top: 18px; gap: 10px 8px; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr); }
+.duo-social { grid-column: 1 / -1; }
+.duo-share > button, .duo-tools button { line-height: 1.3; font-size: 15px; color: #413175; padding: 6px; }
+.duo-share > button { border-color: #e1d6f9; background: #f2edff; border-radius: 12px; }
+.duo-share > button code { font: 650 18px/1 var(--display); user-select: all; }
+.duo-share > small, .duo-share > input { grid-column: 1 / -1; font-size: 13px; color: #5e5975; line-height: 1.4; font-weight: 740; }
+.duo-tools {
+  width: fit-content; max-width: 100%; margin: 21px auto 0;
+  background: var(--paper); padding: 1px 10px; border-radius: 20px; box-shadow: var(--raised);
+}
+.duo-tools button { border: none; background: none; min-height: 39px; }
+.duo-tools button + button { border-left: 1px solid #dcd2e9; border-radius: 0; padding-left: 14px; }
+.duo-join input { font: 650 23px/1.25 var(--display); padding: 12px; width: 100%; margin-bottom: 18px; text-align: center; }
+.blind-coach [role=alert] { color: #9e321e; }
+.duo-credits { margin-bottom: 17px; gap: 20px; }
+.duo-credits div { gap: 5px; }
+.duo-credits b { font-size: 18px; color: #4a3073; }
+@media (prefers-reduced-motion: no-preference) {
+  .blind-space:not([data-still=true]) .blind-lid { animation: duo-lid 2.1s ease-in-out infinite; }
+  .blind-space:not([data-still=true]) .blind-gift, .blind-space:not([data-still=true]) .blind-art { animation: duo-arrive .55s ease-out both; }
+  .blind-space:not([data-still=true]) .blind-art [data-star] { animation: duo-arrive .6s .28s ease-out both; transform-origin: center; transform-box: fill-box; }
+  .blind-space:not([data-still=true]) .duo-tiles button:hover .duo-orb { transform: scale(1.08) rotate(6deg); }
+}
+@keyframes duo-lid { 0%, 40%, 100% { transform: translateY(0); } 58% { transform: translateY(-16px); } 70% { transform: translateY(-7px); } 85% { transform: translateY(-12px); } }
+@keyframes duo-arrive { from { opacity: 0; transform: translateY(12px) scale(.87) rotate(-3deg); } 70% { opacity: 1; transform: scale(1.025); } to { transform: none; opacity: 1; } }
+@media (min-width: 801px) and (max-width: 1040px) {
+  .blind-space { width: 92%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); --cube: 33vw; }
+  .blind-coach .coach-sheet { padding-inline: 17px; }
+}
+@media (max-width: 800px) {
+  .blind-space { --cube: clamp(155px, min(50vw, 25svh), 234px); width: min(94%, 465px); min-height: auto; padding: 7px 0 29px; gap: 30px; }
+  .blind-space .view-tools { margin-top: 5px; }
+  .blind-scene .blind-gift { width: min(64vw, 29svh); }
+  .blind-scene .blind-art { width: min(82vw, 42svh); margin: 8px auto; }
+  .blind-coach { padding-top: 0; }
+  .blind-coach .coach-sheet { padding: 23px 15px 10px; }
+  .blind-coach .fox { width: 67px; right: 1%; left: auto; bottom: calc(100% - 16px); }
+  .blind-coach h2 { font-size: 23px; }
+  .blind-coach p { font-size: 14px; margin: 7px auto 11px; }
+  .duo-trail { gap: 9px; margin-bottom: 8px; }
+  .duo-trail > span { width: 27px; height: 27px; font-size: 14px; }
+  .duo-trail > span + span::before { width: 9px; }
+  .duo-tiles .duo-orb { width: 52px; padding: 4px; }
+  .duo-tiles button { padding: 6px 2px; font-size: 15px; }
+  .duo-moves .duo-orb { width: 31px; padding: 3px; }
+  .duo-moves .move-cue { font-size: 14px; }
+  .duo-clue { margin: 7px auto; font-size: 16px; }
+  .duo-clue .duo-orb { width: 37px; }
+  .duo-share { margin-top: 12px; }
+  .duo-share > button, .duo-tools button { font-size: 14px; }
+  .duo-share > button code { font-size: 16px; }
+}
+@media (max-width: 375px) {
+  .duo-share > button, .duo-tools button { font-size: 13px; gap: 4px; }
+  .duo-share > button code { font-size: 14px; }
+  .duo-moves .move-cue { font-size: 13px; }
+  .duo-credits .duo-orb { width: 34px; }
+}

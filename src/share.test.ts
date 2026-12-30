@@ -21,6 +21,7 @@ describe('share URL helpers', () => {
     expect(decodeStateFromHash('')).toBeNull()
     expect(decodeStateFromHash('#nothing-relevant')).toBeNull()
     expect(decodeStateFromHash('#state=tooshort')).toBeNull()
+    expect(decodeStateFromHash('#state=%FFbroken')).toBeNull()
     expect(decodeStateFromHash('#state=' + 'X'.repeat(54))).toBeNull()
   })
 

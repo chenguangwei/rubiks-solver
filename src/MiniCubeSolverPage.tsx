@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { ChangeEvent } from 'react'
 import { FACES } from './cube'
 import type { Face } from './cube'
 import CameraScanner from './CameraScanner'
@@ -14,7 +13,9 @@ import {
 import { cube222Adapter } from './puzzles/222'
 import type { CubingPatternState } from './puzzles/cubingPattern'
 import { msg, msgKey, rawMsg, translateMessage } from './solverText'
-import type { SolverMessage, Translate } from './solverText'
+import type { SolverMessage } from './solverText'
+import { PuzzleKey } from './PuzzleCue'
+import { PuzzleStage } from './PuzzleStage'
 
 type MiniCubeStatus =
   | 'loading'
@@ -108,10 +109,6 @@ function stateFrom2x2Facelets(facelets: string): { ok: true; state: CubingPatter
   }
 }
 
-function statusLabel(status: MiniCubeStatus, t: Translate): string {
-  return t(`practice.status.${status}`)
-}
-
 function invertMove(move: string): string {
   if (move.endsWith("'")) return move.slice(0, -1)
   if (move.endsWith('2')) return move
@@ -120,8 +117,6 @@ function invertMove(move: string): string {
 
 export function MiniCubeSolverPage() {
   const { t } = useI18n()
-  const puzzleName = t('practice.short.222')
-  const displayName = t('practice.display.222')
   const [state, setState] = useState<CubingPatternState | null>(null)
   const [moves, setMoves] = useState<string[] | null>(null)
   const [solutionStates, setSolutionStates] = useState<CubingPatternState[]>([])
@@ -134,7 +129,6 @@ export function MiniCubeSolverPage() {
   const [message, setMessage] = useState<SolverMessage>(() =>
     msg('practice.message.preparing', { puzzle: PUZZLE_VALUE }),
   )
-  const [shareMessage, setShareMessage] = useState<string | null>(null)
   const [showScanner, setShowScanner] = useState(false)
   const [busy, setBusy] = useState(false)
 
@@ -169,9 +163,6 @@ export function MiniCubeSolverPage() {
   const fingerprint = useMemo(() => miniCubeStateFingerprint(displayState), [displayState])
   const canSolve = !!state && !busy && status !== 'loading'
   const canManualMove = !!state && !busy && status !== 'loading'
-  const canPlayback = !!moves && moves.length > 0
-  const currentMove = moves && stepIndex < moves.length ? moves[stepIndex] : null
-  const moveCount = moves?.length ?? 0
   const messageText = translateMessage(message, t)
 
   useEffect(() => {
@@ -269,15 +260,6 @@ export function MiniCubeSolverPage() {
     setMessage(msg('practice.message.photoComplete', { puzzle: PUZZLE_VALUE }))
   }
 
-  function handleImageImport(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0] ?? null
-    event.target.value = ''
-    if (!file) return
-    setShareMessage(t('practice.message.imageSelected', { file: file.name }))
-    setMessage(msg('practice.message.imageImport.222Todo'))
-    window.setTimeout(() => setShareMessage(null), 3500)
-  }
-
   function handleManualSolveStart() {
     if (!state || status === 'loading') return
     clearSolution()
@@ -363,220 +345,26 @@ export function MiniCubeSolverPage() {
     setMessage(msg('practice.message.ready', { puzzle: PUZZLE_VALUE }))
   }
 
-  function handleRotateView() {
-    setShareMessage(t('practice.message.previewDraggable', { puzzle: puzzleName }))
-    window.setTimeout(() => setShareMessage(null), 2500)
-  }
-
-  async function handleShare() {
-    const url = window.location.href
-    try {
-      await window.navigator.clipboard?.writeText(url)
-      setShareMessage(t('practice.message.linkCopied', { puzzle: puzzleName }))
-    } catch {
-      setShareMessage(url)
-    }
-    window.setTimeout(() => setShareMessage(null), 3500)
-  }
-
   return (
-    <section className="workspace workspace-scan workspace-mini2x2" aria-label={displayName}>
+    <>
       {showScanner && (
-        <div className="scanner-modal">
-          <CameraScanner
-            gridSize={2}
-            onComplete={handleScannerComplete}
-            onCancel={() => setShowScanner(false)}
-          />
-        </div>
+        <CameraScanner gridSize={2} onComplete={handleScannerComplete} onCancel={() => setShowScanner(false)} />
       )}
-      <h2 className="visually-hidden">{displayName}</h2>
-      {shareMessage && <p className="share-feedback mini-cube-share-feedback">{shareMessage}</p>}
-
-      <section className="stage-panel panel mini-cube-stage-panel">
-        <div className="stage-toolbar">
-          <div>
-            <div className="panel-heading compact">
-              <span className="step-badge">2</span>
-              <div>
-                <h2>{t('practice.control.222.heading')}</h2>
-                <p>{t('practice.control.222.description')}</p>
-              </div>
-            </div>
-          </div>
-          <div className="tool-buttons">
-            <button onClick={handleRotateView}>{t('stage.rotateView')}</button>
-            <button onClick={handleShare}>{t('stage.share')}</button>
-          </div>
-        </div>
-
-        <div className="main-control-screen mini-cube-main-control">
-          <div className="main-cube-frame mini-cube-main-frame" aria-label="2x2 main cube frame">
-            <MiniCube3D state={displayState} turnMove={playbackTurnMove} />
-
-            <div className="corner-actions top-left">
-              <button className="glass-action" onClick={handlePhotoSolve} disabled={status === 'loading'}>
-                <span aria-hidden="true">▣</span>
-                {t('scan.photoSolve')}
-              </button>
-            </div>
-
-            <div className="corner-actions top-right">
-              <button
-                className="glass-action"
-                onClick={handleRandomScramble}
-                disabled={busy || status === 'loading'}
-                aria-label={t('practice.random.222')}
-              >
-                <span aria-hidden="true">↻</span>
-                {t('scan.randomScramble')}
-              </button>
-            </div>
-
-            <div className="corner-actions bottom-left">
-              <button className="glass-action" onClick={handleReset} disabled={busy || status === 'loading'}>
-                <span aria-hidden="true">⌂</span>
-                {t('scan.reset')}
-              </button>
-            </div>
-
-            <div className="corner-actions bottom-right">
-              <label className="glass-action file-glass-action">
-                <span aria-hidden="true">＋</span>
-                {t('scan.importImage')}
-                <input
-                  className="visually-hidden"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageImport}
-                  disabled={busy || status === 'loading'}
-                />
-              </label>
-            </div>
-
-            {canPlayback && (
-              <div className="step-hud mini-cube-step-hud" aria-label="2x2 current step">
-                <span>{t('practice.currentStep')}</span>
-                <strong>{currentMove ?? t('practice.solved')}</strong>
-                <small>
-                  {stepIndex >= moveCount
-                    ? t('practice.solvedInMoves', { count: moveCount })
-                    : t('practice.moveOf', { current: stepIndex + 1, total: moveCount })}
-                </small>
-              </div>
-            )}
-
-            {canPlayback ? (
-              <div className="floating-playback-dock" aria-label="2x2 playback controls">
-                <button onClick={() => setPlaybackStep(stepIndex - 1)} disabled={stepIndex === 0}>
-                  ← {t('solution.prev')}
-                </button>
-                <button
-                  className="play-toggle primary"
-                  onClick={() => setAutoPlay((playing) => !playing)}
-                  disabled={stepIndex >= moveCount}
-                  aria-pressed={autoPlay}
-                >
-                  {autoPlay ? `⏸ ${t('solution.pause')}` : `▶ ${t('solution.play')}`}
-                </button>
-                <button onClick={() => setPlaybackStep(stepIndex + 1)} disabled={stepIndex >= moveCount}>
-                  {t('solution.next')} →
-                </button>
-              </div>
-            ) : (
-              <section className="solve-choice-dock mini-cube-solve-dock" aria-label="2x2 solve dock">
-                <button
-                  className={manualActive ? 'active' : ''}
-                  onClick={handleManualSolveStart}
-                  disabled={!canManualMove}
-                >
-                  {t('main.manualSolve')}
-                </button>
-                <button
-                  className="primary"
-                  onClick={handleSolve}
-                  disabled={!canSolve}
-                >
-                  {status === 'solving' ? t('solve.solving') : t('main.aiSolve')}
-                </button>
-              </section>
-            )}
-          </div>
-
-          {manualActive && !canPlayback && (
-            <section className="main-manual-panel mini-cube-manual-panel" aria-label="2x2 manual controls">
-              <div className="operation-title-row">
-                <h2>{t('main.manualSolve')}</h2>
-                <span>{t('practice.manualMoveCount', { count: manualMoves.length })}</span>
-              </div>
-              <div className="manual-controls">
-                {FACES.map((face) => (
-                  <button key={face} onClick={() => handleManualMove(face)} disabled={!canManualMove}>
-                    {face}
-                  </button>
-                ))}
-              </div>
-              <div className="operation-meta">
-                <span>{manualMoves.length ? manualMoves.join(' ') : t('practice.noManualMoves')}</span>
-                <span>{statusLabel(status, t)}</span>
-              </div>
-            </section>
-          )}
-
-          <section className="solve-status-strip">
-            <div>
-              <strong>{displayName}</strong>
-              <span>{messageText}</span>
-            </div>
-            <div className="status-metrics" aria-label="2x2 state summary">
-              <span>{statusLabel(status, t)}</span>
-              <span>{t('practice.metric.state', { fingerprint })}</span>
-              <span>{moves ? t('practice.metric.moves', { count: moves.length }) : t('practice.metric.noRoute')}</span>
-              <span>{t('practice.metric.manualMoves', { count: manualMoves.length })}</span>
-              <span>{t('practice.metric.stickers', { count: 24 })}</span>
-            </div>
-          </section>
-
-          <div className="mini-cube-state-a11y">
-            {stickers.map((face, index) => (
-              <span key={`${index}-${face}`} aria-label={`2x2 sticker ${index + 1} ${face}`} />
-            ))}
-          </div>
-
-          <section className="main-route-panel mini-cube-route" aria-label="2x2 solution route">
-            <div className="route-title-row">
-              <strong>{t('practice.route.title', { puzzle: puzzleName })}</strong>
-              <span>{moves ? t('practice.route.verified') : t('practice.route.generateThenSolve')}</span>
-            </div>
-
-            {moves && moves.length > 0 ? (
-              <div className="compact-moves" aria-label="2x2 move sequence">
-                {moves.map((move, index) => (
-                  <span
-                    key={`${move}-${index}`}
-                    className={
-                      index < stepIndex
-                        ? 'move done'
-                        : index === stepIndex
-                          ? 'move current'
-                          : 'move'
-                    }
-                    data-testid="mini-cube-move"
-                  >
-                    {move}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className="mini-cube-empty-route">
-                {status === 'solved'
-                  ? t('practice.route.alreadySolved')
-                  : t('practice.route.empty', { puzzle: puzzleName })}
-              </p>
-            )}
-          </section>
-        </div>
-      </section>
-    </section>
+      <PuzzleStage puzzle="222" status={status} message={messageText} busy={busy}
+        fingerprint={fingerprint} onScramble={handleRandomScramble} onReset={handleReset}
+        stickers={stickers} onPhoto={handlePhotoSolve}
+        manual={{
+          active: manualActive, enabled: canManualMove, start: handleManualSolveStart, history: manualMoves,
+          controls: FACES.map(move => (
+            <PuzzleKey key={move} puzzle="222" move={move} disabled={!canManualMove} onMove={handleManualMove} />
+          )),
+        }}
+        solution={{
+          enabled: canSolve, solve: handleSolve, moves, step: stepIndex, go: setPlaybackStep,
+          playing: autoPlay, play: setAutoPlay,
+        }}>
+        <MiniCube3D state={displayState} turnMove={playbackTurnMove} />
+      </PuzzleStage>
+    </>
   )
 }
