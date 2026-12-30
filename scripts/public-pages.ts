@@ -70,8 +70,15 @@ function render(html: string, { page, meta, cube }: typeof home, base: string) {
       — ${escape(desk.types[i])} ${link(journeyPath(id, true), ui.try)}
       · ${link('/?mode=guide' + (id === '333' ? '' : '&cube=' + id), desk.guide)}</li>`).join('\n')}</ul>` : ''
   const stages = page === 'course' || (page === 'guide' && !cube)
-    ? `<h2>Seven stages</h2><ol>${courseCopy.en.map(stage =>
+    ? `<h2>7-Step 3×3 Rubik’s Cube Beginner Method</h2><ol>${courseCopy.en.map(stage =>
       `<li><strong>${escape(stage.title)}</strong> ${escape(stage.goal)} ${escape(stage.tip)}</li>`).join('\n')}</ol>` : ''
+  const solverSteps = journey.some(id => id === page)
+    ? (() => {
+        const id = page as PuzzleId
+        const puzzleLabel = translatedText('en', `puzzle.${id}.shortName`)
+        return `<h2>How to Use the ${escape(puzzleLabel)} Solver Online</h2>
+          <ol>${[1, 2, 3].map(n => `<li>${escape(translatedText('en', `how.${id}.step.${n}`))}</li>`).join('')}</ol>`
+      })() : ''
   const article = page === 'how2x2' || page === 'how4x4' || page === 'cubeStats'
     ? (() => {
         const item = SEO_ARTICLES[page as SeoArticlePage]
@@ -86,7 +93,7 @@ function render(html: string, { page, meta, cube }: typeof home, base: string) {
       <ul>${journey.map(id => `<li><strong>${escape(translatedText('en', `puzzle.${id}.name`))}</strong>: ${
         escape(translatedText('en', `about.puzzle.${id}.body`))
       } ${link(journeyPath(id, false), translatedText('en', 'about.puzzle.solverCta'))}</li>`).join('\n')}</ul>` : ''
-  const faq = meta.questions.length ? `<h2>${page === 'learn' ? escape(homeQuestionHeading.en) : 'Frequently asked questions'}</h2>
+  const faq = meta.questions.length ? `<h2>${page === 'learn' ? escape(homeQuestionHeading.en) : `${escape(meta.heading)} FAQ`}</h2>
     ${meta.questions.map(({ name, text }) => `<details><summary>${escape(name)}</summary><p>${escape(text)}</p></details>`).join('\n')}` : ''
   const links = pages.filter(item => item.meta.url !== meta.url && !item.cube
       && (page !== 'learn' || !journey.some(id => id === item.page)))
@@ -95,8 +102,8 @@ function render(html: string, { page, meta, cube }: typeof home, base: string) {
     <h1>${escape(meta.heading)}</h1>
     <p>${description}</p>
     <noscript>Turn on JavaScript to try the interactive puzzles and animations.</noscript>
-    ${examples}${stages}${article}${about}${faq}
-    <nav aria-label="SolveJoy"><h2>Explore SolveJoy</h2>${links.join(' · ')}</nav>
+    ${examples}${stages}${solverSteps}${article}${about}${faq}
+    <nav aria-label="SolveJoy"><h2>More Online Cube Solvers &amp; Guides</h2>${links.join(' · ')}</nav>
   </main>`
   return html.replace('<!-- page-head -->', () => head).replace('<!-- page-body -->', () => body)
 }

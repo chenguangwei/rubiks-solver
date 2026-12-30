@@ -1,11 +1,11 @@
 import type { Language } from './i18n'
 
 export const homeQuestionHeading: Record<Language, string> = {
-  zh: '第一次玩魔方？常见问题',
-  en: 'New to cubing? Common questions',
-  ja: 'キューブを始めるときのよくある質問',
-  ko: '큐브를 처음 시작할 때 자주 묻는 질문',
-  fr: 'Tes premières questions sur le cube',
+  zh: '在线魔方求解器常见问题（FAQ）',
+  en: 'Online Rubik’s Cube Solver FAQ',
+  ja: 'オンラインキューブソルバーのよくある質問',
+  ko: '온라인 큐브 솔버 자주 묻는 질문',
+  fr: 'FAQ du solveur de Rubik’s Cube en ligne',
 }
 
 export const homeQuestions: Record<Language, { name: string; text: string }[]> = {

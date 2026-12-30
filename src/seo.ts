@@ -27,7 +27,9 @@ function gameMetadata(page: GamePage, language: Language) {
   const ui = journeyCopy[language]
   const descriptions: Record<GamePage, string> = {
     learn: ui.mode + ' · ' + ui.action + ' ' + ui.notes[2],
-    course: courseLabels[language].introText + ' ' + courseLabels[language].soloText,
+    course: language === 'en'
+      ? "Master the 3x3 Rubik's Cube step by step in seven interactive stages—from white cross to final corners—with live 3D guidance and real-cube practice."
+      : courseLabels[language].introText + ' ' + courseLabels[language].soloText,
     daily: lessonCopy[language].dailyText,
     party: ui.teamText[0] + ' ' + ui.partyLine,
     blind: ui.teamText[1] + ' ' + ui.shareNote,
@@ -111,11 +113,11 @@ const ABOUT_SEO_COPY: Record<Language, SeoCopy> = {
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
-    title: 'What SolveJoy Can Do - Online Cube Solver Help',
+    title: "About SolveJoy — Online Rubik's Cube Solver (2x2 to 5x5)",
     description:
-      'Learn how SolveJoy supports 2x2, 3x3, 4x4, 5x5, Pyraminx, and Skewb with puzzle-specific guides, solving flows, notation, and playback.',
+      "See how SolveJoy's free online Rubik's Cube solver supports 2x2, 3x3, 4x4, 5x5, Pyraminx, and Skewb with camera scan, guides, and 3D playback.",
     keywords:
-      "SolveJoy features, cube solver help, 2x2 guide, 3x3 guide, 4x4 guide, 5x5 guide, Pyraminx guide, Skewb guide",
+      "SolveJoy, online Rubik's Cube solver, 2x2 solver, 3x3 solver, 4x4 solver, 5x5 solver, Pyraminx solver, Skewb solver",
   },
   zh: {
     htmlLang: 'zh-Hans',
@@ -159,11 +161,11 @@ const MINI_CUBE_SEO_COPY: Record<Language, SeoCopy> = {
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
-    title: 'Mini Cube Solver 2x2x2 - Online 2x2 Cube Solver',
+    title: "2x2 Rubik's Cube Solver Online — Free 3D Solver",
     description:
-      'Solve legal 2x2 mini cube scrambles online with a browser-based solver, local verification, and a clear move sequence.',
+      "Free online 2x2 Rubik's Cube (Pocket Cube) solver in your browser. Scan your 2x2 cube, scramble, or turn faces manually and follow verified 3D moves.",
     keywords:
-      '2x2 cube solver, mini cube solver, 2x2x2 solver, online 2x2 solver, pocket cube solver',
+      "2x2 Rubik's Cube solver, 2x2 cube solver online, online 2x2 solver, 2x2x2 solver, pocket cube solver, mini cube solver",
   },
   zh: {
     htmlLang: 'zh-Hans',
@@ -203,11 +205,11 @@ const REVENGE_CUBE_SEO_COPY: Record<Language, SeoCopy> = {
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
-    title: "Rubik's Revenge Solver 4x4x4 - Online 4x4 Cube Solver",
+    title: "4x4 Rubik's Cube Solver Online — Free 3D Solver",
     description:
-      'Practice legal 4x4 cube scrambles online with 3D preview, wide moves, photo capture, verified reverse playback, and a clear move route.',
+      "Free online 4x4 Rubik's Cube (Rubik's Revenge) practice solver with 3D preview, wide moves (Uw, Rw), camera capture, and verified step-by-step playback.",
     keywords:
-      "4x4 cube solver, Rubik's Revenge solver, 4x4x4 solver, online 4x4 solver, big cube solver",
+      "4x4 cube solver online, online 4x4 cube solver, 4x4 Rubik's Cube solver, Rubik's Revenge solver, 4x4x4 solver",
   },
   zh: {
     htmlLang: 'zh-Hans',
@@ -247,11 +249,11 @@ const PROFESSOR_CUBE_SEO_COPY: Record<Language, SeoCopy> = {
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
-    title: "Professor's Cube Solver 5x5x5 - Online 5x5 Practice Solver",
+    title: "5x5 Rubik's Cube Solver Online — Free 3D Solver",
     description:
-      "Practice legal 5x5 Professor's Cube scrambles online with verified reverse playback for generated scrambles and manual move history.",
+      "Free online 5x5 Rubik's Cube (Professor's Cube) practice solver with 3D preview, wide turns, camera capture, and verified reverse-route playback.",
     keywords:
-      "5x5 cube solver, Professor's Cube solver, 5x5x5 solver, online 5x5 practice, big cube solver",
+      "5x5 cube solver online, online 5x5 cube solver, 5x5 Rubik's Cube solver, Professor's Cube solver, 5x5x5 solver",
   },
   zh: {
     htmlLang: 'zh-Hans',
@@ -291,10 +293,10 @@ const PYRAMINX_SEO_COPY: Record<Language, SeoCopy> = {
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
-    title: 'Pyraminx Solver - Online Pyraminx Solution Player',
+    title: 'Pyraminx Solver Online — Free 3D Solution Tool',
     description:
-      'Solve generated Pyraminx scrambles online with a client-side solver, verified move playback, and puzzle-specific notation.',
-    keywords: 'Pyraminx solver, online Pyraminx solver, Pyraminx solution, WCA Pyraminx',
+      'Free online Pyraminx solver in your browser. Generate legal scrambles, practice tip turns, and follow verified 3D Pyraminx solutions step by step.',
+    keywords: 'Pyraminx solver online, online Pyraminx solver, Pyraminx solver, Pyraminx solution, WCA Pyraminx',
   },
   zh: {
     htmlLang: 'zh-Hans',
@@ -334,10 +336,10 @@ const SKEWB_SEO_COPY: Record<Language, SeoCopy> = {
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
-    title: 'Skewb Solver - Online Skewb Solution Player',
+    title: 'Skewb Solver Online — Free 3D Solution Tool',
     description:
-      'Solve generated Skewb scrambles online with a client-side solver, verified move playback, and Skewb-specific notation.',
-    keywords: 'Skewb solver, online Skewb solver, Skewb solution, WCA Skewb',
+      'Free online Skewb solver in your browser. Practice corner-axis Skewb turns, scramble legally, and follow verified 3D solutions one move at a time.',
+    keywords: 'Skewb solver online, online Skewb solver, Skewb solver, Skewb solution, WCA Skewb',
   },
   zh: {
     htmlLang: 'zh-Hans',
@@ -383,27 +385,27 @@ const ARTICLE_SEO_COPY: Record<SeoArticlePage, Record<Language, SeoCopy>> = {
   how2x2: englishOnly({
     htmlLang: 'en',
     ogLocale: 'en_US',
-    title: "How to Solve a 2x2 Rubik's Cube - Beginner Guide",
+    title: "How to Solve a 2x2 Rubik's Cube (Easy Guide)",
     description:
-      "Learn how to solve a 2x2 Rubik's Cube with a corner-only beginner method, common mistakes, notation tips, and a direct link to the online 2x2 solver.",
+      "Learn how to solve a 2x2 Rubik's Cube step by step with our corner-only beginner method, common mistakes to avoid, and a free online 2x2 3D solver.",
     keywords:
-      "how to solve a 2x2 Rubik's Cube, 2x2 Rubik's Cube guide, 2x2 cube method, pocket cube solver, 2x2 solver",
+      "how to solve a 2x2 Rubik's Cube, 2x2 Rubik's Cube guide, 2x2 cube method, pocket cube solver, 2x2 solver online",
   }),
   how4x4: englishOnly({
     htmlLang: 'en',
     ogLocale: 'en_US',
-    title: "How to Solve a 4x4 Rubik's Cube - Beginner Reduction Guide",
+    title: "How to Solve a 4x4 Rubik's Cube & Parity Guide",
     description:
-      "Learn how to solve a 4x4 Rubik's Cube by making centers, pairing edges, reducing to a 3x3, handling parity, and practicing with the 4x4 solver.",
+      "Learn how to solve a 4x4 Rubik's Cube using the beginner reduction method—centers, edge pairing, OLL/PLL parity fixes, and an online 4x4 3D solver.",
     keywords:
-      "how to solve a 4x4 Rubik's Cube, 4x4 Rubik's Cube guide, Rubik's Revenge tutorial, 4x4 parity, 4x4 solver",
+      "how to solve a 4x4 Rubik's Cube, 4x4 Rubik's Cube guide, 4x4 parity, Rubik's Revenge tutorial, 4x4 cube solver online",
   }),
   cubeStats: englishOnly({
     htmlLang: 'en',
     ogLocale: 'en_US',
-    title: "How Many People Can Solve a Rubik's Cube? - Estimates and Context",
+    title: "How Many People Can Solve a Rubik's Cube?",
     description:
-      "Understand why Rubik's Cube solving statistics vary, what counts as being able to solve a cube, and how beginners can start learning.",
+      "Explore realistic estimates of how many people can solve a Rubik's Cube, why percentages vary, and how to learn your first 3x3 solve online.",
     keywords:
       "how many people can solve a Rubik's Cube, Rubik's Cube statistics, percentage of people who can solve a Rubik's Cube, cube solving ability",
   }),
@@ -453,12 +455,13 @@ function canonicalUrlForPage(page: SeoPage, puzzle: PuzzleId): string {
 
 const landing = {
   en: {
-    title: 'Rubik’s Cube Solver & Step-by-Step Lessons | SolveJoy',
-    description: 'Solve a 3×3 Rubik’s Cube with a six-face scan or color input. Follow animated turns, practice seven beginner stages and try five other twisty puzzles.',
-    solver: '3×3 Rubik’s Cube Solver',
-    solveDescription: 'Scan all six faces, paint the stickers or import a flat cube net. Check the colors and follow your 3×3 solution one animated turn at a time.',
-    guide: 'How to Solve a Rubik’s Cube in 7 Steps',
-    guideDescription: 'Follow seven animated stages from the white cross to the final corners. Replay each move, set up the example on a real cube and try it on your own.',
+    title: "Rubik's Cube Solver Online — Free 3x3 3D Solver | SolveJoy",
+    description: "Free online Rubik's Cube solver (3x3, 2x2, 4x4, 5x5, Pyraminx & Skewb) — no download. Scan 6 faces with your camera or enter colors for 3D animated moves.",
+    solver: "Online 3x3 Rubik's Cube Solver — Free 3D & Scan",
+    solverHeading: 'Online 3×3 Rubik’s Cube Solver',
+    solveDescription: "Free online 3x3 Rubik's Cube solver with camera scan, color painter, and flat-net upload. Get an instant Kociemba solution and follow 3D turns step by step.",
+    guide: "How to Solve a 3x3 Rubik's Cube in 7 Easy Steps",
+    guideDescription: "Follow seven animated 3D stages from the white cross to the final corners. Replay every move, practice on a real 3x3 cube, and solve it step by step.",
   },
   zh: {
     title: '在线魔方求解器与三阶魔方入门教程 | SolveJoy',
@@ -508,11 +511,14 @@ export function pageMetadata(page: SeoPage, puzzle: PuzzleId, language: Language
     heading = deskCopy[language].learn
     description = home.description
   } else if (page === '333') {
-    title = heading = home.solver
+    title = home.solver
+    heading = 'solverHeading' in home ? home.solverHeading : home.solver
     description = home.solveDescription
   } else if (page === 'guide') {
     const name = ui.puzzles[journey.indexOf(puzzle)]
-    heading = guideHeading(language, puzzle, name)
+    heading = puzzle === '333' && language === 'en'
+      ? "How to Solve a 3x3 Rubik's Cube: 7-Step 3D Guide"
+      : guideHeading(language, puzzle, name)
     title = puzzle === '333' ? home.guide : heading
     description = puzzle === '333' ? home.guideDescription :
       [name, deskCopy[language].types[journey.indexOf(puzzle)], ui.trailIntro, ui.trailTips[journey.indexOf(puzzle)]].join(' ')

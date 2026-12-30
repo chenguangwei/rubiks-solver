@@ -174,8 +174,8 @@ describe('App', () => {
   it('renders the title', () => {
     render(<App />)
     expect(screen.getByRole('link', { name: 'SolveJoy · Learn' })).toHaveTextContent('SolveJoy')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Learn the 3×3 Rubik’s Cube')
-    expect(document.title).toMatch(/Rubik’s Cube Solver.+SolveJoy/)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Online 3×3 Rubik’s Cube Solver')
+    expect(document.title).toMatch(/Rubik's Cube Solver Online.+SolveJoy/)
   })
 
   it('shares the original lesson after a win and opens a challenge without inheriting stars', async () => {
@@ -380,7 +380,7 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { level: 1, name: /2x2 Mini Cube Guide/i })).toBeVisible()
     expect(document.querySelector('link[rel=canonical]')).toHaveAttribute('href', 'https://rubikssolver.pro/?mode=guide&cube=222')
     fireEvent.click(screen.getByRole('button', { name: '3x3' }))
-    expect(document.title).toContain('How to Solve a Rubik’s Cube')
+    expect(document.title).toContain("How to Solve a 3x3 Rubik's Cube")
     expect(location.search).toBe('?mode=guide')
   })
 
@@ -641,16 +641,16 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /All Solvers/i }))
     fireEvent.click(screen.getByRole('link', { name: /About/i }))
 
-    expect(screen.getByRole('heading', { name: /Online help for every supported twisty puzzle/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Online Rubik's Cube Solver for 2x2, 3x3/i })).toBeInTheDocument()
     expect(screen.getByText(/What SolveJoy can do/i)).toBeInTheDocument()
     expect(screen.getByText(/Independent puzzle introductions/i)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /2x2 Mini Cube/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Rubik's Revenge 4x4/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /Pyraminx/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: /^Pyraminx$/i })).toBeInTheDocument()
     expect(screen.getByText(/How it helps in practice/i)).toBeInTheDocument()
     expect(window.location.pathname).toBe('/about')
     await waitFor(() => {
-      expect(document.title).toMatch(/What SolveJoy Can Do/i)
+      expect(document.title).toMatch(/About SolveJoy/i)
       expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
         'href',
         'https://rubikssolver.pro/about',
@@ -660,7 +660,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /Open Cube Solver/i }))
     expect(window.location.pathname).toBe('/')
     expect(window.location.search).toBe('?mode=solve')
-    expect(screen.getByRole('heading', { level: 1, name: '3×3 Cube Solver' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Online 3×3 Rubik’s Cube Solver' })).toBeInTheDocument()
   })
 
   it('opens the 2x2 how-to SEO page with guide copy and solver CTA', async () => {
@@ -740,7 +740,7 @@ describe('App', () => {
 
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: /Mini Cube Solver 2x2x2/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /2x2 Rubik's Cube Solver Online/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /2x2 Cube Control/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Rotate View/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Share/i })).toBeInTheDocument()
@@ -760,7 +760,7 @@ describe('App', () => {
     const manualControls = await screen.findByLabelText('2x2 manual controls')
     expect(within(manualControls).getByRole('button', { name: /^U$/i })).toBeInTheDocument()
     await waitFor(() => {
-      expect(document.title).toMatch(/Mini Cube Solver 2x2x2/i)
+      expect(document.title).toMatch(/2x2 Rubik's Cube Solver Online/i)
       expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
         'href',
         'https://rubikssolver.pro/2x2x2-solver',
@@ -798,7 +798,7 @@ describe('App', () => {
 
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: /Rubik's Revenge Solver 4x4x4/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /4x4 Rubik's Cube Solver Online/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /4x4 Cube Control/i })).toBeInTheDocument()
     expect(screen.getByLabelText('4x4 main cube frame')).toBeInTheDocument()
     expect(screen.getByLabelText('4x4 solve dock')).toBeInTheDocument()
@@ -816,7 +816,7 @@ describe('App', () => {
     expect(within(manualControls).getByRole('button', { name: /^U$/i })).toBeInTheDocument()
     expect(within(manualControls).getByRole('button', { name: /^Uw$/i })).toBeInTheDocument()
     await waitFor(() => {
-      expect(document.title).toMatch(/Rubik's Revenge Solver 4x4x4/i)
+      expect(document.title).toMatch(/4x4 Rubik's Cube Solver Online/i)
       expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
         'href',
         'https://rubikssolver.pro/4x4x4-solver',
@@ -853,26 +853,26 @@ describe('App', () => {
 
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: /^Pyraminx Solver$/i })).toBeInTheDocument()
-    expect(screen.getByLabelText('Pyraminx Solver main puzzle frame')).toBeInTheDocument()
-    expect(screen.getByLabelText('Pyraminx Solver interactive puzzle preview')).toHaveAttribute(
+    expect(await screen.findByRole('heading', { name: /^Pyraminx Solver Online$/i })).toBeInTheDocument()
+    expect(screen.getByLabelText('Pyraminx Solver Online main puzzle frame')).toBeInTheDocument()
+    expect(screen.getByLabelText('Pyraminx Solver Online interactive puzzle preview')).toHaveAttribute(
       'data-puzzle',
       'pyraminx',
     )
-    expect(screen.getByLabelText('Pyraminx Solver solve dock')).toBeInTheDocument()
+    expect(screen.getByLabelText('Pyraminx Solver Online solve dock')).toBeInTheDocument()
     const scramble = screen.getByRole('button', { name: /Random Pyraminx scramble/i })
     await waitFor(() => expect(scramble).toBeEnabled())
     fireEvent.click(scramble)
     await screen.findByText(/Scramble ready/i)
     await waitFor(() =>
-      expect(screen.getByLabelText('Pyraminx Solver interactive puzzle preview')).not.toHaveAttribute(
+      expect(screen.getByLabelText('Pyraminx Solver Online interactive puzzle preview')).not.toHaveAttribute(
         'data-setup-moves',
         '',
       ),
     )
     fireEvent.click(screen.getByRole('button', { name: /AI Solve/i }))
 
-    const routePanel = await screen.findByLabelText('Pyraminx Solver solution route')
+    const routePanel = await screen.findByLabelText('Pyraminx Solver Online solution route')
     await waitFor(() =>
       expect(screen.getByText('Solution ready. Step through the moves.')).toBeInTheDocument(),
     )
@@ -891,20 +891,20 @@ describe('App', () => {
 
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: /^Skewb Solver$/i })).toBeInTheDocument()
-    expect(screen.getByLabelText('Skewb Solver main puzzle frame')).toBeInTheDocument()
-    expect(screen.getByLabelText('Skewb Solver interactive puzzle preview')).toHaveAttribute(
+    expect(await screen.findByRole('heading', { name: /^Skewb Solver Online$/i })).toBeInTheDocument()
+    expect(screen.getByLabelText('Skewb Solver Online main puzzle frame')).toBeInTheDocument()
+    expect(screen.getByLabelText('Skewb Solver Online interactive puzzle preview')).toHaveAttribute(
       'data-puzzle',
       'skewb',
     )
-    expect(screen.getByLabelText('Skewb Solver solve dock')).toBeInTheDocument()
+    expect(screen.getByLabelText('Skewb Solver Online solve dock')).toBeInTheDocument()
     const scramble = screen.getByRole('button', { name: /Random Skewb scramble/i })
     await waitFor(() => expect(scramble).toBeEnabled())
     fireEvent.click(scramble)
     await screen.findByText(/Scramble ready/i)
     fireEvent.click(screen.getByRole('button', { name: /AI Solve/i }))
 
-    const routePanel = await screen.findByLabelText('Skewb Solver solution route')
+    const routePanel = await screen.findByLabelText('Skewb Solver Online solution route')
     await waitFor(() =>
       expect(screen.getByText('Solution ready. Step through the moves.')).toBeInTheDocument(),
     )
@@ -923,12 +923,12 @@ describe('App', () => {
 
     const { unmount } = render(<App />)
 
-    expect(await screen.findByRole('heading', { name: /^Pyraminx Solver$/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Pyraminx Solver Online$/i })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Manual Solve/i }))
     fireEvent.click(await screen.findByRole('button', { name: "U'" }))
 
     await waitFor(() =>
-      expect(screen.getByLabelText('Pyraminx Solver interactive puzzle preview')).toHaveAttribute(
+      expect(screen.getByLabelText('Pyraminx Solver Online interactive puzzle preview')).toHaveAttribute(
         'data-setup-moves',
         "U'",
       ),
@@ -938,12 +938,12 @@ describe('App', () => {
     window.history.replaceState(null, '', '/skewb-solver')
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: /^Skewb Solver$/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Skewb Solver Online$/i })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Manual Solve/i }))
     fireEvent.click(await screen.findByRole('button', { name: "R'" }))
 
     await waitFor(() =>
-      expect(screen.getByLabelText('Skewb Solver interactive puzzle preview')).toHaveAttribute(
+      expect(screen.getByLabelText('Skewb Solver Online interactive puzzle preview')).toHaveAttribute(
         'data-setup-moves',
         "R'",
       ),
@@ -955,7 +955,7 @@ describe('App', () => {
 
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: /Professor's Cube Solver 5x5x5/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /5x5 Rubik's Cube Solver Online/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /5x5 Cube Control/i })).toBeInTheDocument()
     expect(screen.getByLabelText('5x5 main cube frame')).toBeInTheDocument()
     expect(screen.getByLabelText('5x5 solve dock')).toBeInTheDocument()
@@ -978,13 +978,13 @@ describe('App', () => {
     await screen.findByText(/Scramble ready/i, undefined, { timeout: 30_000 })
     fireEvent.click(screen.getByRole('button', { name: /AI Solve/i }))
 
-    const routePanel = await screen.findByLabelText("Professor's Cube Solver 5x5x5 solution route")
+    const routePanel = await screen.findByLabelText("5x5 Rubik's Cube Solver Online solution route")
     await waitFor(() =>
       expect(screen.getByText('Solution ready. Step through the moves.')).toBeInTheDocument(),
     )
     expect(within(routePanel).getAllByTestId('pattern-puzzle-move').length).toBeGreaterThan(0)
     await waitFor(() => {
-      expect(document.title).toMatch(/Professor's Cube Solver 5x5x5/i)
+      expect(document.title).toMatch(/5x5 Rubik's Cube Solver Online/i)
       expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
         'href',
         'https://rubikssolver.pro/5x5x5-solver',

@@ -1,7 +1,7 @@
 import type { Language } from './i18n'
 
 const en = {
-  solver: '3×3 Cube Solver', scan: 'Scan 6 faces', net: 'Import net', solve: 'Auto solve', manual: 'Turn by hand', mix: 'Scramble',
+  solver: 'Online 3×3 Rubik’s Cube Solver', scan: 'Scan 6 faces', net: 'Import net', solve: 'Auto solve', manual: 'Turn by hand', mix: 'Scramble',
   ready: 'Use the cube on screen or enter your own colors.',
   editing: 'Choose a color and tap a tile. Drag to see the other faces.',
   flat: 'Show all faces', solid: '3D view', flatHint: 'Choose a color and tap the matching squares.',
@@ -13,8 +13,8 @@ const en = {
   mismatch: 'Check the layout. Crop the image to the six faces shown here.',
   invalidNet: 'The colors don’t match a possible cube. Review them in Paint.',
   review: 'Review colors', back: 'Back', seeSteps: 'See the solution', route: 'Solution steps',
-  start: 'Start with this cube', learn: 'Learn the 3×3 Rubik’s Cube in six short lessons',
-  collection: 'Which cube do you want to solve?', other: 'More ways to play', guide: 'Guide',
+  start: 'Start with this cube', learn: 'Online 3×3 Rubik’s Cube Solver & Interactive 3D Lessons',
+  collection: 'Online Cube Solvers: 2×2, 3×3, 4×4, 5×5, Pyraminx & Skewb', other: 'More ways to play', guide: 'Guide',
   types: ['Eight corners. Start with a single turn.', 'Match edges and corners, one layer at a time.',
     'Turn the tips and line up the triangular faces.', 'Pivot a whole half around a corner.',
     'Build the centers and pair the edges. Try a two-layer turn.', 'Find the fixed centers and practice wide turns.'],
@@ -22,7 +22,7 @@ const en = {
 export const deskCopy: Record<Language, typeof en> = {
   en,
   zh: {
-    solver: '三阶魔方求解器', scan: '拍六面', net: '导入展开图', solve: '自动求解', manual: '自己转', mix: '打乱',
+    solver: '在线三阶魔方求解器（3×3）', scan: '拍六面', net: '导入展开图', solve: '自动求解', manual: '自己转', mix: '打乱',
     ready: '可以直接解屏幕里的魔方，也可以录入手里的魔方。',
     editing: '选颜色，再点魔方上的方块。拖动魔方看背面。',
     flat: '展开六面', solid: '立体视图', flatHint: '先选颜色，再点展开图上的方块。',
@@ -34,8 +34,8 @@ export const deskCopy: Record<Language, typeof en> = {
     mismatch: '请按样图排好六面，裁掉周围的文字和工具栏。',
     invalidNet: '识别结果无法还原，请检查颜色或各面的朝向。',
     review: '检查并涂色', back: '返回', seeSteps: '看复原步骤', route: '复原步骤',
-    start: '从这里开始', learn: '六个小练习，学会转三阶魔方',
-    collection: '你想还原哪种魔方？', other: '更多玩法', guide: '教程',
+    start: '从这里开始', learn: '在线三阶魔方求解器与 3D 分步入门教程',
+    collection: '全系列在线魔方求解器：二阶、三阶、四阶、五阶、金字塔与斜转', other: '更多玩法', guide: '教程',
     types: ['只有八个角块，从转一层开始。', '对齐棱块和角块，一层层拼好六面。', '转动尖角，对齐三角形的色块。', '沿着角块的轴，一次转动半颗魔方。', '先拼中心，再配对棱块，试试双层转动。', '找到固定的中心块，练习单层和双层转动。'],
   },
   ja: {
