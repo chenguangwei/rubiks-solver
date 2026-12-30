@@ -7,6 +7,8 @@ import { saveBlindArt } from './blindSave'
 import { blindLabels } from './blindLabels'
 import { clickSound } from './clickSound'
 import { FACES, type Face } from './cube'
+import { AssistControls } from './DirectGizmo'
+import { directOperationHint } from './directTurn'
 import { useI18n } from './i18n'
 import { CubeStage } from './LessonBoard'
 import { lessonCopy } from './lessonCopy'
@@ -254,15 +256,21 @@ export function BlindGame({ reducedMotion, sound, paused, onExit }: Props) {
           }}><Undo2 />{party.undo}</button>
         </> : <>
           <p>{ui.assist}</p>
-          <div className="duo-tiles duo-moves">
-            {choices.map(move => {
-              const color = (move === round.move ? round.after : round.miss)[selected.tile] as Face
-              return <button key={move} onClick={() => turn(move)} disabled={locked}
-                className={hint && move === round.move ? 'duo-focus' : ''}>
-                <Badge face={color} /><span>{label(color)}</span><MoveCue move={move} />
-              </button>
-            })}
+          <div className="direct-tip-pill">
+            <Hand size={15} aria-hidden="true" />
+            <span>{directOperationHint(language)}</span>
           </div>
+          <AssistControls>
+            <div className="duo-tiles duo-moves">
+              {choices.map(move => {
+                const color = (move === round.move ? round.after : round.miss)[selected.tile] as Face
+                return <button key={move} onClick={() => turn(move)} disabled={locked}
+                  className={hint && move === round.move ? 'duo-focus' : ''}>
+                  <Badge face={color} /><span>{label(color)}</span><MoveCue move={move} />
+                </button>
+              })}
+            </div>
+          </AssistControls>
           <button className="text-button" aria-pressed={hint} onClick={() => setHint(!hint)}>
             <Lightbulb />{lessonCopy[language].hint}
           </button>

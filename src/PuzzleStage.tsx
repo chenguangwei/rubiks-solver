@@ -8,6 +8,7 @@ import { useI18n } from './i18n'
 import { getPuzzleDefinition } from './puzzles/catalog'
 import type { PuzzleId } from './puzzles/types'
 import { PuzzleCue } from './PuzzleCue'
+import { directOperationHint } from './directTurn'
 import { SocialDialog } from './SocialShare'
 import './PuzzleStage.css'
 
@@ -48,7 +49,7 @@ export function PuzzleStage({
   puzzle, children, status, message, busy, fingerprint, onScramble, onReset,
   onPhoto, stickers, historyHint, manual, solution,
 }: PuzzleStageProps) {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const name = t(`practice.display.${puzzle}`)
   const short = t(`practice.short.${puzzle}`)
   const definition = getPuzzleDefinition(puzzle)
@@ -110,6 +111,12 @@ export function PuzzleStage({
             status === 'solved' ? <CheckCircle2 /> : null}
           {message}
         </p>
+        {!count && ready && (
+          <div className="direct-tip-pill">
+            <Hand size={15} aria-hidden="true" />
+            <span>{directOperationHint(language)}</span>
+          </div>
+        )}
 
         {moves && count > 0 && (
           <section className="puzzle-playback" aria-label={(puzzle === '555' ? name : label) + ' solution route'}>

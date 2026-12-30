@@ -224,4 +224,65 @@ describe('PlayCube', () => {
       raf.mockRestore()
     }
   })
+
+  it('shows floating directional arrows on hover, clicks to turn, hides on leave, and suppresses in paint mode', () => {
+    vi.useFakeTimers()
+    try {
+      const onMove = vi.fn()
+      const { container, rerender } = render(<PlayCube {...initial} swipeTurns onMove={onMove} reducedMotion />)
+      const svg = container.querySelector('svg')!
+      // Hover top-right corner of Front face (index 20 -> belongs to U and R layers -> 4 floating arrows)
+      const corner = svg.querySelector('[data-index="20"] path')!
+      fireEvent.pointerMove(corner, { pointerType: 'mouse' })
+      const moves = [...container.querySelectorAll('[data-gizmo-move]')].map(el => el.getAttribute('data-gizmo-move')).sort()
+      expect(moves).toEqual(['R', "R'", 'U', "U'"])
+
+      // Clicking the floating R arrow directly triggers R and dismisses the gizmo
+      fireEvent.click(container.querySelector('[data-gizmo-move="R"]')!)
+      expect(onMove).toHaveBeenCalledWith('R')
+      expect(container.querySelectorAll('[data-gizmo-move]')).toHaveLength(0)
+
+      // Hover again then leave the shell -> gizmo fades away after the 140ms bridge
+      fireEvent.pointerMove(corner, { pointerType: 'mouse' })
+      expect(container.querySelectorAll('[data-gizmo-move]')).toHaveLength(4)
+      fireEvent.pointerLeave(container.querySelector('.direct-puzzle-shell')!)
+      act(() => vi.advanceTimersByTime(160))
+      expect(container.querySelectorAll('[data-gizmo-move]')).toHaveLength(0)
+
+      // Hovering a center sticker (index 22) shows no arrows; paint mode suppresses gizmo completely
+      fireEvent.pointerMove(svg.querySelector('[data-index="22"] path')!, { pointerType: 'mouse' })
+      expect(container.querySelectorAll('[data-gizmo-move]')).toHaveLength(0)
+
+      rerender(<PlayCube {...initial} swipeTurns onMove={onMove} onPaint={vi.fn()} reducedMotion />)
+      fireEvent.pointerMove(svg.querySelector('[data-index="20"] path')!, { pointerType: 'mouse' })
+      expect(container.querySelectorAll('[data-gizmo-move]')).toHaveLength(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('supports live 1:1 drag rotation on D/L faces and touch tap-to-show floating arrows', () => {
+    const onMove = vi.fn()
+    const { container } = render(<PlayCube {...initial} swipeTurns onMove={onMove} reducedMotion />)
+    const svg = container.querySelector('svg')!
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 400))
+
+    // Bottom-left front corner (index 24) supports D and L layers
+    const bottomLeft = svg.querySelector('[data-index="24"] path')!
+    const beforePath = bottomLeft.getAttribute('d')
+    fireEvent.pointerDown(bottomLeft, { pointerId: 7, pointerType: 'mouse', clientX: 100, clientY: 100 })
+    fireEvent.pointerMove(svg, { pointerId: 7, pointerType: 'mouse', clientX: 100, clientY: 122 })
+    // Layer visually rotated 1:1 during drag before release!
+    expect(svg.querySelector('[data-index="24"] path')!.getAttribute('d')).not.toBe(beforePath)
+    fireEvent.pointerMove(svg, { pointerId: 7, pointerType: 'mouse', clientX: 100, clientY: 155 })
+    fireEvent.pointerUp(svg, { pointerId: 7, pointerType: 'mouse', clientX: 100, clientY: 155 })
+    expect(onMove).toHaveBeenLastCalledWith('L')
+
+    // Touch tap on an outer sticker pins floating directional arrows
+    fireEvent.pointerDown(svg.querySelector('[data-index="20"] path')!, { pointerId: 8, pointerType: 'touch', clientX: 120, clientY: 120 })
+    fireEvent.pointerUp(svg, { pointerId: 8, pointerType: 'touch', clientX: 120, clientY: 120 })
+    expect(container.querySelector('[data-gizmo-move="U"]')).toBeInTheDocument()
+    fireEvent.click(container.querySelector('[data-gizmo-move="U"]')!)
+    expect(onMove).toHaveBeenLastCalledWith('U')
+  })
 })

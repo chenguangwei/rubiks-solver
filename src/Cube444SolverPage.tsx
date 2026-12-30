@@ -196,7 +196,6 @@ export function Cube444SolverPage() {
     if (!canManualMove || !parse444Move(move)) return
     setBusy(true)
     clearSolution()
-    setManualActive(true)
     setPlaybackTurnMove(move)
     setMessage(msg('practice.message.applying', { move }))
     try {
@@ -293,7 +292,11 @@ export function Cube444SolverPage() {
           enabled: canSolve, solve: handleSolve, moves, step: stepIndex, go: setPlaybackStep,
           playing: autoPlay, play: setAutoPlay,
         }}>
-        <Cube4443D state={displayState} turnMove={playbackTurnMove} />
+        <Cube4443D
+          state={displayState}
+          turnMove={playbackTurnMove}
+          onMove={!moves?.length && canManualMove ? handleManualMove : undefined}
+        />
       </PuzzleStage>
     </>
   )

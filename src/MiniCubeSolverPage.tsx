@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { FACES } from './cube'
-import type { Face } from './cube'
 import CameraScanner from './CameraScanner'
 import { MiniCube3D } from './MiniCube3D'
 import { useI18n } from './i18n'
@@ -187,27 +186,26 @@ export function MiniCubeSolverPage() {
     setMessage(msg('practice.message.manualActive.face', { puzzle: PUZZLE_VALUE }))
   }
 
-  async function handleManualMove(face: Face) {
+  async function handleManualMove(move: string) {
     if (!state || !canManualMove) return
     setBusy(true)
     clearSolution()
-    setManualActive(true)
-    setPlaybackTurnMove(face)
-    setMessage(msg('practice.message.applying', { move: face }))
+    setPlaybackTurnMove(move)
+    setMessage(msg('practice.message.applying', { move }))
     try {
-      const nextState = await cube222Adapter.applyMoves(state, face)
+      const nextState = await cube222Adapter.applyMoves(state, move)
       const solved = await cube222Adapter.isSolved(nextState)
       setState(nextState)
-      setManualMoves((current) => [...current, face])
+      setManualMoves((current) => [...current, move])
       setStatus(solved ? 'solved' : 'ready')
       setMessage(
         solved
           ? msg('practice.message.solvedVerified')
-          : msg('practice.message.manualMoveApplied', { move: face }),
+          : msg('practice.message.manualMoveApplied', { move }),
       )
     } catch (error) {
       setStatus('error')
-      setMessage(error instanceof Error ? rawMsg(error.message) : rawMsg(`Could not apply ${face}.`))
+      setMessage(error instanceof Error ? rawMsg(error.message) : rawMsg(`Could not apply ${move}.`))
     } finally {
       setBusy(false)
     }
@@ -282,7 +280,11 @@ export function MiniCubeSolverPage() {
           enabled: canSolve, solve: handleSolve, moves, step: stepIndex, go: setPlaybackStep,
           playing: autoPlay, play: setAutoPlay,
         }}>
-        <MiniCube3D state={displayState} turnMove={playbackTurnMove} />
+        <MiniCube3D
+          state={displayState}
+          turnMove={playbackTurnMove}
+          onMove={!moves?.length && canManualMove ? handleManualMove : undefined}
+        />
       </PuzzleStage>
     </>
   )

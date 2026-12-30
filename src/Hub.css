@@ -212,6 +212,16 @@
 .example-text button:hover { text-decoration: underline; }
 .trail-model twisty-player { width: 100%; height: 100%; max-width: none; }
 .trail-model > svg { width: 80%; margin: 10%; }
+.trail-model .mini-cube-3d-stage {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.trail-model .mini-cube-3d-stage canvas { border-radius: 0; }
 .trail-sheet p { font-size: 18px; color: #315653; font-weight: 800; margin: 16px 0; }
 .trail-sheet [role=alert] { color: #9b3224; }
 .trail-score { padding: 10px 18px; }

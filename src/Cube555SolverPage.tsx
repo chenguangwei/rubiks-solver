@@ -198,7 +198,6 @@ export function Cube555SolverPage() {
     if (!canManualMove || !parse555Move(move)) return
     setBusy(true)
     clearSolution()
-    setManualActive(true)
     setPlaybackTurnMove(move)
     setMessage(msg('practice.message.applying', { move }))
     try {
@@ -333,7 +332,11 @@ export function Cube555SolverPage() {
           enabled: canSolve, solve: handleSolve, moves, step: stepIndex, go: setPlaybackStep,
           playing: autoPlay, play: setAutoPlay,
         }}>
-        <Cube5553D state={displayState} turnMove={playbackTurnMove} />
+        <Cube5553D
+          state={displayState}
+          turnMove={playbackTurnMove}
+          onMove={!moves?.length && canManualMove ? handleManualMove : undefined}
+        />
       </PuzzleStage>
     </>
   )

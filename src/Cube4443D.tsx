@@ -1,9 +1,12 @@
 import { OrbitControls } from '@react-three/drei'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Group } from 'three'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { FACE_COLORS } from './cube'
 import type { Face } from './cube'
+import { DirectGizmo } from './DirectGizmo'
+import { nxnTurnCandidates, type Vec3Tuple } from './directTurn'
 import {
   CUBE_444_STICKER_REFS,
   isCoordIn444MoveLayer,
@@ -11,11 +14,21 @@ import {
   visible444Stickers,
 } from './puzzles/444'
 import type { Cube444State, Parsed444Move } from './puzzles/444'
+import { DirectProjectionBridge, LiveRotatingGroup } from './r3fDirectControl'
+import { useR3FDirectTurn, type ProjectionBridgeApi, type StickerHitInfo } from './useR3FDirectTurn'
 
 type Vec3 = readonly [number, number, number]
 
 const INTERIOR_COLOR = '#111827'
 const MATERIAL_FACES: readonly Face[] = ['R', 'L', 'U', 'D', 'F', 'B']
+const FACE_NORMALS: Record<Face, Vec3Tuple> = {
+  R: [1, 0, 0],
+  L: [-1, 0, 0],
+  U: [0, 1, 0],
+  D: [0, -1, 0],
+  F: [0, 0, 1],
+  B: [0, 0, -1],
+}
 const CUBIE_SIZE = 0.46
 const POSITION_SCALE = 0.24
 
@@ -81,18 +94,68 @@ function turnAngleRad(move: Parsed444Move): number {
   return sign * move.turns * (Math.PI / 2)
 }
 
-function CubieMesh({ cubie }: { cubie: Cube444Cubie }) {
+function CubieMesh({
+  cubie,
+  hoveredStickerId,
+  layerHighlighted,
+  onStickerHover,
+  onStickerDown,
+}: {
+  cubie: Cube444Cubie
+  hoveredStickerId?: string | null
+  layerHighlighted?: boolean
+  onStickerHover?: (cubie: Cube444Cubie, face: Face, pointerType: string) => void
+  onStickerDown?: (cubie: Cube444Cubie, face: Face, nativeEvent: PointerEvent) => void
+}) {
   const [x, y, z] = cubie.coord
+
+  const faceFromEvent = (e: ThreeEvent<PointerEvent>): Face | null => {
+    if (e.faceIndex == null) return null
+    const face = MATERIAL_FACES[Math.floor(e.faceIndex / 2)]
+    return face && cubie.colors[face] ? face : null
+  }
+
   return (
-    <mesh position={[x * POSITION_SCALE, y * POSITION_SCALE, z * POSITION_SCALE]}>
+    <mesh
+      position={[x * POSITION_SCALE, y * POSITION_SCALE, z * POSITION_SCALE]}
+      onPointerOver={e => {
+        const face = faceFromEvent(e)
+        if (!face) return
+        e.stopPropagation()
+        onStickerHover?.(cubie, face, e.nativeEvent.pointerType || 'mouse')
+      }}
+      onPointerMove={e => {
+        const face = faceFromEvent(e)
+        if (!face) return
+        e.stopPropagation()
+        onStickerHover?.(cubie, face, e.nativeEvent.pointerType || 'mouse')
+      }}
+      onPointerDown={e => {
+        if (e.button !== 0 || !onStickerDown) return
+        const face = faceFromEvent(e)
+        if (!face) return
+        e.stopPropagation()
+        onStickerDown(cubie, face, e.nativeEvent)
+      }}
+    >
       <boxGeometry args={[CUBIE_SIZE, CUBIE_SIZE, CUBIE_SIZE]} />
       {MATERIAL_FACES.map((face, index) => {
         const colorFace = cubie.colors[face]
+        const isHovered = hoveredStickerId === `${cubie.key}:${face}`
+        const emissive =
+          colorFace && layerHighlighted
+            ? '#ffcf33'
+            : colorFace && isHovered
+              ? '#ffffff'
+              : '#000000'
+        const emissiveIntensity = colorFace && layerHighlighted ? 0.28 : colorFace && isHovered ? 0.16 : 0
         return (
           <meshStandardMaterial
             key={face}
             attach={`material-${index}`}
             color={colorFace ? FACE_COLORS[colorFace] : INTERIOR_COLOR}
+            emissive={emissive}
+            emissiveIntensity={emissiveIntensity}
             roughness={0.5}
             metalness={0.04}
           />
@@ -105,6 +168,7 @@ function CubieMesh({ cubie }: { cubie: Cube444Cubie }) {
 type Turn = {
   move: Parsed444Move
   axis: 'x' | 'y' | 'z'
+  startAngle: number
   angle: number
   startState: Cube444State
   endState: Cube444State
@@ -123,7 +187,7 @@ function RotatingLayer({ turn, onDone }: { turn: Turn; onDone: () => void }) {
     startedAt.current ??= now
     const t = Math.min(1, (now - startedAt.current) / turn.durationMs)
     const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
-    const angle = eased * turn.angle
+    const angle = turn.startAngle + (turn.angle - turn.startAngle) * eased
     group.rotation.x = turn.axis === 'x' ? angle : 0
     group.rotation.y = turn.axis === 'y' ? angle : 0
     group.rotation.z = turn.axis === 'z' ? angle : 0
@@ -149,15 +213,45 @@ function RotatingLayer({ turn, onDone }: { turn: Turn; onDone: () => void }) {
 function Cube444Scene({
   state,
   turnMove,
+  reducedMotion,
+  apiRef,
+  orbitRef,
+  orbitLocked,
+  onOrbitMove,
+  hoveredStickerId,
+  hoveredMoveParsed,
+  activeDrag,
+  liveAngleRef,
+  carriedAngleRef,
+  onStickerHover,
+  onStickerDown,
 }: {
   state: Cube444State
   turnMove: string | null
+  reducedMotion: boolean
+  apiRef: React.MutableRefObject<ProjectionBridgeApi | null>
+  orbitRef: React.RefObject<OrbitControlsImpl | null>
+  orbitLocked: boolean
+  onOrbitMove: () => void
+  hoveredStickerId: string | null
+  hoveredMoveParsed: Parsed444Move | null
+  activeDrag: { layerKey: string; axis: Vec3Tuple } | null
+  liveAngleRef: React.RefObject<number>
+  carriedAngleRef: React.MutableRefObject<{ layerKey: string; angle: number } | null>
+  onStickerHover: (cubie: Cube444Cubie, face: Face, pointerType: string) => void
+  onStickerDown: (cubie: Cube444Cubie, face: Face, nativeEvent: PointerEvent) => void
 }) {
   const [renderedState, setRenderedState] = useState<Cube444State>(state)
   const [turn, setTurn] = useState<Turn | null>(null)
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
+      if (reducedMotion) {
+        setRenderedState(state)
+        setTurn(null)
+        carriedAngleRef.current = null
+        return
+      }
       if (stateFingerprint(state) === stateFingerprint(renderedState)) return
       if (turn) {
         if (stateFingerprint(state) === stateFingerprint(turn.endState)) return
@@ -172,17 +266,27 @@ function Cube444Scene({
         return
       }
 
+      const layerKey = parsed.wide ? `${parsed.face}w` : parsed.face
+      const targetAngle = turnAngleRad(parsed)
+      const carried =
+        carriedAngleRef.current && carriedAngleRef.current.layerKey === layerKey
+          ? carriedAngleRef.current.angle
+          : 0
+      carriedAngleRef.current = null
+      const remainingRatio = Math.max(0.25, Math.min(1, Math.abs(targetAngle - carried) / Math.abs(targetAngle)))
+
       setTurn({
         move: parsed,
         axis: turnAxis(parsed.face),
-        angle: turnAngleRad(parsed),
+        startAngle: carried,
+        angle: targetAngle,
         startState: renderedState,
         endState: state,
-        durationMs: parsed.turns === 2 ? 560 : 380,
+        durationMs: (parsed.turns === 2 ? 540 : 360) * remainingRatio,
       })
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [state, renderedState, turn, turnMove])
+  }, [state, renderedState, turn, turnMove, reducedMotion, carriedAngleRef])
 
   function handleTurnDone() {
     if (!turn) return
@@ -192,17 +296,31 @@ function Cube444Scene({
 
   const staticState = turn ? turn.startState : renderedState
   const cubies = useMemo(() => buildCubies(staticState), [staticState])
+  const dragMoveParsed = !turn && activeDrag ? parse444Move(activeDrag.layerKey) : null
   const staticCubies = turn
     ? cubies.filter((cubie) => !isCoordIn444MoveLayer(turn.move, cubie.coord))
-    : cubies
+    : dragMoveParsed
+      ? cubies.filter((cubie) => !isCoordIn444MoveLayer(dragMoveParsed, cubie.coord))
+      : cubies
+  const draggingCubies = dragMoveParsed
+    ? cubies.filter((cubie) => isCoordIn444MoveLayer(dragMoveParsed, cubie.coord))
+    : []
 
   return (
     <>
-      <ambientLight intensity={0.72} />
-      <directionalLight position={[5, 8, 5]} intensity={0.82} />
-      <directionalLight position={[-4, -3, -5]} intensity={0.25} />
+      <ambientLight intensity={1.55} />
+      <hemisphereLight args={['#ffffff', '#d8f1ff', 0.85]} />
+      <directionalLight position={[6, 10, 8]} intensity={1.35} />
+      <directionalLight position={[-5, 2, 6]} intensity={0.6} />
       {staticCubies.map((cubie) => (
-        <CubieMesh key={cubie.key} cubie={cubie} />
+        <CubieMesh
+          key={cubie.key}
+          cubie={cubie}
+          hoveredStickerId={turn ? null : hoveredStickerId}
+          layerHighlighted={!turn && !!hoveredMoveParsed && isCoordIn444MoveLayer(hoveredMoveParsed, cubie.coord)}
+          onStickerHover={onStickerHover}
+          onStickerDown={onStickerDown}
+        />
       ))}
       {turn && (
         <RotatingLayer
@@ -211,7 +329,20 @@ function Cube444Scene({
           onDone={handleTurnDone}
         />
       )}
-      <OrbitControls enablePan={false} minDistance={3.8} maxDistance={8} />
+      {!turn && activeDrag && (
+        <LiveRotatingGroup axis={activeDrag.axis} angleRef={liveAngleRef}>
+          {draggingCubies.map((cubie) => (
+            <CubieMesh key={cubie.key} cubie={cubie} layerHighlighted />
+          ))}
+        </LiveRotatingGroup>
+      )}
+      <OrbitControls ref={orbitRef} enablePan={false} minDistance={3.8} maxDistance={8} />
+      <DirectProjectionBridge
+        apiRef={apiRef}
+        orbitRef={orbitRef}
+        orbitLocked={orbitLocked}
+        onOrbitMove={onOrbitMove}
+      />
     </>
   )
 }
@@ -219,21 +350,97 @@ function Cube444Scene({
 export function Cube4443D({
   state,
   turnMove,
+  onMove,
+  reducedMotion = false,
+  compactGizmo = false,
 }: {
   state: Cube444State
   turnMove: string | null
+  onMove?: (move: string) => void | boolean | Promise<void>
+  reducedMotion?: boolean
+  compactGizmo?: boolean
 }) {
   const visibleStickers = useMemo(() => visible444Stickers(state), [state])
+  const shellRef = useRef<HTMLDivElement>(null)
+  const apiRef = useRef<ProjectionBridgeApi | null>(null)
+  const orbitRef = useRef<OrbitControlsImpl | null>(null)
+  const carriedAngleRef = useRef<{ layerKey: string; angle: number } | null>(null)
+
+  const direct = useR3FDirectTurn({
+    enabled: !!onMove,
+    reducedMotion,
+    onMove,
+    apiRef,
+    shellRef,
+    carriedAngleRef,
+  })
+
+  const buildHit = (cubie: Cube444Cubie, face: Face): StickerHitInfo | null => {
+    const api = apiRef.current
+    if (!api) return null
+    const normal = FACE_NORMALS[face]
+    const surfacePoint: Vec3Tuple = [
+      cubie.coord[0] * POSITION_SCALE + normal[0] * (CUBIE_SIZE / 2),
+      cubie.coord[1] * POSITION_SCALE + normal[1] * (CUBIE_SIZE / 2),
+      cubie.coord[2] * POSITION_SCALE + normal[2] * (CUBIE_SIZE / 2),
+    ]
+    const candidates = nxnTurnCandidates(4, cubie.coord, face, surfacePoint, api.project)
+    if (!candidates.length) return null
+    return {
+      stickerId: `${cubie.key}:${face}`,
+      surfacePoint,
+      candidates,
+    }
+  }
+
+  const hoveredMoveParsed = useMemo(() => {
+    const raw = direct.hoveredGizmoMove ?? direct.activeDrag?.layerKey
+    return raw ? parse444Move(raw) : null
+  }, [direct.hoveredGizmoMove, direct.activeDrag?.layerKey])
 
   return (
-    <div className="mini-cube-3d-stage cube-444-3d-stage" aria-label="4x4 3D cube preview">
+    <div
+      ref={shellRef}
+      className="direct-puzzle-shell mini-cube-3d-stage cube-444-3d-stage"
+      aria-label="4x4 3D cube preview"
+      {...direct.shellHandlers}
+    >
       <Canvas
         camera={{ position: [3.8, 3.2, 4.8], fov: 34 }}
         dpr={[1, 2]}
         style={{ width: '100%', height: '100%' }}
+        onPointerMissed={() => direct.dismissGizmo()}
       >
-        <Cube444Scene state={state} turnMove={turnMove} />
+        <Cube444Scene
+          state={state}
+          turnMove={turnMove}
+          reducedMotion={reducedMotion}
+          apiRef={apiRef}
+          orbitRef={orbitRef}
+          orbitLocked={direct.orbitLocked}
+          onOrbitMove={direct.dismissGizmo}
+          hoveredStickerId={direct.hoveredStickerId}
+          hoveredMoveParsed={hoveredMoveParsed}
+          activeDrag={direct.activeDrag}
+          liveAngleRef={direct.liveAngleRef}
+          carriedAngleRef={carriedAngleRef}
+          onStickerHover={(cubie, face, pointerType) =>
+            direct.onStickerHover(buildHit(cubie, face), pointerType)
+          }
+          onStickerDown={(cubie, face, nativeEvent) => {
+            const hit = buildHit(cubie, face)
+            if (hit) direct.onStickerPointerDown(hit, nativeEvent)
+          }}
+        />
       </Canvas>
+      <DirectGizmo
+        arrows={direct.arrows}
+        hoveredMove={direct.hoveredGizmoMove}
+        onHoverMove={direct.setHoveredGizmoMove}
+        onTriggerMove={direct.triggerMoveFromGizmo}
+        compact={compactGizmo}
+        {...direct.gizmoHandlers}
+      />
       <div className="mini-cube-3d-a11y">
         {visibleStickers.map((face, index) => (
           <span key={`${index}-${face}`} aria-label={`4x4 3D sticker ${index + 1} ${face}`} />

@@ -5,9 +5,6 @@ import { publicPages } from './scripts/public-pages'
 export default defineConfig({
   base: process.env.VITE_BASE_PATH ?? '/',
   plugins: [react(), publicPages()],
-  build: {
-    modulePreload: false,
-  },
   optimizeDeps: {
     exclude: ['cubing'],
   },

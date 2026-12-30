@@ -3,6 +3,8 @@ import type { Face } from './cube'
 import { ArrowLeft, Check, Copy, Download, Hand, Lightbulb, Link, Maximize2,
   RotateCcw, Share2, Ticket, Undo2, UsersRound, X } from 'lucide-react'
 import { clickSound } from './clickSound'
+import { AssistControls } from './DirectGizmo'
+import { directOperationHint } from './directTurn'
 import { useI18n } from './i18n'
 import { CubeStage } from './LessonBoard'
 import { lessonCopy } from './lessonCopy'
@@ -306,11 +308,19 @@ export function LanternGame({ reducedMotion, sound, paused, onExit }: Props) {
                       <Undo2 />{lesson.undo}<MoveCue move={wrong} />
                     </button>
                   ) : (
-                    <div className="action-pair">
-                      {[move[0], move[0] + "'"].map(choice =>
-                        <button key={choice} className={'tile-button' + (guide && choice === move ? ' emerald' : '')}
-                          disabled={!enabled} onClick={() => turn(choice)}><MoveCue move={choice} /></button>)}
-                    </div>
+                    <>
+                      <div className="direct-tip-pill">
+                        <Hand size={15} aria-hidden="true" />
+                        <span>{directOperationHint(language)}</span>
+                      </div>
+                      <AssistControls>
+                        <div className="action-pair">
+                          {[move[0], move[0] + "'"].map(choice =>
+                            <button key={choice} className={'tile-button' + (guide && choice === move ? ' emerald' : '')}
+                              disabled={!enabled} onClick={() => turn(choice)}><MoveCue move={choice} /></button>)}
+                        </div>
+                      </AssistControls>
+                    </>
                   )}
                 </>
               )}

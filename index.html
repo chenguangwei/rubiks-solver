@@ -22,10 +22,21 @@
     <meta name="twitter:image:alt" content="SolveJoy fox and colorful 3×3 cube on a floating island" />
     <!-- page-head -->
     <style>
-      .seo-fallback { margin: auto; max-width: 68ch; padding: 1rem; font: 1rem/1.6 system-ui, sans-serif; color: #193e49 }
+      body { margin: 0; min-height: 100vh; background: linear-gradient(#bdeafa, #f5fcf8 440px) }
+      .seo-fallback {
+        margin: auto;
+        max-width: 68ch;
+        padding: 1rem;
+        font: 1rem/1.6 system-ui, sans-serif;
+        color: #193e49;
+        opacity: 0;
+        animation: seo-fallback-reveal 0.2s ease 0.45s forwards;
+      }
       .seo-fallback a { color: #08795e }
       .seo-fallback details { padding: 0.5rem 0 }
+      @keyframes seo-fallback-reveal { to { opacity: 1 } }
     </style>
+    <noscript><style>.seo-fallback { opacity: 1; animation: none }</style></noscript>
   </head>
   <body>
     <div id="root"><!-- page-body --></div>

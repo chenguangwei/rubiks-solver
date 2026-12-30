@@ -2,7 +2,9 @@ import { appPath } from './appPath'
 import { SocialButton } from './SocialShare'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Box, Camera, Check, ChevronLeft, CircleHelp, CirclePlay, Flag, Grid2X2,
-  Lightbulb, ListVideo, Pause, RotateCcw, Shuffle, Trophy, Undo2, X } from 'lucide-react'
+  Hand, Lightbulb, ListVideo, Pause, RotateCcw, Shuffle, Trophy, Undo2, X } from 'lucide-react'
+import { AssistControls } from './DirectGizmo'
+import { directOperationHint } from './directTurn'
 import { MoveCue, MovePad } from './MoveCue'
 import { useNotation } from './themes'
 import { CubeStage } from './LessonBoard'
@@ -220,15 +222,23 @@ export function CourseBoard({ reducedMotion, sound, input, paused }: Props) {
             <Check />{ui.moveDone} · <MoveCue move={expected} compact />
           </button>
         ) : (
-          <div className="course-turns cue-choices">
-            {[[copy.clockwise, ''], [copy.reverse, "'"], [ui.half, '2']].map(([name, suffix]) => {
-              const label = move.face + suffix
-              return <button key={label} className={'tile-button' + (label === expected ? ' emerald' : '')}
-                disabled={!!demo} onClick={() => turn(label)} aria-label={friendly ? undefined : name + ' ' + label}>
-                <MoveCue move={label} />
-              </button>
-            })}
-          </div>
+          <>
+            <div className="direct-tip-pill">
+              <Hand size={15} aria-hidden="true" />
+              <span>{directOperationHint(language)}</span>
+            </div>
+            <AssistControls>
+              <div className="course-turns cue-choices">
+                {[[copy.clockwise, ''], [copy.reverse, "'"], [ui.half, '2']].map(([name, suffix]) => {
+                  const label = move.face + suffix
+                  return <button key={label} className={'tile-button' + (label === expected ? ' emerald' : '')}
+                    disabled={!!demo} onClick={() => turn(label)} aria-label={friendly ? undefined : name + ' ' + label}>
+                    <MoveCue move={label} />
+                  </button>
+                })}
+              </div>
+            </AssistControls>
+          </>
         )}
         {demos()}
       </>
@@ -321,7 +331,15 @@ export function CourseBoard({ reducedMotion, sound, input, paused }: Props) {
         {solo ? (
           <>
             <p className="course-hint">{physical ? ui.sync : ui.soloText}</p>
-            <MovePad onMove={turn} includeHalf />
+            {!physical && (
+              <div className="direct-tip-pill">
+                <Hand size={15} aria-hidden="true" />
+                <span>{directOperationHint(language)}</span>
+              </div>
+            )}
+            <AssistControls defaultOpen={physical}>
+              <MovePad onMove={turn} includeHalf />
+            </AssistControls>
             <div className="course-history cue-history">
               {progress} {ui.step}
               {run.moves.slice(-7).map((m, i) => <MoveCue key={i} move={m} compact />)}

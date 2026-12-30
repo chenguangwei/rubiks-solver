@@ -141,4 +141,35 @@ describe('trail rounds with reduced motion', () => {
     })
     expect(onTeam).toHaveBeenCalledTimes(1)
   })
+
+  it('solves the 3x3 trail directly on the cube via hover floating arrows with side buttons collapsed', () => {
+    mount('333')
+    watch('333')
+    const assist = document.querySelector('details.assist-controls')!
+    expect(assist).not.toHaveAttribute('open')
+
+    // Hover top-front-right corner (index 20 -> has U, U', R, R' floating arrows!)
+    const corner = document.querySelector('[data-index="20"] path')!
+    fireEvent.pointerMove(corner, { pointerType: 'mouse' })
+    expect(document.querySelector('[data-gizmo-move="U"]')).toBeInTheDocument()
+
+    // Execute first reverse move (U) directly from the floating arrow on the cube
+    fireEvent.click(document.querySelector('[data-gizmo-move="U"]')!)
+    tick(0)
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    // Try wrong move (R) directly on the cube -> rejected with alert, no stamp
+    fireEvent.pointerMove(document.querySelector('[data-index="20"] path')!, { pointerType: 'mouse' })
+    fireEvent.click(document.querySelector('[data-gizmo-move="R"]')!)
+    tick(0)
+    expect(screen.getByRole('alert')).toHaveTextContent(ui.wrong)
+    expect(readStamps()).toEqual([])
+
+    // Execute second reverse move (R') directly on the cube -> earns stamp!
+    fireEvent.pointerMove(document.querySelector('[data-index="20"] path')!, { pointerType: 'mouse' })
+    fireEvent.click(document.querySelector('[data-gizmo-move="R\'"]')!)
+    tick(0)
+    expect(readStamps()).toEqual(['333'])
+    expect(screen.getByRole('heading')).toHaveTextContent(ui.solved)
+  })
 })

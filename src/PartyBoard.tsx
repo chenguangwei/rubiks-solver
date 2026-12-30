@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, BookHeart, Box, Check, ChevronRight, Gamepad2, H
   Lightbulb, Maximize2, Pause, Play, RotateCcw, Share2, Sparkles, Ticket, Undo2, UsersRound, X } from 'lucide-react'
 import { clickSound } from './clickSound'
 import { SOLVED_STATE } from './cube'
+import { AssistControls } from './DirectGizmo'
+import { directOperationHint } from './directTurn'
 import { useI18n } from './i18n'
 import { CubeStage } from './LessonBoard'
 import { lessonCopy } from './lessonCopy'
@@ -42,7 +44,6 @@ export function PartyBoard({ game, update, reducedMotion, sound, paused }: Party
     return hash.startsWith('#play=') && !decodeRelay(hash.slice(6))
   })
   const [hinted, setHinted] = useState(false)
-  const [swipe, setSwipe] = useState(true)
   const [compare, setCompare] = useState(false)
   const [recipe, setRecipe] = useState<number | null>(null)
   const [playing, setPlaying] = useState(false)
@@ -188,12 +189,10 @@ export function PartyBoard({ game, update, reducedMotion, sound, paused }: Party
         <div ref={anchor} className="party-anchor" aria-hidden="true" />
         <div className="party-scene">
           <CubeStage state={preview} reducedMotion={reducedMotion} resetKey={camera}
-            swipeTurns={swipe} celebrate={goalReached} guidanceMove={compare ? undefined : guide ?? undefined}
-            onMove={!swipe || showing || compare || !next || paused || invite ? undefined : turn}
+            swipeTurns celebrate={goalReached} guidanceMove={compare ? undefined : guide ?? undefined}
+            onMove={showing || compare || !next || paused || invite ? undefined : turn}
             toolLabel={showing || compare || !next ? undefined :
-              <button className="swipe-switch" aria-pressed={swipe} onClick={() => setSwipe(v => !v)}>
-                <Hand />{swipe ? ui.swipe : ui.rotate}
-              </button>}
+              <span><Hand />{directOperationHint(language)}</span>}
             viewAction={<button aria-label={shareLabel} title={shareLabel} onClick={() => setInvite(shareMode)}><Share2 /></button>} />
           <ThemeStrip select={choice => {
             rememberPreference('party-skin', choice)
@@ -283,16 +282,22 @@ export function PartyBoard({ game, update, reducedMotion, sound, paused }: Party
                   </div>
                 ) : (
                   <>
-                    <div className="party-pad" data-small={!level}>
-                      {choices.map(m => {
-                        const description = moveInfo(parseMove(m)!, language).description
-                        return <button key={m} className={'tile-button' + (guide === m ? ' emerald' : '')}
-                          title={description} disabled={busy} onClick={() => turn(m)}
-                          aria-label={notation === 'pro' ? m : description + (notation === 'dual' ? ' · ' + m : '')}>
-                          <MoveCue move={m} />
-                        </button>
-                      })}
+                    <div className="direct-tip-pill">
+                      <Hand size={15} aria-hidden="true" />
+                      <span>{directOperationHint(language)}</span>
                     </div>
+                    <AssistControls>
+                      <div className="party-pad" data-small={!level}>
+                        {choices.map(m => {
+                          const description = moveInfo(parseMove(m)!, language).description
+                          return <button key={m} className={'tile-button' + (guide === m ? ' emerald' : '')}
+                            title={description} disabled={busy} onClick={() => turn(m)}
+                            aria-label={notation === 'pro' ? m : description + (notation === 'dual' ? ' · ' + m : '')}>
+                            <MoveCue move={m} />
+                          </button>
+                        })}
+                      </div>
+                    </AssistControls>
                     <div className="party-help">
                       <button aria-pressed={hinted} onClick={() => {
                         setHinted(!hinted)

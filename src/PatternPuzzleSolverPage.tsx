@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useI18n } from './i18n'
 import { invertMove, invertMoves } from './puzzles/alg'
 import { getPuzzleDefinition } from './puzzles/catalog'
@@ -10,6 +10,10 @@ import { msg, msgKey, rawMsg, translateMessage } from './solverText'
 import type { SolverMessage } from './solverText'
 import { PuzzleKey } from './PuzzleCue'
 import { PuzzleStage } from './PuzzleStage'
+
+const PatternPuzzle3D = lazy(() =>
+  import('./PatternPuzzle3D').then(m => ({ default: m.PatternPuzzle3D })),
+)
 
 type PatternPuzzleStatus =
   | 'loading'
@@ -42,15 +46,6 @@ export function PatternSolver({ puzzle }: { puzzle: TwistyPracticePuzzleId }) {
   )
 }
 
-type TwistyPlayerElement = HTMLElement & {
-  alg: string
-  experimentalSetupAlg: string
-  experimentalSetupAnchor: 'start' | 'end'
-  pause: () => void
-  play: () => void
-  jumpToStart: (options?: { flash: boolean }) => void
-}
-
 function isTwistyPracticePuzzle(id: string): id is TwistyPracticePuzzleId {
   return TWISTY_PUZZLE_IDS.has(id)
 }
@@ -68,85 +63,30 @@ function stateFingerprint(state: CubingPatternState | null): string {
 function PatternPuzzlePlayer({
   definition,
   displayName,
+  state,
   setupMoves,
   solutionMoves,
   stepIndex,
-  autoPlay,
+  turnMove,
   currentMove,
+  onMove,
 }: {
   definition: PuzzleDefinition
   displayName: string
+  state: CubingPatternState | null
   setupMoves: readonly string[]
   solutionMoves: readonly string[] | null
   stepIndex: number
-  autoPlay: boolean
+  turnMove: string | null
   currentMove: string | null
+  onMove?: (move: string) => void | Promise<void>
 }) {
-  const { t } = useI18n()
-  const hostRef = useRef<HTMLDivElement | null>(null)
-  const playerRef = useRef<TwistyPlayerElement | null>(null)
-  const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading')
   const completedSolutionMoves = solutionMoves?.slice(0, stepIndex) ?? []
   const visualSetupMoves = [...setupMoves, ...completedSolutionMoves]
   const setupAlg = visualSetupMoves.join(' ')
   const visibleAlg = currentMove ?? ''
   const dataSetupMoves = setupMoves.join(' ')
   const puzzleId = isTwistyPracticePuzzle(definition.id) ? definition.id : 'pyraminx'
-
-  useEffect(() => {
-    const host = hostRef.current
-    if (!host || import.meta.env.MODE === 'test') return
-    const target = host
-
-    let cancelled = false
-
-    async function mountTwistyPlayer() {
-      const { TwistyPlayer } = await import('cubing/twisty')
-      if (cancelled) return
-
-      const mounted = new TwistyPlayer({
-        puzzle: puzzleId,
-        visualization: '3D',
-        background: 'none',
-        controlPanel: 'none',
-        hintFacelets: 'none',
-        experimentalSetupAnchor: 'start',
-        cameraLatitude: definition.id === 'pyraminx' ? 28 : 22,
-        cameraLongitude: definition.id === 'pyraminx' ? 32 : 38,
-        cameraDistance: definition.id === 'pyraminx' ? 6 : 6.25,
-      }) as TwistyPlayerElement
-
-      mounted.classList.add('pattern-twisty-player-element')
-      target.replaceChildren(mounted)
-      // The dynamic import may finish after a scramble or a view reset.
-      // Reapply the latest setup as soon as the player exists.
-      playerRef.current = mounted
-      setPhase('ready')
-    }
-
-    void mountTwistyPlayer().catch(() => {
-      if (!cancelled) setPhase('error')
-    })
-
-    return () => {
-      cancelled = true
-      playerRef.current?.pause()
-      playerRef.current?.remove()
-      playerRef.current = null
-    }
-  }, [definition.id, puzzleId])
-
-  useEffect(() => {
-    const player = playerRef.current
-    if (!player) return
-
-    player.pause()
-    player.experimentalSetupAlg = setupAlg
-    player.experimentalSetupAnchor = 'start'
-    player.alg = visibleAlg
-    player.jumpToStart({ flash: false })
-    if (autoPlay && visibleAlg) player.play()
-  }, [phase, autoPlay, setupAlg, visibleAlg])
 
   return (
     <div
@@ -157,10 +97,19 @@ function PatternPuzzlePlayer({
       data-display-setup-moves={setupAlg}
       data-current-move={visibleAlg}
     >
-      <div ref={hostRef} className="pattern-twisty-host" aria-hidden="true" />
-      {phase !== 'ready' && <span className="puzzle-placeholder">
-        {phase === 'error' ? t('practice.message.initFailed', { puzzle: displayName }) : t('practice.status.loading')}
-      </span>}
+      {import.meta.env.MODE === 'test' ? (
+        <span className="puzzle-placeholder">{displayName}</span>
+      ) : (
+        <Suspense fallback={<span className="puzzle-placeholder">{displayName}</span>}>
+          <PatternPuzzle3D
+            puzzle={puzzleId}
+            state={state}
+            turnMove={turnMove}
+            onMove={onMove}
+            ariaLabel={`${displayName} interactive puzzle preview`}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }
@@ -181,6 +130,7 @@ export function PatternPuzzleSolverPage({
   const [solutionStates, setSolutionStates] = useState<CubingPatternState[]>([])
   const [stepIndex, setStepIndex] = useState(0)
   const [autoPlay, setAutoPlay] = useState(false)
+  const [playbackTurnMove, setPlaybackTurnMove] = useState<string | null>(null)
   const [manualActive, setManualActive] = useState(false)
   const [manualHistory, setManualHistory] = useState<string[]>([])
   const [setupMoves, setSetupMoves] = useState<string[]>([])
@@ -230,6 +180,7 @@ export function PatternPuzzleSolverPage({
     if (!autoPlay || !moves || stepIndex >= moves.length) return
     const id = window.setTimeout(() => {
       const nextStep = Math.min(moves.length, stepIndex + 1)
+      setPlaybackTurnMove(moves[stepIndex] ?? null)
       setStepIndex(nextStep)
       if (nextStep >= moves.length) {
         setAutoPlay(false)
@@ -245,11 +196,20 @@ export function PatternPuzzleSolverPage({
     setSolutionStates([])
     setStepIndex(0)
     setAutoPlay(false)
+    setPlaybackTurnMove(null)
   }
 
   function setPlaybackStep(nextStep: number) {
     if (!moves) return
     const clamped = Math.max(0, Math.min(moves.length, nextStep))
+    if (clamped === stepIndex) return
+    if (clamped === stepIndex + 1) {
+      setPlaybackTurnMove(moves[stepIndex] ?? null)
+    } else if (clamped === stepIndex - 1) {
+      setPlaybackTurnMove(invertMove(moves[clamped] ?? ''))
+    } else {
+      setPlaybackTurnMove(null)
+    }
     setStepIndex(clamped)
     if (clamped >= moves.length) {
       setAutoPlay(false)
@@ -294,7 +254,7 @@ export function PatternPuzzleSolverPage({
   function handleManualSolveStart() {
     if (!state || status === 'loading') return
     clearSolution()
-    setManualActive(true)
+    setManualActive(v => !v)
     setStatus('ready')
     setMessage(msg(`practice.notation.${definition.id}`))
   }
@@ -303,7 +263,7 @@ export function PatternPuzzleSolverPage({
     if (!state || !canManualMove) return
     setBusy(true)
     clearSolution()
-    setManualActive(true)
+    setPlaybackTurnMove(move)
     setMessage(msg('practice.message.applying', { move }))
     try {
       const nextState = await adapter.applyMoves(state, move)
@@ -353,6 +313,7 @@ export function PatternPuzzleSolverPage({
       setMoves(solution)
       setSolutionStates(states)
       setStepIndex(0)
+      setPlaybackTurnMove(null)
       setStatus(verified ? (solution.length > 0 ? 'solution' : 'solved') : 'error')
       setMessage(
         verified
@@ -398,8 +359,17 @@ export function PatternPuzzleSolverPage({
         enabled: canSolve, solve: handleSolve, moves, step: stepIndex, go: setPlaybackStep,
         playing: autoPlay, play: setAutoPlay,
       }}>
-      <PatternPuzzlePlayer definition={definition} displayName={displayName} setupMoves={setupMoves}
-        solutionMoves={moves} stepIndex={stepIndex} autoPlay={autoPlay} currentMove={currentMove} />
+      <PatternPuzzlePlayer
+        definition={definition}
+        displayName={displayName}
+        state={displayState}
+        setupMoves={setupMoves}
+        solutionMoves={moves}
+        stepIndex={stepIndex}
+        turnMove={playbackTurnMove}
+        currentMove={currentMove}
+        onMove={!moves?.length && canManualMove ? handleManualMove : undefined}
+      />
     </PuzzleStage>
   )
 }

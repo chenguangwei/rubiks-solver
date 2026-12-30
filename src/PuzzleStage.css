@@ -59,6 +59,7 @@
   border-radius: 0;
   background: none;
   perspective: none;
+  overflow: visible;
 }
 /* Keep the player’s own display grid. Its internal canvas fills a grid row. */
 .puzzle-viewport .pattern-twisty-host twisty-player { min-height: 0; max-width: none; }

@@ -4,6 +4,8 @@ import { ArrowRight, Box, Check, CirclePlay, Flag,
 import { useEffect, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { clickSound } from './clickSound'
+import { AssistControls } from './DirectGizmo'
+import { directOperationHint } from './directTurn'
 import { PlayCube } from './PlayCube'
 import { MoveCue } from './MoveCue'
 import { useNotation } from './themes'
@@ -38,7 +40,7 @@ type StageProps = {
   celebrate?: boolean
 }
 
-export function CubeStage({ onShare, viewAction, toolLabel, resetKey = 0, celebrate, ...cube }: StageProps) {
+export function CubeStage({ onShare, viewAction, toolLabel, resetKey = 0, celebrate, swipeTurns, ...cube }: StageProps) {
   const { t, language } = useI18n()
   const copy = lessonCopy[language]
   const [view, setView] = useState(0)
@@ -48,13 +50,14 @@ export function CubeStage({ onShare, viewAction, toolLabel, resetKey = 0, celebr
     const id = window.setTimeout(() => setHelp(false), 2300)
     return () => window.clearTimeout(id)
   }, [help])
+  const effectiveSwipe = swipeTurns ?? (!!cube.onMove && !cube.onPaint)
   return (
     <div className="cube-stage">
       <div className="cube-scene">
         <StageBase />
         <div className="cube-shadow" />
         <div className="cube-model">
-          <PlayCube {...cube} resetKey={resetKey + view} />
+          <PlayCube {...cube} swipeTurns={effectiveSwipe} resetKey={resetKey + view} />
         </div>
         <Sparkle className="glint glint-a" /><Sparkle className="glint glint-b" />
         <Sparkle className="glint glint-c" />
@@ -227,24 +230,34 @@ export function LessonBoard({ level, daily, cleared, onEarn, onLevel, onShare, r
                 {wrong ? (
                   <button className="tile-button emerald" onClick={() => { setWrong(''); setHint(true) }}
                     aria-label={friendly ? undefined : copy.undo + ' ' + wrong}><Undo2 />{copy.undo} <MoveCue move={wrong} /></button>
-                ) : daily ? (
-                  <div className="action-pair daily-actions cue-choices">
-                    {['R', 'U', 'F', "R'", "U'", "F'"].map(move =>
-                      <button key={move} disabled={!!demo} className={hint && move === expected ? 'tile-button emerald' : 'tile-button'}
-                        aria-label={friendly ? undefined : move} onClick={() => turn(move)}><MoveCue move={move} /></button>)}
-                  </div>
                 ) : (
-                  <div className="action-pair" data-face={face}>
-                    {buttons[face as 'R'|'U'|'F'].map((label, i) => {
-                      const move = face + (i ? "'" : '')
-                      return (
-                        <button key={move} onClick={() => turn(move)} disabled={!!demo} aria-label={label}
-                          className={`tile-button ${!first || move === expected ? 'emerald' : ''} ${hint && move === expected ? 'hinted' : ''}`}>
-                          <MoveCue move={move} />
-                        </button>
-                      )
-                    })}
-                  </div>
+                  <>
+                    <div className="direct-tip-pill">
+                      <Hand size={15} aria-hidden="true" />
+                      <span>{directOperationHint(language)}</span>
+                    </div>
+                    <AssistControls>
+                      {daily ? (
+                        <div className="action-pair daily-actions cue-choices">
+                          {['R', 'U', 'F', "R'", "U'", "F'"].map(move =>
+                            <button key={move} disabled={!!demo} className={hint && move === expected ? 'tile-button emerald' : 'tile-button'}
+                              aria-label={friendly ? undefined : move} onClick={() => turn(move)}><MoveCue move={move} /></button>)}
+                        </div>
+                      ) : (
+                        <div className="action-pair" data-face={face}>
+                          {buttons[face as 'R'|'U'|'F'].map((label, i) => {
+                            const move = face + (i ? "'" : '')
+                            return (
+                              <button key={move} onClick={() => turn(move)} disabled={!!demo} aria-label={label}
+                                className={`tile-button ${!first || move === expected ? 'emerald' : ''} ${hint && move === expected ? 'hinted' : ''}`}>
+                                <MoveCue move={move} />
+                              </button>
+                            )
+                          })}
+                        </div>
+                      )}
+                    </AssistControls>
+                  </>
                 )}
                 {(hint || wrong || demo) && <p className="hint-text"><MoveCue move={expected} detailed /></p>}
                 <div className="coach-extras">
