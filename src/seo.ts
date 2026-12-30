@@ -497,7 +497,7 @@ export function pageMetadata(page: SeoPage, puzzle: PuzzleId, language: Language
   const t = (key: string) => translatedText(language, key)
   const home = landing[language]
   const ui = journeyCopy[language]
-  const copy = isGame(page) ? gameMetadata(page, language) : page === 'guide' ? SEO_COPY[language]
+  const copy = isGame(page) ? gameMetadata(page, language) : page === 'guide' ? PUZZLE_SEO_COPY[puzzle][language]
     : page === 'about' ? ABOUT_SEO_COPY[language]
     : isSeoArticlePage(page) ? ARTICLE_SEO_COPY[page][language] : PUZZLE_SEO_COPY[page][language]
   let { title, description } = copy
@@ -538,6 +538,10 @@ export function pageMetadata(page: SeoPage, puzzle: PuzzleId, language: Language
           : page === 'guide' ? 'LearningResource' : 'WebApplication',
         name: title, url, description, inLanguage: copy.htmlLang, image: HOME_URL + 'solvejoy-share.png',
         isAccessibleForFree: true,
+        ...(isSeoArticlePage(page) ? {
+          headline: title,
+          author: { '@type': 'Organization', name: 'SolveJoy' },
+        } : {}),
         ...(!isSeoArticlePage(page) && page !== 'guide' && page !== 'about' ? {
           applicationCategory: ['GameApplication', 'EducationalApplication'], operatingSystem: 'Any',
         } : {}),

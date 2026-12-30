@@ -1,19 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, Copy, Download, Link, LoaderCircle, RectangleVertical, Share2, Square, X } from 'lucide-react'
-import { siFacebook, siInstagram, siLine, siSnapchat, siTelegram, siTiktok, siWhatsapp, siX } from 'simple-icons'
 import { useI18n } from './i18n'
 import { PuzzleIcon } from './Hub'
 import { PartyTarget } from './PartyTarget'
 import { partyLabels } from './partyLabels'
 import { canSendFile, composeLink, publicLink, type CardFormat, type PhotoApp, type ShareContent, type SocialNetwork } from './social'
 import { socialCopy } from './socialCopy'
+import { socialIcons } from './socialIcons'
 import logo from './art/logo.svg'
 
-const platforms = {
-  WhatsApp: siWhatsapp, Instagram: siInstagram, TikTok: siTiktok, Snapchat: siSnapchat,
-  Facebook: siFacebook, Telegram: siTelegram, X: siX, LINE: siLine,
-}
+const platforms = socialIcons
 type Platform = PhotoApp | SocialNetwork
 function forPhoto(name: Platform): name is PhotoApp {
   return name === 'Snapchat' || name === 'Instagram' || name === 'TikTok'

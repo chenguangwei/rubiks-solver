@@ -41,3 +41,10 @@ it('releases an unreadable image even when decoding fails', async () => {
   await expect(loadImageToBuffer(new Blob())).rejects.toThrow(/decode/)
   expect(release).toHaveBeenCalledWith('blob:net')
 })
+
+it('rejects unsupported MIME types and oversized files before decoding', async () => {
+  await expect(loadImageToBuffer(new Blob(['hello'], { type: 'text/plain' }))).rejects.toThrow(/Unsupported file type/)
+  const huge = new Blob([])
+  Object.defineProperty(huge, 'size', { value: 21 * 1024 * 1024 })
+  await expect(loadImageToBuffer(huge)).rejects.toThrow(/too large/)
+})

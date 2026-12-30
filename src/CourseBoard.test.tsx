@@ -153,4 +153,31 @@ describe('complete 3x3 course', () => {
     click('Close')
     expect(readCourse()).toEqual(original)
   })
+
+  it('rejects corrupted saved course runs with extra moves on finished stage or divergent guided moves', () => {
+    saveCourse({
+      stage: 7,
+      origin: SOLVED_STATE,
+      moves: ['R'],
+      setup: [],
+      anchor: 0,
+      physical: false,
+      solo: false,
+      assisted: false,
+    })
+    expect(readCourse()).toBeNull()
+
+    const scrambled = applyMoves(SOLVED_STATE, FIRST_SCRAMBLE)
+    saveCourse({
+      stage: 0,
+      origin: scrambled,
+      moves: ['B', 'B', 'B', 'B', 'B', 'B', 'B', 'B', 'B', 'B'],
+      setup: [],
+      anchor: 0,
+      physical: false,
+      solo: false,
+      assisted: false,
+    })
+    expect(readCourse()).toBeNull()
+  })
 })

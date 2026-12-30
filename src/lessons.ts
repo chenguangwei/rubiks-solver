@@ -37,7 +37,7 @@ export function linkedDay(search: string) {
 export function dailyLesson(today: Date) {
   const day = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000
   const moves: string[] = []
-  let n = (day * 7919) % 1536
+  let n = ((day * 7919) % 1536 + 1536) % 1536
   for (let i = 0; i < 5; i++) {
     const faces = ['R', 'U', 'F'].filter(face => face !== moves.at(-1)?.[0])
     const direction = n % 2 ? "'" : ''

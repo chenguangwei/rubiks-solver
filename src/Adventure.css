@@ -365,7 +365,7 @@
 .adventure .footer-grid summary { cursor: pointer; }
 .adventure .footer-grid .faq-list { margin-top: 18px; }
 .adventure .footer-grid .faq-list h2 { font-size: 17px; }
-.adventure .seo-link-list { grid-template-columns: repeat(3, 1fr); }
+.adventure .seo-resources .seo-link-list { grid-template-columns: repeat(3, 1fr); }
 .adventure .game-header button:hover, .adventure .text-button:hover,
 .adventure .view-tools button:hover, .adventure .lesson-path button:hover { box-shadow: none; }
 @media (hover: hover) {
@@ -453,7 +453,7 @@
   .lesson-path ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 23px 0; }
   .lesson-path li:nth-child(3)::after { display: none; }
   .lesson-path button { font-size: 14px; }
-  .adventure .seo-link-list { grid-template-columns: 1fr; }
+  .adventure .seo-resources .seo-link-list { grid-template-columns: 1fr; }
   .path-heading :is(h1,h2), .quick-solve h2, .desk-title h2 { font-size: 22px; }
   .path-heading > span { font-size: 13px; }
   .solver-desk { padding: 19px 18px; }

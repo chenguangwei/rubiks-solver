@@ -157,6 +157,8 @@ export function PartyBoard({ game, update, reducedMotion, sound, paused }: Party
   }
 
   function undo() {
+    if (busy || invite === 'pass') return
+    setInvite(null)
     update({ ...game, moves: moves.slice(0, -1) })
     setBusy(!reducedMotion)
     setHinted(false)
@@ -259,7 +261,7 @@ export function PartyBoard({ game, update, reducedMotion, sound, paused }: Party
                         {target.moves.map((_, i) => <i key={i} data-used={i < moves.length} />)}
                       </div>}
                   </div>
-                  <button className="party-goal-thumb" onClick={() => setCompare(true)} aria-label={ui.compare} title={ui.compare}>
+                  <button className="party-goal-thumb" disabled={busy || invite === 'pass'} onClick={() => setCompare(true)} aria-label={ui.compare} title={ui.compare}>
                     <PartyTarget state={target.goal} />
                     <span><Maximize2 />{ui.target}</span>
                   </button>
@@ -296,7 +298,7 @@ export function PartyBoard({ game, update, reducedMotion, sound, paused }: Party
                         setHinted(!hinted)
                         if (!hinted) setCamera(v => v + 1)
                       }}><Lightbulb />{copy.hint}</button>
-                      <button disabled={!moves.length} onClick={undo}><Undo2 />{ui.undo}</button>
+                      <button disabled={!moves.length || busy || invite === 'pass'} onClick={undo}><Undo2 />{ui.undo}</button>
                       {team && inviteButton}
                     </div>
                     {hinted && <div className="party-hint" role="status"><MoveCue move={next!} detailed /></div>}

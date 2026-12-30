@@ -1,6 +1,6 @@
 # 一起玩 · 把魔方拼成一份能接着玩的礼物
 
-[图案接力](http://localhost:5173/?mode=party) · [双人盲盒](http://localhost:5173/?mode=blind) · [多人拼灯会](http://localhost:5173/?mode=lantern) · [六种魔方闯关](http://localhost:5173/?mode=trail) · [学会复原](http://localhost:5173/?mode=course)
+[图案接力](https://rubikssolver.pro/?mode=party) · [双人盲盒](https://rubikssolver.pro/?mode=blind) · [多人拼灯会](https://rubikssolver.pro/?mode=lantern) · [六种魔方闯关](https://rubikssolver.pro/?mode=trail) · [学会复原](https://rubikssolver.pro/?mode=course)
 
 ## 第一次转魔方
 

@@ -1,10 +1,18 @@
 import type { ImageBuffer } from './parser'
 
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024
+
 /**
  * Load a user-uploaded image into an RGBA pixel buffer compatible with
  * `parseNet`. Browser-only (uses HTMLImageElement + canvas).
  */
 export async function loadImageToBuffer(file: File | Blob): Promise<ImageBuffer> {
+  if (file.size > MAX_IMAGE_BYTES) {
+    throw new Error('Image file is too large (max 20 MB)')
+  }
+  if (file.type && !file.type.startsWith('image/')) {
+    throw new Error('Unsupported file type: expected an image')
+  }
   const url = URL.createObjectURL(file)
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {

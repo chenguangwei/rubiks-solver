@@ -43,4 +43,11 @@ describe('cube lessons', () => {
     expect(start).not.toBe(SOLVED_STATE)
     expect(applyMoves(start, puzzle.moves)).toBe(SOLVED_STATE)
   })
+
+  it('handles pre-1970 local dates without producing undefined moves', () => {
+    const puzzle = dailyLesson(new Date(1969, 11, 31))
+    expect(puzzle.moves).toHaveLength(5)
+    for (const move of puzzle.moves) expect(move).toMatch(/^[RUF]'?$/)
+    expect(applyMoves(applyMoves(SOLVED_STATE, puzzle.setup), puzzle.moves)).toBe(SOLVED_STATE)
+  })
 })

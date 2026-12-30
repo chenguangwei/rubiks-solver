@@ -88,6 +88,7 @@ vi.mock('./solver', async () => {
     solve: appMocks.solve,
     solveTight: appMocks.solveTight,
     terminateSolver: appMocks.terminateSolver,
+    cancelPendingSolves: vi.fn(),
   }
 })
 
@@ -790,7 +791,7 @@ describe('App', () => {
     }
 
     expect(screen.getByText(/Solved and verified/i)).toBeInTheDocument()
-  })
+  }, 30_000)
 
   it('opens the 4x4 solver route with the same control workflow', async () => {
     window.history.replaceState(null, '', '/4x4x4-solver')

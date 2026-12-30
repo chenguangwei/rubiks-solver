@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { ReactNode } from 'react'
-import { I18nProvider, useI18n } from './i18n'
+import { I18nProvider, translatedText, useI18n, type Language } from './i18n'
 
 function setBrowserLanguages(languages: readonly string[]) {
   Object.defineProperty(window.navigator, 'languages', {
@@ -81,5 +81,25 @@ describe('I18nProvider', () => {
     expect(screen.getByTestId('language')).toHaveTextContent('en')
     expect(screen.getByTestId('label')).toHaveTextContent('Cube Solver')
     expect(document.documentElement.lang).toBe('en')
+  })
+
+  it('provides localized translations for live About, FAQ, How-to, and 120-degree notation keys in all languages', () => {
+    const sampleKeys = [
+      'about.heading',
+      'about.puzzle.222.body',
+      'how.444.step.1',
+      'faq.pyraminx.solve.question',
+      'notation.222.faces',
+      'notation.clockwise120',
+      'notation.counter120',
+    ]
+    const nonEnglish: Language[] = ['zh', 'ja', 'ko', 'fr']
+    for (const lang of nonEnglish) {
+      for (const key of sampleKeys) {
+        const value = translatedText(lang, key)
+        expect(value, `${lang}:${key}`).not.toBe(key)
+        expect(value, `${lang}:${key}`).not.toBe(translatedText('en', key))
+      }
+    }
   })
 })

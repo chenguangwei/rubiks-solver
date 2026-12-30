@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Copy, Download, Gift, Hand, Lightbulb, Link, RotateCcw, Sparkles, Ticket, Undo2, X } from 'lucide-react'
+import { appPath } from './appPath'
 import { blindCode, blindPuzzle, newBlind, readBlind, ROUNDS, type BlindRun } from './blind'
 import { BlindArt, ClosedBox } from './BlindArt'
 import { saveBlindArt } from './blindSave'
@@ -42,9 +43,7 @@ function Share({ code, title, artwork }: { code: string; title: string; artwork?
   const party = partyLabels[language]
   const [copied, setCopied] = useState('')
   const [manual, setManual] = useState('')
-  const link = new URL(window.location.href)
-  link.search = '?mode=blind'
-  link.hash = 'blind=' + code
+  const link = new URL(appPath('/?mode=blind#blind=' + code), window.location.origin)
   const local = /^(localhost|127\.[\d.]+|\[::1\]|0\.0\.0\.0)$/.test(link.hostname)
 
   useEffect(() => {

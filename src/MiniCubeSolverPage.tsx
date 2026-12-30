@@ -5,10 +5,9 @@ import CameraScanner from './CameraScanner'
 import { MiniCube3D } from './MiniCube3D'
 import { useI18n } from './i18n'
 import {
-  MINI_CUBE_CORNER_FACES,
-  miniCubeRotateFaces,
   miniCubeStateFingerprint,
   miniCubeStickersForState,
+  stateFrom2x2Facelets,
 } from './miniCubeMapping'
 import { cube222Adapter } from './puzzles/222'
 import type { CubingPatternState } from './puzzles/cubingPattern'
@@ -28,86 +27,6 @@ type MiniCubeStatus =
 
 const PLAYBACK_MS = 700
 const PUZZLE_VALUE = msgKey('practice.short.222')
-
-type FaceletRef = {
-  face: Face
-  pos: number
-}
-
-const FACELET_OFFSETS: Record<Face, number> = {
-  U: 0,
-  R: 4,
-  F: 8,
-  D: 12,
-  L: 16,
-  B: 20,
-}
-
-const CORNER_FACELETS: readonly (readonly FaceletRef[])[] = [
-  [{ face: 'U', pos: 3 }, { face: 'F', pos: 1 }, { face: 'R', pos: 1 }],
-  [{ face: 'U', pos: 1 }, { face: 'R', pos: 0 }, { face: 'B', pos: 0 }],
-  [{ face: 'U', pos: 0 }, { face: 'B', pos: 1 }, { face: 'L', pos: 0 }],
-  [{ face: 'U', pos: 2 }, { face: 'L', pos: 1 }, { face: 'F', pos: 0 }],
-  [{ face: 'D', pos: 1 }, { face: 'R', pos: 3 }, { face: 'F', pos: 3 }],
-  [{ face: 'D', pos: 0 }, { face: 'F', pos: 2 }, { face: 'L', pos: 3 }],
-  [{ face: 'D', pos: 2 }, { face: 'L', pos: 2 }, { face: 'B', pos: 3 }],
-  [{ face: 'D', pos: 3 }, { face: 'B', pos: 2 }, { face: 'R', pos: 2 }],
-]
-
-function faceletAt(facelets: string, ref: FaceletRef): Face {
-  return facelets[FACELET_OFFSETS[ref.face] + ref.pos] as Face
-}
-
-function findCornerPiece(colors: readonly Face[]): { piece: number; orientation: number } | null {
-  for (let piece = 0; piece < MINI_CUBE_CORNER_FACES.length; piece++) {
-    for (let orientation = 0; orientation < 3; orientation++) {
-      const candidate = miniCubeRotateFaces(MINI_CUBE_CORNER_FACES[piece], orientation)
-      if (candidate.every((face, index) => face === colors[index])) {
-        return { piece, orientation }
-      }
-    }
-  }
-  return null
-}
-
-function stateFrom2x2Facelets(facelets: string): { ok: true; state: CubingPatternState } | { ok: false; reason: string } {
-  if (facelets.length !== 24) {
-    return { ok: false, reason: `Expected 24 stickers, got ${facelets.length}` }
-  }
-
-  const usedPieces = new Set<number>()
-  const pieces: number[] = []
-  const orientation: number[] = []
-
-  for (let position = 0; position < CORNER_FACELETS.length; position++) {
-    const colors = CORNER_FACELETS[position].map((ref) => faceletAt(facelets, ref))
-    const corner = findCornerPiece(colors)
-    if (!corner) {
-      return { ok: false, reason: `Invalid 2x2 corner at position ${position + 1}: ${colors.join('')}` }
-    }
-    if (usedPieces.has(corner.piece)) {
-      return { ok: false, reason: `Duplicate 2x2 corner: ${colors.join('')}` }
-    }
-    usedPieces.add(corner.piece)
-    pieces.push(corner.piece)
-    orientation.push(corner.orientation)
-  }
-
-  const solvedState = cube222Adapter.solvedState()
-  return {
-    ok: true,
-    state: {
-      puzzleId: '222',
-      patternData: {
-        ...solvedState.patternData,
-        CORNERS: {
-          pieces,
-          orientation,
-        },
-      },
-    },
-  }
-}
 
 function invertMove(move: string): string {
   if (move.endsWith("'")) return move.slice(0, -1)

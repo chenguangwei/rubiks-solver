@@ -20,12 +20,24 @@ let initialized = false
 let initPromise: Promise<void> | null = null
 
 type PendingRequest = {
+  kind: WorkerInbound['type']
   resolve: (value: unknown) => void
   reject: (e: unknown) => void
   onProgress?: (p: TightSolveProgress) => void
 }
 const pending = new Map<string, PendingRequest>()
 let nextId = 0
+
+function resetWorkerOnFailure(error: Error): void {
+  if (worker) {
+    worker.terminate()
+    worker = null
+  }
+  initialized = false
+  initPromise = null
+  for (const [, h] of pending) h.reject(error)
+  pending.clear()
+}
 
 function ensureWorker(): Worker {
   if (worker) return worker
@@ -48,13 +60,19 @@ function ensureWorker(): Worker {
     }
     pending.delete(msg.id)
   }
+  worker.onerror = (event: ErrorEvent) => {
+    resetWorkerOnFailure(new Error(event.message || 'Solver worker crashed'))
+  }
+  worker.onmessageerror = () => {
+    resetWorkerOnFailure(new Error('Solver worker message error'))
+  }
   return worker
 }
 
 function send(msg: WorkerInbound, onProgress?: (p: TightSolveProgress) => void): Promise<unknown> {
   ensureWorker()
   return new Promise((resolve, reject) => {
-    pending.set(msg.id, { resolve, reject, onProgress })
+    pending.set(msg.id, { kind: msg.type, resolve, reject, onProgress })
     worker!.postMessage(msg)
   })
 }
@@ -66,7 +84,10 @@ function newId(): string {
 export function initSolver(): Promise<void> {
   if (initialized) return Promise.resolve()
   if (initPromise) return initPromise
-  initPromise = send({ id: newId(), type: 'init' }) as Promise<void>
+  initPromise = (send({ id: newId(), type: 'init' }) as Promise<void>).catch((error) => {
+    initPromise = null
+    throw error
+  })
   return initPromise
 }
 
@@ -86,9 +107,17 @@ export type SolveTightOptions = {
 
 export async function solveTight(state: string, options: SolveTightOptions = {}): Promise<Move[]> {
   const cacheKey = `tight-solve:${state}`
-  const cached = await get<Move[]>(cacheKey)
-  if (cached && cached.length > 0) {
-    if (options.onProgress) options.onProgress({ moves: cached, phase: 'done' })
+  let cached: unknown = undefined
+  try {
+    cached = await get<Move[]>(cacheKey)
+  } catch {
+    // IndexedDB may be disabled or blocked in private/embedded contexts.
+  }
+  if (Array.isArray(cached) && cached.length > 0 && cached.every((m): m is Move => typeof m === 'string')) {
+    if (options.onProgress) {
+      options.onProgress({ moves: cached, phase: 'baseline' })
+      options.onProgress({ moves: cached, phase: 'done' })
+    }
     return cached
   }
 
@@ -98,18 +127,25 @@ export async function solveTight(state: string, options: SolveTightOptions = {})
       type: 'solve-tight',
       state,
       deadlineMs: options.deadlineMs ?? 6000,
-      minDepth: options.minDepth ?? 18,
+      minDepth: options.minDepth ?? 20,
     },
     options.onProgress,
   ) as Move[]
 
-  await set(cacheKey, result)
+  try {
+    await set(cacheKey, result)
+  } catch {
+    // Best-effort cache write; keep the computed solution.
+  }
   return result
 }
 
 export function cancelPendingSolves(): void {
-  for (const [, h] of pending) h.reject(new Error('Solver cancelled'))
-  pending.clear()
+  for (const [id, h] of pending) {
+    if (h.kind === 'init') continue
+    h.reject(new Error('Solver cancelled'))
+    pending.delete(id)
+  }
 }
 
 /**
@@ -124,5 +160,6 @@ export function terminateSolver(): void {
   worker = null
   initialized = false
   initPromise = null
-  cancelPendingSolves()
+  for (const [, h] of pending) h.reject(new Error('Solver cancelled'))
+  pending.clear()
 }

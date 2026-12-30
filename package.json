@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",
+    "check:pages": "node scripts/check-pages.mjs",
     "postinstall": "patch-package"
   },
   "dependencies": {

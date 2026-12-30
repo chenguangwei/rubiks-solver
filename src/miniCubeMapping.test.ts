@@ -9,6 +9,7 @@ import {
   miniCubeCubieOnMoveFace,
   miniCubeTurnAngleRad,
   miniCubeTurnAxis,
+  stateFrom2x2Facelets,
 } from './miniCubeMapping'
 
 const FACE_NORMALS: Record<Face, readonly [number, number, number]> = {
@@ -121,5 +122,37 @@ describe('2x2 visual corner mapping', () => {
       ['D', 'L', 'B'],
       ['D', 'B', 'R'],
     ])
+  })
+
+  it('reconstructs scrambled 2x2 camera facelets including asymmetric R facelets', async () => {
+    // Standard camera net after a single F turn from solved:
+    // U=[U,U,L,L], R=[U,R,U,R], F=[F,F,F,F], D=[R,R,D,D], L=[L,D,L,D], B=[B,B,B,B]
+    const parsed = stateFrom2x2Facelets('UULLURURFFFFRRDDLDLDBBBB')
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    const expected = await cube222Adapter.applyMoves(cube222Adapter.solvedState(), 'F')
+    expect(parsed.state.patternData).toEqual(expected.patternData)
+    expect(await cube222Adapter.isSolved(await cube222Adapter.applyMoves(parsed.state, "F'"))).toBe(true)
+  })
+
+  it('rejects 2x2 states with invalid corner twist parity before solving', async () => {
+    // Single twisted UFR corner (U/F/R rotated) — unreachable on a real 2x2
+    const twistedFacelets = 'UUUFRRRRUFUUDDDDLLLLBBBB'
+    const parsed = stateFrom2x2Facelets(twistedFacelets)
+    expect(parsed.ok).toBe(false)
+
+    const solved = cube222Adapter.solvedState()
+    const twistedState = {
+      ...solved,
+      patternData: {
+        ...solved.patternData,
+        CORNERS: {
+          pieces: [...solved.patternData.CORNERS.pieces],
+          orientation: [1, 0, 0, 0, 0, 0, 0, 0],
+        },
+      },
+    }
+    expect(cube222Adapter.isReachable(twistedState)).toBe(false)
+    await expect(cube222Adapter.solve(twistedState)).rejects.toThrow(/Unreachable/)
   })
 })

@@ -25,6 +25,7 @@ type CubingPatternAdapterConfig = {
   eventId: string
   solvePattern?: (pattern: KPattern) => Promise<CubingAlg>
   ignoreOrientationForOrbits?: readonly string[]
+  isReachablePattern?: (state: CubingPatternState) => boolean
 }
 
 function clonePatternData(patternData: KPatternData): KPatternData {
@@ -42,10 +43,16 @@ export function createCubingPatternAdapter(
     if (!kpuzzlePromise) {
       const loader = puzzles[config.puzzleLoaderId]
       if (!loader) throw new Error(`Unknown cubing puzzle: ${config.puzzleLoaderId}`)
-      kpuzzlePromise = loader.kpuzzle().then((loaded) => {
-        kpuzzle = loaded
-        return loaded
-      })
+      kpuzzlePromise = loader.kpuzzle().then(
+        (loaded) => {
+          kpuzzle = loaded
+          return loaded
+        },
+        (error) => {
+          kpuzzlePromise = null
+          throw error
+        },
+      )
     }
     return kpuzzlePromise
   }
@@ -171,13 +178,17 @@ export function createCubingPatternAdapter(
       return validatePatternState(state)
     },
     isReachable(state) {
-      return validatePatternState(state).ok
+      if (!validatePatternState(state).ok) return false
+      return config.isReachablePattern ? config.isReachablePattern(state) : true
     },
     async isSolved(state) {
       const pattern = await toPattern(state)
       return patternMatchesSolved(pattern)
     },
     async solve(state) {
+      if (!this.isReachable(state)) {
+        throw new Error(`Unreachable ${config.id} puzzle state`)
+      }
       if (await this.isSolved(state)) return []
       if (!config.solvePattern) {
         throw new Error(`${config.id} solve requires known scramble history.`)

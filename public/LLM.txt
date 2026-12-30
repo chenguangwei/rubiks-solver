@@ -13,7 +13,11 @@ SolveJoy helps people solve a real or practice 3x3 Rubik's Cube directly in a br
 - Interactive lessons: https://rubikssolver.pro/
 - 3x3 solver: https://rubikssolver.pro/?mode=solve
 - Seven-stage course: https://rubikssolver.pro/?mode=course
-- Cooperative games: https://rubikssolver.pro/?mode=party
+- Daily puzzle: https://rubikssolver.pro/?mode=daily
+- Cooperative games: https://rubikssolver.pro/?mode=party, https://rubikssolver.pro/?mode=blind, https://rubikssolver.pro/?mode=lantern
+- Six-puzzle trail: https://rubikssolver.pro/?mode=trail
+- Multi-puzzle solvers: https://rubikssolver.pro/2x2x2-solver, https://rubikssolver.pro/4x4x4-solver, https://rubikssolver.pro/5x5x5-solver, https://rubikssolver.pro/pyraminx-solver, https://rubikssolver.pro/skewb-solver
+- Beginner articles: https://rubikssolver.pro/how-to-solve-a-2x2-rubiks-cube, https://rubikssolver.pro/how-to-solve-a-4x4-rubiks-cube, https://rubikssolver.pro/how-many-people-can-solve-a-rubiks-cube
 - Site introduction: https://rubikssolver.pro/about
 - Sitemap: https://rubikssolver.pro/sitemap.xml
 
@@ -36,7 +40,7 @@ SolveJoy helps people solve a real or practice 3x3 Rubik's Cube directly in a br
 ## Who it helps
 
 - Beginners who need help restoring a scrambled cube
-- Learners practicing notation, Cross, F2L, OLL, and PLL ideas
+- Learners practicing notation and the seven-stage beginner layer-by-layer method
 - Players who want legal scrambles, solution comparison, and repeatable practice states
 - Teachers or content creators who need a shareable cube state and visual explanation
 

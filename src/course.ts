@@ -58,7 +58,12 @@ export function readCourse(): Run | null {
         && list.every(m => typeof m === 'string' && parseMove(m)))
       || !Number.isInteger(run.anchor) || run.anchor < 0 || run.anchor > run.moves.length
       || (run.stage === -1 && (!run.setup.length || run.moves.join(' ') !== run.setup.slice(0, run.moves.length).join(' ')))
-      || (run.stage === STAGES && run.origin !== SOLVED_STATE)) return null
+      || (run.stage === STAGES && (run.origin !== SOLVED_STATE || run.moves.length > 0))) return null
+    if (run.stage >= 0 && run.stage < STAGES && !run.solo) {
+      const expected = guideGroups(run.origin, run.stage).flatMap(group => group.moves)
+      const guidedMoves = run.moves.slice(run.anchor)
+      if (guidedMoves.length > expected.length || guidedMoves.some((move, i) => move !== expected[i])) return null
+    }
     return run
   } catch {
     return null

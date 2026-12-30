@@ -407,19 +407,27 @@ function getLocalStorage(): Storage | null {
 }
 
 function readNumber(key: string): number {
-  const raw = getLocalStorage()?.getItem(key) ?? null
-  const n = raw ? parseInt(raw, 10) : 0
-  return Number.isFinite(n) ? n : 0
+  try {
+    const raw = getLocalStorage()?.getItem(key) ?? null
+    const n = raw ? parseInt(raw, 10) : 0
+    return Number.isFinite(n) ? n : 0
+  } catch {
+    return 0
+  }
 }
 
 function writeNumber(key: string, value: number) {
-  getLocalStorage()?.setItem(key, String(value))
+  try {
+    getLocalStorage()?.setItem(key, String(value))
+  } catch {
+    // Ignore storage quota / privacy mode failures.
+  }
 }
 
 function readStringArray(key: string): string[] {
-  const raw = getLocalStorage()?.getItem(key)
-  if (!raw) return []
   try {
+    const raw = getLocalStorage()?.getItem(key)
+    if (!raw) return []
     const parsed = JSON.parse(raw)
     return Array.isArray(parsed) ? parsed.filter((item) => typeof item === 'string') : []
   } catch {
@@ -428,7 +436,11 @@ function readStringArray(key: string): string[] {
 }
 
 function writeStringArray(key: string, value: string[]) {
-  getLocalStorage()?.setItem(key, JSON.stringify(value.slice(0, 12)))
+  try {
+    getLocalStorage()?.setItem(key, JSON.stringify(value.slice(0, 12)))
+  } catch {
+    // Ignore storage quota / privacy mode failures.
+  }
 }
 
 function nowMs(): number {
@@ -615,7 +627,9 @@ function App() {
   }
 
   useEffect(() => {
-    initSolver().then(() => setSolverStatus('ready'))
+    if (!isSolverReady()) {
+      initSolver().then(() => setSolverStatus('ready')).catch(() => {})
+    }
   }, [])
 
   // stateRef tracks the latest committed state so async solve handlers can
@@ -625,10 +639,24 @@ function App() {
   useEffect(() => {
     stateRef.current = state
   }, [state])
+  const clearedRef = useRef(cleared)
+  useEffect(() => {
+    clearedRef.current = cleared
+  }, [cleared])
   const solveBusyRef = useRef<SolveMode | null>(null)
   useEffect(() => {
     solveBusyRef.current = solveBusy
   }, [solveBusy])
+  const tightHardTimerRef = useRef<number | null>(null)
+  const clearTightHardTimer = useCallback(() => {
+    if (tightHardTimerRef.current !== null) {
+      window.clearTimeout(tightHardTimerRef.current)
+      tightHardTimerRef.current = null
+    }
+  }, [])
+  useEffect(() => () => {
+    clearTightHardTimer()
+  }, [clearTightHardTimer])
 
   const timerActive = activeTab === 'solve' && (
     (solveStartedAt !== null && solveFinishedAt === null) || challengeStartedAt !== null
@@ -643,6 +671,7 @@ function App() {
     // If a solve is in flight when the cube state changes (random scramble,
     // reset, sticker edit, paste, drop), cancel the pending request.
     // The worker will discard the result when it eventually finishes.
+    clearTightHardTimer()
     if (solveBusyRef.current) {
       cancelPendingSolves()
       setSolveBusy(null)
@@ -665,14 +694,14 @@ function App() {
     setFeedback(null)
     setPracticeMessage(null)
     setPracticeCaseId(null)
-  }, [])
+  }, [clearTightHardTimer])
 
   useEffect(() => {
     function handlePopState() {
       const nextTab = readInitialTab()
       if (nextTab === 'learn') {
         const lesson = linkedLesson(window.location.search)
-        if (lesson !== undefined) setLevel(lesson)
+        setLevel(lesson ?? Math.max(0, lessons.findIndex((_, i) => !clearedRef.current.includes(i))))
       }
       if (nextTab === 'daily' || nextTab === 'learn') setLessonAttempt(v => v + 1)
       if (nextTab === 'steps') setGuidePuzzleId(linkedGuide())
@@ -686,6 +715,7 @@ function App() {
       setCourseInput(undefined)
       setActiveTab(nextTab)
       setAutoPlay(false)
+      setShowScanner(false)
       setShareCard(null)
       setSolverMenuOpen(false)
       setUtilityPanel(null)
@@ -802,13 +832,16 @@ function App() {
     // Hard timeout: if a single solve() call inside the worker blows past
     // the soft deadline (~6s) we terminate the worker and recover with the
     // best progress we've heard so far.
+    clearTightHardTimer()
     const hardTimer = window.setTimeout(() => {
+      tightHardTimerRef.current = null
       timedOut = true
       terminateSolver()
       if (stateRef.current === requestState) {
         if (latestProgress) {
           setMoves(latestProgress)
           setSolveMode('tight')
+          setSolveSurface(latestProgress.length ? 'ai' : 'setup')
           setTightInfo({ baseline, current: latestProgress.length })
           const saved = Math.max(0, baseline - latestProgress.length)
           if (saved > 0) bumpSavedTotals(saved)
@@ -820,20 +853,21 @@ function App() {
       }
       setSolveBusy(null)
       setSolverStatus('initializing')
-      initSolver().then(() => setSolverStatus('ready'))
+      initSolver().then(() => setSolverStatus('ready')).catch(() => {})
     }, TIGHT_HARD_TIMEOUT_MS)
+    tightHardTimerRef.current = hardTimer
 
     try {
       const result = await solveTight(requestState, {
         deadlineMs: TIGHT_DEADLINE_MS,
         onProgress: ({ moves: m, phase }) => {
           if (stateRef.current !== requestState) return
-          if (phase === 'baseline') baseline = m.length
+          if (phase === 'baseline' || baseline === 0) baseline = m.length
           latestProgress = m
           setTightInfo({ baseline, current: m.length })
         },
       })
-      window.clearTimeout(hardTimer)
+      clearTightHardTimer()
       if (timedOut) return
       if (stateRef.current !== requestState) return
       setMoves(result)
@@ -844,11 +878,11 @@ function App() {
       setSolveStartedAt(startedAt)
       setSolveFinishedAt(null)
       setFeedback('correct')
-      setTightInfo({ baseline, current: result.length })
-      const saved = Math.max(0, baseline - result.length)
+      setTightInfo({ baseline: baseline || result.length, current: result.length })
+      const saved = Math.max(0, (baseline || result.length) - result.length)
       if (saved > 0) bumpSavedTotals(saved)
     } catch (err) {
-      window.clearTimeout(hardTimer)
+      clearTightHardTimer()
       if (timedOut) return
       if (stateRef.current !== requestState) return
       const message = err instanceof Error ? err.message : String(err)
@@ -867,11 +901,12 @@ function App() {
   }
 
   function handleCancelTight() {
+    clearTightHardTimer()
     terminateSolver()
     setSolveBusy(null)
     setTightInfo(null)
     setSolverStatus('initializing')
-    initSolver().then(() => setSolverStatus('ready'))
+    initSolver().then(() => setSolverStatus('ready')).catch(() => {})
   }
 
   function shareCube(cube: string) {
@@ -1042,8 +1077,15 @@ function App() {
     setCourseInput(undefined)
     setUtilityPanel(null)
     setAutoPlay(false)
+    setShowScanner(false)
     setShareCard(null)
     setSolveError(null)
+    if (tab !== 'scan' && tab !== 'solve' && solveBusyRef.current) {
+      clearTightHardTimer()
+      cancelPendingSolves()
+      setSolveBusy(null)
+      setTightInfo(null)
+    }
     if (document.documentElement.scrollTop > 0) window.scrollTo(0, 0)
     const nextPuzzleId = puzzleIdForTab(tab)
     if (nextPuzzleId) setGuidePuzzleId(nextPuzzleId)
@@ -1056,8 +1098,10 @@ function App() {
         : tab === 'blind' ? pathForTab(tab) + blindProgress.current
         : tab === 'steps' ? guidePath(guide)
         : tab === 'trail' ? appPath(journeyPath(trailPuzzle, true)) : pathForTab(tab)
-      if (window.location.pathname + window.location.search + window.location.hash !== nextPath) {
+      const currentFull = window.location.pathname + window.location.search + window.location.hash
+      if (currentFull !== nextPath) {
         window.history.pushState(null, '', nextPath)
+        if (tab === 'daily') setLessonAttempt(v => v + 1)
       }
     }
     if (tab === 'solve' && validation.ok && !moves && solverStatus === 'ready') {
@@ -1170,7 +1214,11 @@ function App() {
 
       <header className="game-header" aria-label={t('app.workspace')}>
         <div className="site-brand"><a href={appPath('/')} aria-label={'SolveJoy · ' + copy.learn} title={copy.learn}
-          onClick={e => { e.preventDefault(); switchTab('learn') }}>
+          onClick={e => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+            e.preventDefault()
+            switchTab('learn')
+          }}>
           <img src={logo} alt="" /><span className="brand-name">Solve<span>Joy</span>
             <small>Rubik’s Cube Solver</small>
           </span>
@@ -1196,7 +1244,11 @@ function App() {
           </div>
           <a href={guidePath(activePuzzleId)} className="guide-link" aria-label={desk.guide} title={desk.guide}
             aria-current={activeTab === 'steps' ? 'page' : undefined}
-            onClick={e => { e.preventDefault(); switchTab('steps') }}><BookOpen /><span>{desk.guide}</span></a>
+            onClick={e => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+              e.preventDefault()
+              switchTab('steps')
+            }}><BookOpen /><span>{desk.guide}</span></a>
         </nav>
         <div className="game-tools" aria-label={t('app.utilities')}>
           {(activeTab === 'learn' || activeTab === 'daily') && <a href="#path" title={copy.earned} aria-label={copy.earned + ' ' + cleared.length}
@@ -1754,6 +1806,7 @@ function SeoArticlePage({
           className="seo-article-cta"
           href={appPath(article.primaryCta.href)}
           onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
             event.preventDefault()
             onNavigate(article.primaryCta.target)
           }}
@@ -1796,6 +1849,7 @@ function SeoArticlePage({
                   key={link.href}
                   href={appPath(link.href)}
                   onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
                     event.preventDefault()
                     onNavigate(link.target)
                   }}
@@ -1830,6 +1884,7 @@ function SeoResourceLinks({ onNavigate }: { onNavigate: (tab: WorkspaceTab) => v
               key={id}
               href={appPath(SEO_ARTICLE_ROUTES[id])}
               onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
                 event.preventDefault()
                 onNavigate(id)
               }}
@@ -1939,6 +1994,7 @@ function AboutPage({
                 key={id}
                 href={appPath(SEO_ARTICLE_ROUTES[id])}
                 onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
                   event.preventDefault()
                   onOpenArticle(id)
                 }}
@@ -2368,6 +2424,7 @@ function Solution({
 
 function Notation({ activePuzzleId }: { activePuzzleId: PuzzleId }) {
   const { t } = useI18n()
+  const is120 = activePuzzleId === 'pyraminx' || activePuzzleId === 'skewb'
   const notationMoves =
     activePuzzleId === 'pyraminx'
       ? ['U', 'R', 'L', 'B', 'u', 'r', 'l', 'b']
@@ -2387,13 +2444,15 @@ function Notation({ activePuzzleId }: { activePuzzleId: PuzzleId }) {
           ))}{' '}
           - {t(`notation.${activePuzzleId}.faces`)}
         </li>
-        <li>{t('notation.clockwise')}</li>
+        <li>{t(is120 ? 'notation.clockwise120' : 'notation.clockwise')}</li>
         <li>
-          <code>'</code> {t('notation.counter').replace("' ", '')}
+          <code>'</code> {t(is120 ? 'notation.counter120' : 'notation.counter').replace("' ", '')}
         </li>
-        <li>
-          <code>2</code> {t('notation.double').replace('2 ', '')}
-        </li>
+        {!is120 && (
+          <li>
+            <code>2</code> {t('notation.double').replace('2 ', '')}
+          </li>
+        )}
       </ul>
     </details>
   )

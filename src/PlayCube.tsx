@@ -344,7 +344,7 @@ function CubeView({ state, onMove, onPaint, reducedMotion, highlightFace, guidan
         if (e.ctrlKey || e.metaKey || e.altKey) return
         const face = e.key.toUpperCase()
         if (onMove && FACES.includes(face as Face)) {
-          if (!e.repeat) onMove(face + (e.shiftKey ? "'" : ''))
+          if (!e.repeat && !turn) onMove(face + (e.shiftKey ? "'" : ''))
         } else if (e.key === 'Home') setView(viewFor(focus))
         else if (e.key === 'ArrowLeft') rotate(view, -.3, 0)
         else if (e.key === 'ArrowRight') rotate(view, .3, 0)
@@ -379,7 +379,9 @@ function CubeView({ state, onMove, onPaint, reducedMotion, highlightFace, guidan
           if (short || g.move) return
           g.tile = undefined
         }
-        const scale = Math.PI / e.currentTarget.getBoundingClientRect().width
+        const width = e.currentTarget.getBoundingClientRect().width
+        if (width <= 0) return
+        const scale = Math.PI / width
         rotate(g.start, dx * scale, dy * scale)
       }}
       onPointerCancel={stopGesture}

@@ -1,17 +1,21 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { PartyInvite } from './PartyInvite'
 import { encodeRelay, patterns, type Relay } from './party'
 import { createPartyCard, savePartyCard } from './partyCard'
 import { SocialButton } from './SocialShare'
+import { createSocialPoster } from './socialPoster'
 
 vi.mock('./partyCard', () => ({ createPartyCard: vi.fn(), savePartyCard: vi.fn() }))
 vi.mock('./SocialShare', { spy: true })
-vi.mock('./socialPoster', () => ({ createSocialPoster: vi.fn().mockResolvedValue(new Blob()) }))
+vi.mock('./socialPoster', () => ({ createSocialPoster: vi.fn() }))
 
 const game: Relay = { theme: 'ocean', players: 3, level: 5, moves: ['R', 'U', "F'", "U'"] }
 const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
 const writeText = vi.fn()
+beforeEach(() => {
+  vi.mocked(createSocialPoster).mockResolvedValue(new Blob())
+})
 function show(mode: 'invite' | 'pass' | 'join', round = game) {
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
   const close = vi.fn()
