@@ -45,12 +45,12 @@ type PlayCubeProps = {
 }
 
 const paints: Record<Face, string[]> = {
-  U: ['#ffffff', '#f8fbff', '#dce6f2'],
-  R: ['#f02a46', '#d80b2a', '#a8001d'],
-  F: ['#3ce896', '#0ec976', '#029e5a'],
-  D: ['#fff873', '#ffe61a', '#f2cf00'],
-  L: ['#ff9b24', '#ff7300', '#e05800'],
-  B: ['#4faeff', '#1c7cf0', '#074fd6'],
+  U: ['#ffffff', '#fafcff', '#edf2f8'],
+  R: ['#e31a38', '#d80b2a', '#c40623'],
+  F: ['#1fd683', '#0ec976', '#08b568'],
+  D: ['#ffef47', '#ffe61a', '#f5d90a'],
+  L: ['#ff8414', '#ff7300', '#ef6500'],
+  B: ['#338ef5', '#1c7cf0', '#126be3'],
 }
 
 const shells: Record<CubeTheme, string[]> = {
@@ -770,13 +770,13 @@ function CubeView({ state, onMove, onPaint, reducedMotion, highlightFace, guidan
                           opacity={stickers.length === 1 ? 1 : stickers.length === 2 ? .9 : .74} />
                       </g>
                     )}
-                    <path d={path} fill={light > 0 ? '#fff' : '#15296a'} fillOpacity={Math.abs(light) * .08}
+                    <path d={path} fill={light > 0 ? '#fff' : '#000'} fillOpacity={Math.abs(light) * .025}
                       stroke={fill('edge')} strokeWidth="7" />
                     {isActiveHovered && !turn && (
-                      <path d={path} fill="#ffffff" fillOpacity="0.16" stroke="#fffbe2" strokeWidth="11" pointerEvents="none" />
+                      <path d={path} fill="#ffffff" fillOpacity="0.07" stroke="#fffbe2" strokeWidth="10" pointerEvents="none" />
                     )}
                     {!turn && (highlightFace === face || (inPreviewLayer && (hoveredGizmoMove || liveDrag))) && (
-                      <path d={path} fill="none" stroke="#ffeb70" strokeWidth={hoveredGizmoMove || liveDrag ? '11' : '9'} pointerEvents="none" />
+                      <path d={path} fill="none" stroke="#ffeb70" strokeWidth={hoveredGizmoMove || liveDrag ? '9' : '8'} pointerEvents="none" />
                     )}
                     {marks?.includes(index) && (
                       <g data-target={index} fill="none">

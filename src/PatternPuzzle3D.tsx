@@ -63,8 +63,8 @@ function StickerPolygonMesh({
   const geometry = useMemo(() => buildPolygonGeometry(sticker.vertices), [sticker.vertices])
   useEffect(() => () => geometry.dispose(), [geometry])
 
-  const emissive = layerHighlighted ? '#ffcf33' : highlighted ? '#ffffff' : '#000000'
-  const emissiveIntensity = layerHighlighted ? 0.28 : highlighted ? 0.14 : 0
+  const emissive = layerHighlighted || highlighted ? '#ffffff' : '#000000'
+  const emissiveIntensity = layerHighlighted ? 0.09 : highlighted ? 0.07 : 0
 
   return (
     <mesh
@@ -276,10 +276,10 @@ function PatternScene({
 
   return (
     <>
-      <ambientLight intensity={1.55} />
-      <hemisphereLight args={['#ffffff', '#d8f1ff', 0.85]} />
-      <directionalLight position={[6, 10, 8]} intensity={1.35} />
-      <directionalLight position={[-5, 2, 6]} intensity={0.6} />
+      <ambientLight intensity={2.15} />
+      <hemisphereLight args={['#ffffff', '#f2f4f8', 0.5]} />
+      <directionalLight position={[6, 10, 8]} intensity={0.55} />
+      <directionalLight position={[-6, -4, -6]} intensity={0.3} />
       <BackingCore faces={model.backingFaces} />
       {staticStickers.map(sticker => (
         <StickerPolygonMesh

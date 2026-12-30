@@ -210,9 +210,10 @@ function Scene({ state }: { state: string }) {
 
   return (
     <>
-      <ambientLight intensity={0.65} />
-      <directionalLight position={[5, 8, 5]} intensity={0.8} />
-      <directionalLight position={[-3, -2, -4]} intensity={0.25} />
+      <ambientLight intensity={1.9} />
+      <hemisphereLight args={['#ffffff', '#f2f4f8', 0.45]} />
+      <directionalLight position={[5, 8, 5]} intensity={0.55} />
+      <directionalLight position={[-5, -4, -5]} intensity={0.3} />
       {filteredStatic.map((c) => (
         <CubieMesh key={c.key} position={c.position} colors={c.colors} />
       ))}

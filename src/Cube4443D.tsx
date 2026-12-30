@@ -142,13 +142,8 @@ function CubieMesh({
       {MATERIAL_FACES.map((face, index) => {
         const colorFace = cubie.colors[face]
         const isHovered = hoveredStickerId === `${cubie.key}:${face}`
-        const emissive =
-          colorFace && layerHighlighted
-            ? '#ffcf33'
-            : colorFace && isHovered
-              ? '#ffffff'
-              : '#000000'
-        const emissiveIntensity = colorFace && layerHighlighted ? 0.28 : colorFace && isHovered ? 0.16 : 0
+        const emissive = colorFace && (layerHighlighted || isHovered) ? '#ffffff' : '#000000'
+        const emissiveIntensity = colorFace && layerHighlighted ? 0.09 : colorFace && isHovered ? 0.07 : 0
         return (
           <meshStandardMaterial
             key={face}
@@ -308,10 +303,10 @@ function Cube444Scene({
 
   return (
     <>
-      <ambientLight intensity={1.55} />
-      <hemisphereLight args={['#ffffff', '#d8f1ff', 0.85]} />
-      <directionalLight position={[6, 10, 8]} intensity={1.35} />
-      <directionalLight position={[-5, 2, 6]} intensity={0.6} />
+      <ambientLight intensity={2.15} />
+      <hemisphereLight args={['#ffffff', '#f2f4f8', 0.5]} />
+      <directionalLight position={[6, 10, 8]} intensity={0.55} />
+      <directionalLight position={[-6, -4, -6]} intensity={0.3} />
       {staticCubies.map((cubie) => (
         <CubieMesh
           key={cubie.key}

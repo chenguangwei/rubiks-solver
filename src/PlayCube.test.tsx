@@ -285,4 +285,26 @@ describe('PlayCube', () => {
     fireEvent.click(container.querySelector('[data-gizmo-move="U"]')!)
     expect(onMove).toHaveBeenLastCalledWith('U')
   })
+
+  it('keeps directional shading neutral and subtle so sticker hues stay consistent during turns', () => {
+    const { container, rerender } = render(<PlayCube {...initial} />)
+    const checkShading = () => {
+      const overlays = Array.from(container.querySelectorAll('[data-index] path[fill-opacity]'))
+      expect(overlays.length).toBeGreaterThan(0)
+      for (const el of overlays) {
+        expect(['#fff', '#000']).toContain(el.getAttribute('fill'))
+        expect(Number(el.getAttribute('fill-opacity'))).toBeLessThanOrEqual(0.03)
+      }
+    }
+    checkShading()
+
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1)
+    try {
+      rerender(<PlayCube {...initial} state={applyMoves(SOLVED_STATE, 'R')} />)
+      act(() => raf.mock.lastCall![0](performance.now() + 150))
+      checkShading()
+    } finally {
+      raf.mockRestore()
+    }
+  })
 })
