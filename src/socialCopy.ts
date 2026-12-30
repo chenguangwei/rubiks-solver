@@ -1,4 +1,5 @@
 import type { Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 const en = {
   heading: 'Share with friends', story: 'Story', square: 'Square', save: 'Save image', send: 'Share image', native: 'More apps',
   caption: 'Copy caption', downloaded: 'Image ready', error: 'Couldn’t share. Save the image or copy the link instead.',
@@ -11,6 +12,11 @@ const en = {
 }
 export const socialCopy: Record<Language, typeof en> = {
   en,
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].socialCopy,
+  ru: EXTRA_LOCALES.ru.socialCopy,
+  es: EXTRA_LOCALES.es.socialCopy,
+  pt: EXTRA_LOCALES.pt.socialCopy,
+  de: EXTRA_LOCALES.de.socialCopy,
   zh: {
     heading: '分享给朋友', story: '竖版', square: '方图', save: '保存图片', send: '分享图片', native: '更多应用',
     caption: '复制文案', downloaded: '图片已生成', error: '分享未完成，可以保存图片或复制链接。',

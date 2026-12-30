@@ -1,11 +1,17 @@
 import { FACES, type Face } from './cube'
 import type { Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 
 const DIRECT_HINTS: Record<Language, string> = {
   zh: '悬停贴纸点箭头，或直接滑动魔方转动',
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].directHint,
   en: 'Hover a tile for arrows, or swipe directly on the puzzle',
   ja: 'マスに重ねて矢印を押すか、そのままスライド',
   ko: '칸에 올려 화살표를 누르거나 직접 밀어 돌리세요',
+  ru: EXTRA_LOCALES.ru.directHint,
+  es: EXTRA_LOCALES.es.directHint,
+  pt: EXTRA_LOCALES.pt.directHint,
+  de: EXTRA_LOCALES.de.directHint,
   fr: 'Survole une case pour les flèches ou glisse directement',
 }
 

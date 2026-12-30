@@ -18,9 +18,14 @@ type InviteProps = {
 
 const errors = {
   zh: ['请手动复制下方内容。', '图卡保存失败，请重试。'],
+  'zh-Hant': ['請手動複製下方內容。', '圖卡儲存失敗，請再試一次。'],
   en: ['Copy the text below manually.', 'Could not save the card. Try again.'],
   ja: ['下のテキストをコピーしてください。', 'カードを保存できません。もう一度お試しください。'],
   ko: ['아래 내용을 직접 복사하세요.', '카드를 저장하지 못했어요. 다시 시도해 주세요.'],
+  ru: ['Скопируй текст ниже вручную.', 'Не удалось сохранить карточку. Попробуй ещё раз.'],
+  es: ['Copia el texto de abajo manualmente.', 'No se pudo guardar la tarjeta. Inténtalo de nuevo.'],
+  pt: ['Copie o texto abaixo manualmente.', 'Não foi possível salvar o cartão. Tente novamente.'],
+  de: ['Kopiere den Text unten manuell.', 'Karte konnte nicht gespeichert werden. Versuch es nochmal.'],
   fr: ['Copie le texte ci-dessous.', 'Impossible d’enregistrer la carte. Réessaie.'],
 }
 

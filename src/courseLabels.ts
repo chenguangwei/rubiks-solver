@@ -1,4 +1,5 @@
 import type { Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 
 const zh = {
   sync: '手里的魔方每转一次，就点一下对应的动作。',
@@ -325,4 +326,15 @@ const fr = {
   },
 }
 
-export const courseLabels: Record<Language, typeof zh> = { zh, en, ja, ko, fr }
+export const courseLabels: Record<Language, typeof zh> = {
+  zh,
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].courseLabels,
+  en,
+  ja,
+  ko,
+  ru: EXTRA_LOCALES.ru.courseLabels,
+  es: EXTRA_LOCALES.es.courseLabels,
+  pt: EXTRA_LOCALES.pt.courseLabels,
+  de: EXTRA_LOCALES.de.courseLabels,
+  fr,
+}

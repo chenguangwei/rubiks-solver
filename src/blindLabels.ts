@@ -1,4 +1,5 @@
 import type { Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 
 const zh = {
   title: '双人盲盒', target: '目标', live: '当前魔方', pick: '挑一颗星', turn: '接住这颗星',
@@ -76,4 +77,15 @@ const fr: typeof zh = {
   names: ['Ailes célestes', 'Jardin boréal', 'Cœurs jumeaux'],
 }
 
-export const blindLabels: Record<Language, typeof zh> = { zh, en, ja, ko, fr }
+export const blindLabels: Record<Language, typeof zh> = {
+  zh,
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].blindLabels,
+  en,
+  ja,
+  ko,
+  ru: EXTRA_LOCALES.ru.blindLabels,
+  es: EXTRA_LOCALES.es.blindLabels,
+  pt: EXTRA_LOCALES.pt.blindLabels,
+  de: EXTRA_LOCALES.de.blindLabels,
+  fr,
+}

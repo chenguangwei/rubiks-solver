@@ -1,10 +1,11 @@
 import { translatedText, type Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 import type { PuzzleId } from './puzzles/types'
 
 export function guideHeading(language: Language, puzzle: PuzzleId, name: string) {
-  return language === 'zh' || language === 'en'
-    ? translatedText(language, 'guide.' + puzzle + '.heading')
-    : puzzleGuideCopy[language].title.replace('{puzzle}', name)
+  const key = 'guide.' + puzzle + '.heading'
+  const text = translatedText(language, key)
+  return text && text !== key ? text : puzzleGuideCopy[language].title.replace('{puzzle}', name)
 }
 
 const en = {
@@ -26,6 +27,11 @@ const en = {
 
 export const puzzleGuideCopy: Record<Language, typeof en> = {
   en,
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].puzzleGuideCopy,
+  ru: EXTRA_LOCALES.ru.puzzleGuideCopy,
+  es: EXTRA_LOCALES.es.puzzleGuideCopy,
+  pt: EXTRA_LOCALES.pt.puzzleGuideCopy,
+  de: EXTRA_LOCALES.de.puzzleGuideCopy,
   zh: {
     title: '{puzzle}指南',
     start: '摆出示例', ready: '开始复原', reset: '重播',

@@ -1,4 +1,5 @@
 import type { Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 
 const zh = {
   title: '一起拼灯会', goal: '拼出右边的图案，点亮一盏灯。', hint: '跟着箭头转动魔方。', color: '灯色',
@@ -13,6 +14,11 @@ const zh = {
 
 export const lanternCopy: Record<Language, typeof zh> = {
   zh,
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].lanternCopy,
+  ru: EXTRA_LOCALES.ru.lanternCopy,
+  es: EXTRA_LOCALES.es.lanternCopy,
+  pt: EXTRA_LOCALES.pt.lanternCopy,
+  de: EXTRA_LOCALES.de.lanternCopy,
   en: {
     title: 'Lantern festival', goal: 'Match the pattern to light a lantern.', hint: 'Follow the arrow on the cube.', color: 'Lantern color',
     colors: ['Red', 'Gold', 'Jade', 'Blue', 'Violet'], lit: 'Lit up!', lamps: 'Lanterns', team: 'Team size',

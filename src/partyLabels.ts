@@ -1,4 +1,6 @@
 import type { Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
+import type { PartyLabels } from './locales/types'
 
 const zh = {
   nav: '花样派对', skin: '魔方主题', style: '转动提示', styles: ['图示', '图示 + 记号', '专业记号'],
@@ -96,4 +98,15 @@ const fr: typeof zh = {
   real: 'Touche le modèle pour comparer les six faces ou pour suivre les gestes sur un vrai cube résolu orienté comme à l’écran.',
 }
 
-export const partyLabels: Record<Language, typeof zh> = { zh, en, ja, ko, fr }
+export const partyLabels: Record<Language, PartyLabels> = {
+  zh: zh as PartyLabels,
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].partyLabels,
+  en: en as PartyLabels,
+  ja: ja as PartyLabels,
+  ko: ko as PartyLabels,
+  ru: EXTRA_LOCALES.ru.partyLabels,
+  es: EXTRA_LOCALES.es.partyLabels,
+  pt: EXTRA_LOCALES.pt.partyLabels,
+  de: EXTRA_LOCALES.de.partyLabels,
+  fr: fr as PartyLabels,
+}

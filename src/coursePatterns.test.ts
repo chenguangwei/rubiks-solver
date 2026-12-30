@@ -12,8 +12,8 @@ function at(state: string, ...indices: number[]) {
 }
 
 describe('course pattern handbook', () => {
-  it('uses the same executable examples in all five languages', () => {
-    expect(Object.keys(coursePatterns).sort()).toEqual(['en', 'fr', 'ja', 'ko', 'zh'])
+  it('uses the same executable examples in all ten languages', () => {
+    expect(Object.keys(coursePatterns).sort()).toEqual(['de', 'en', 'es', 'fr', 'ja', 'ko', 'pt', 'ru', 'zh', 'zh-Hant'])
     for (const stages of Object.values(coursePatterns)) {
       expect(stages).toHaveLength(7)
       expect(stages.map(stage => stage.map(p => p.formula))).toEqual(formulas)

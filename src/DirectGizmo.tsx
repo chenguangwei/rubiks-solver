@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import type { FloatingArrow } from './directTurn'
 import { useI18n, type Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 import './DirectGizmo.css'
 
 type DirectGizmoProps = {
@@ -17,9 +18,14 @@ type DirectGizmoProps = {
 
 const ASSIST_TOGGLE_LABELS: Record<Language, string> = {
   zh: '按钮操作（备选）',
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].assistToggle,
   en: 'Button controls',
   ja: 'ボタン操作（補助）',
   ko: '버튼 조작 (보조)',
+  ru: EXTRA_LOCALES.ru.assistToggle,
+  es: EXTRA_LOCALES.es.assistToggle,
+  pt: EXTRA_LOCALES.pt.assistToggle,
+  de: EXTRA_LOCALES.de.assistToggle,
   fr: 'Boutons (optionnel)',
 }
 

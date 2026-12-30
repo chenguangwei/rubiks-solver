@@ -1,14 +1,20 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { EXTRA_LOCALES, LOCALE_UPGRADES } from './locales'
 
-export type Language = 'en' | 'zh' | 'ja' | 'ko' | 'fr'
+export type Language = 'en' | 'zh' | 'zh-Hant' | 'ja' | 'ko' | 'ru' | 'es' | 'pt' | 'de' | 'fr'
 
 export const LANGUAGE_OPTIONS: readonly { code: Language; label: string; nativeName: string }[] = [
   { code: 'en', label: 'English', nativeName: 'English' },
-  { code: 'zh', label: 'Chinese', nativeName: '中文' },
+  { code: 'zh', label: 'Simplified Chinese', nativeName: '简体中文' },
+  { code: 'zh-Hant', label: 'Traditional Chinese', nativeName: '繁體中文' },
   { code: 'ja', label: 'Japanese', nativeName: '日本語' },
   { code: 'ko', label: 'Korean', nativeName: '한국어' },
+  { code: 'ru', label: 'Russian', nativeName: 'Русский' },
+  { code: 'es', label: 'Spanish', nativeName: 'Español' },
+  { code: 'pt', label: 'Portuguese', nativeName: 'Português' },
+  { code: 'de', label: 'German', nativeName: 'Deutsch' },
   { code: 'fr', label: 'French', nativeName: 'Français' },
 ]
 
@@ -18,8 +24,13 @@ const LS_LANGUAGE_SOURCE = 'rubiks-solver:language-source'
 const HTML_LANG: Record<Language, string> = {
   en: 'en',
   zh: 'zh-Hans',
+  'zh-Hant': 'zh-Hant',
   ja: 'ja',
   ko: 'ko',
+  ru: 'ru',
+  es: 'es',
+  pt: 'pt',
+  de: 'de',
   fr: 'fr',
 }
 
@@ -2295,7 +2306,20 @@ const fr: Messages = {
   'practice.message.linkCopied': 'Lien du solveur {puzzle} copié.',
 }
 
-const dictionaries: Record<Language, Messages> = { en, zh, ja, ko, fr }
+const dictionaries: Record<Language, Messages> = {
+  en,
+  zh,
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].messages,
+  ja: { ...LOCALE_UPGRADES.ja.missingMessages, ...ja },
+  ko: { ...LOCALE_UPGRADES.ko.missingMessages, ...ko },
+  ru: EXTRA_LOCALES.ru.messages,
+  es: EXTRA_LOCALES.es.messages,
+  pt: EXTRA_LOCALES.pt.messages,
+  de: EXTRA_LOCALES.de.messages,
+  fr: { ...LOCALE_UPGRADES.fr.missingMessages, ...fr },
+}
+
+export const ALL_MESSAGE_KEYS: readonly string[] = Object.keys(en)
 
 export function translatedText(language: Language, key: string) {
   return dictionaries[language][key] ?? en[key] ?? key
@@ -2321,7 +2345,18 @@ const defaultI18n: I18nContextValue = {
 
 function normalizeLanguage(input: string | null | undefined): Language | null {
   if (!input) return null
-  const code = input.toLowerCase().split('-')[0]
+  const normalized = input.trim().toLowerCase().replace(/_/g, '-')
+  if (!normalized) return null
+  if (
+    normalized === 'zh-hant' ||
+    normalized.startsWith('zh-hant-') ||
+    normalized === 'zh-tw' ||
+    normalized === 'zh-hk' ||
+    normalized === 'zh-mo'
+  ) {
+    return 'zh-Hant'
+  }
+  const code = normalized.split('-')[0]
   return LANGUAGE_OPTIONS.some((option) => option.code === code) ? (code as Language) : null
 }
 

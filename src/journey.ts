@@ -1,4 +1,5 @@
 import type { Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 import { getPuzzleDefinition } from './puzzles/catalog'
 import type { PuzzleId } from './puzzles/types'
 import { readPreference } from './themes'
@@ -146,4 +147,15 @@ const fr: typeof zh = {
   shareNote: 'Passe l’appareil ou envoie le dernier code. Enregistre l’image ou partage son lien.',
 }
 
-export const journeyCopy: Record<Language, typeof zh> = { zh, en, ja, ko, fr }
+export const journeyCopy: Record<Language, typeof zh> = {
+  zh,
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].journeyCopy,
+  en,
+  ja,
+  ko,
+  ru: EXTRA_LOCALES.ru.journeyCopy,
+  es: EXTRA_LOCALES.es.journeyCopy,
+  pt: EXTRA_LOCALES.pt.journeyCopy,
+  de: EXTRA_LOCALES.de.journeyCopy,
+  fr,
+}

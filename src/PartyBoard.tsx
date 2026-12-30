@@ -176,8 +176,18 @@ export function PartyBoard({ game, update, reducedMotion, sound, paused }: Party
   }
 
   function stepUnit(n: number) {
-    if (n === 1 && language === 'en') return 'move'
-    if (n === 1 && language === 'fr') return 'coup'
+    if (language === 'ru') {
+      const mod10 = n % 10
+      const mod100 = n % 100
+      if (mod10 === 1 && mod100 !== 11) return 'ход'
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'хода'
+      return ui.steps
+    }
+    if (n === 1) {
+      if ('stepSingular' in ui && ui.stepSingular) return ui.stepSingular
+      if (language === 'en') return 'move'
+      if (language === 'fr') return 'coup'
+    }
     return ui.steps
   }
   const realButton = <button className="party-real" onClick={() => showRecipe(0)}><Box />{ui.recipe}<ChevronRight /></button>

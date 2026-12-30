@@ -1,4 +1,5 @@
 import type { Language } from './i18n'
+import { EXTRA_LOCALES, type AddedLanguage } from './locales'
 import { SOLVED_STATE } from './cube'
 import { invertMoves } from './puzzles/alg'
 import { applyMoves } from './solver-core'
@@ -16,7 +17,9 @@ const twistTwice = twistPair + ' ' + twistPair
 
 // 'after' defines the rest of a known solve, beyond the demonstrated moves.
 // Inverting both parts lets a demo stop at an intermediate goal like the daisy.
-const cases: (Record<Language, string> & { formula: string; after?: string })[][] = [
+type BaseLanguage = 'zh' | 'en' | 'ja' | 'ko' | 'fr'
+
+const cases: (Record<BaseLanguage, string> & { formula: string; after?: string })[][] = [
   [
     {
       formula: 'F', after: 'F2 R2 B2 L2',
@@ -207,14 +210,26 @@ export function exampleState(stage: number, example: number): string {
   return applyMoves(SOLVED_STATE, invertMoves(moves.split(' ')))
 }
 
-function localize(language: Language) {
+function localize(language: BaseLanguage) {
   return cases.map(stage => stage.map(entry => ({ when: entry[language], formula: entry.formula })))
+}
+
+function localizeAdded(language: AddedLanguage) {
+  const texts = EXTRA_LOCALES[language].coursePatterns
+  return cases.map((stage, stageIndex) =>
+    stage.map((entry, exampleIndex) => ({ when: texts[stageIndex][exampleIndex], formula: entry.formula })),
+  )
 }
 
 export const coursePatterns: Record<Language, { when: string; formula: string }[][]> = {
   zh: localize('zh'),
+  'zh-Hant': localizeAdded('zh-Hant'),
   en: localize('en'),
   ja: localize('ja'),
   ko: localize('ko'),
+  ru: localizeAdded('ru'),
+  es: localizeAdded('es'),
+  pt: localizeAdded('pt'),
+  de: localizeAdded('de'),
   fr: localize('fr'),
 }

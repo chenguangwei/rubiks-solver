@@ -1,68 +1,24 @@
 import type { Language } from './i18n'
-import type { PuzzleId } from './puzzles/types'
+import { EXTRA_LOCALES, LOCALE_UPGRADES } from './locales'
+import type {
+  PseoCta,
+  PseoLocalePack,
+  PseoPageContent,
+  PseoPageKey,
+  PseoScene,
+  PseoStep,
+  PseoVisualKind,
+  PuzzleCategoryCard,
+} from './locales/types'
 
-export type PseoVisualKind =
-  | 'scan'
-  | 'validate'
-  | 'playback'
-  | 'corners-2x2'
-  | 'wide-4x4'
-  | 'big-5x5'
-  | 'pyraminx-tips'
-  | 'skewb-axis'
-  | 'seven-stages'
-  | 'coop-relay'
-  | 'daily-streak'
-  | 'memory-trail'
-
-export type PseoScene = 'sky' | 'ocean' | 'cosmos' | 'lunar' | 'plush'
-
-export type PseoStep = {
-  tag: string
-  title: string
-  body: string
-  points: readonly [string, string, string]
-  visual: PseoVisualKind
-  scene: PseoScene
-}
-
-export type PseoPageKey =
-  | PuzzleId
-  | 'learn'
-  | 'course'
-  | 'guide'
-  | 'daily'
-  | 'trail'
-  | 'party'
-  | 'blind'
-  | 'lantern'
-
-export type PseoCta = {
-  title: string
-  subtitle: string
-  href: string
-  puzzle?: PuzzleId
-}
-
-export type PseoPageContent = {
-  summaryLabel: string
-  summary: string
-  cta: PseoCta
-  sectionHeading: string
-  steps: readonly [PseoStep, PseoStep, PseoStep]
-}
-
-export type PuzzleCategoryCard = {
-  id: PuzzleId
-  title: string
-  badge: string
-  spec: string
-  body: string
-  solverLabel: string
-  guideLabel: string
-  solverHref: string
-  guideHref: string
-  scene: PseoScene
+export type {
+  PseoCta,
+  PseoPageContent,
+  PseoPageKey,
+  PseoScene,
+  PseoStep,
+  PseoVisualKind,
+  PuzzleCategoryCard,
 }
 
 const EN_CATEGORIES: readonly PuzzleCategoryCard[] = [
@@ -1269,25 +1225,392 @@ const ZH_OVERRIDES: Partial<Record<PseoPageKey, PseoPageContent>> = {
       },
     ],
   },
+  course: {
+    summaryLabel: '三阶魔方七关入门教程简介',
+    summary:
+      '想不靠求解器、真正自己独立还原三阶魔方？SolveJoy 免费七关互动教程带你用同一颗打乱魔方按层先法通关：白色十字、白角归位、补齐中层、黄色十字、黄棱对色、黄角找位、翻正黄角，配 3D 示范、小考与真魔方同步跟练。',
+    cta: {
+      title: '手里的三阶魔方已经打乱、想马上还原？',
+      subtitle: '打开 3×3 在线魔方求解器 · 拍六面或涂色快速生成解法',
+      href: '/?mode=solve',
+      puzzle: '333',
+    },
+    sectionHeading: '层先法七关如何帮你真正学会还原三阶魔方',
+    steps: [
+      {
+        tag: '第 1–3 关',
+        title: '先拼好白色十字、四个白角与中层棱块',
+        body: '全程保持白心朝上、绿心朝前。每关都会校验魔方真实状态，帮你理解每一块为什么归位，而不是死记硬背长串公式。',
+        points: [
+          '第 1 关先在黄心旁凑出小白花，再对齐侧色翻上顶面组成白色十字。',
+          '第 2 关按三色找准角落，把四个白色角块准确送入顶层。',
+          '第 3 关对照侧色与朝向，将四条中层棱块稳妥插入。',
+        ],
+        visual: 'seven-stages',
+        scene: 'sky',
+      },
+      {
+        tag: '第 4–7 关',
+        title: '分四步轻松搞定底层黄色：十字、对色、找位、翻正',
+        body: '把最难的最后一层拆成四个一眼看懂的小目标，每关附带识别小考与 3 组可播放实例，覆盖所有常见情况。',
+        points: [
+          '第 4、5 关先翻出黄色十字，再把四条黄棱的侧色对准各自中心。',
+          '第 6 关按三种颜色轮换，把四个黄角送到各自正确的位置。',
+          '第 7 关盯住右前下角连续翻正，最后对齐底层完成六面复原。',
+        ],
+        visual: 'playback',
+        scene: 'ocean',
+      },
+      {
+        tag: '跟练或自测',
+        title: '自由切换「跟着练」「自己试」与真魔方同步模式',
+        body: '第一遍跟着 3D 箭头完整通关，随后切到「自己试」换新打乱独立挑战，也可以拿起手里的真魔方同步跟转。',
+        points: [
+          '观看演示或实例回放不会覆盖你已保存的七关进度。',
+          '「自己试」卡住时，可从当前局面一键切回「跟着练」。',
+          '进度保存在本地浏览器中，随时回来接着练。',
+        ],
+        visual: 'scan',
+        scene: 'plush',
+      },
+    ],
+  },
+  guide: {
+    summaryLabel: '全系列 3D 魔方互动指南简介',
+    summary:
+      '告别看不懂的平面静态箭头图。SolveJoy 3D 互动指南用可拖拽、可暂停的立体魔方演示三阶七步层先法，并涵盖二阶、四阶、五阶、金字塔与斜转入门示例，支持图示/专业记号切换与真魔方对照摆盘。',
+    cta: {
+      title: '想用同一颗魔方从头练完七关复原？',
+      subtitle: '进入三阶魔方七关教程 · 关卡校验与真魔方跟练',
+      href: '/?mode=course',
+      puzzle: '333',
+    },
+    sectionHeading: '三招高效用好这份 3D 魔方互动指南',
+    steps: [
+      {
+        tag: '慢放回看',
+        title: '随时暂停、回退并从任意角度观察每一步转动',
+        body: '平面图解常常遮挡背面与底面变化。在 3D 模型上，你可以自由旋转视角，把每个关键手法拆成单步反复看清。',
+        points: [
+          '点击下一步或上一步，逐拍拆解四步手法与换棱动作。',
+          '开启本关提示，用通俗口诀掌握找块与判断方向的规律。',
+          '在指南里浏览任意关卡都不会影响已保存的七关闯关记录。',
+        ],
+        visual: 'seven-stages',
+        scene: 'sky',
+      },
+      {
+        tag: '六大魔方',
+        title: '一键切换三阶、二阶、四阶、五阶、金字塔与斜转指南',
+        body: '通过顶部魔方切换条，直观对比二阶角块转动、四/五阶宽层双转、金字塔 120° 尖角与斜转角轴切割。',
+        points: [
+          '每种魔方均采用真实几何 3D 模型与官方 WCA 标准记号。',
+          '可从任意魔方指南直达对应的在线求解器页面。',
+          '也可进入「六种魔方闯关」通过 1–3 步逆向记忆锻炼手感。',
+        ],
+        visual: 'wide-4x4',
+        scene: 'ocean',
+      },
+      {
+        tag: '真魔方跟练',
+        title: '在手里摆出同款示例局面，照着 3D 动画同步复原',
+        body: '点击「摆出示例」把复原好的真魔方打成屏幕同款状态，再一步步跟着动画亲手转回来。',
+        points: [
+          '整个过程保持白心朝上、绿心朝前，不迷失方向。',
+          '在设置中自由切换「图示」「图示 + 记号」或「专业记号」。',
+          '魔方已经打乱？可直接打开三阶求解器拍六面求最短路线。',
+        ],
+        visual: 'playback',
+        scene: 'cosmos',
+      },
+    ],
+  },
+  daily: {
+    summaryLabel: '每日三阶魔方挑战简介',
+    summary:
+      '每天花两分钟练出魔方空间感。SolveJoy「每日一题」按日期为全球玩家生成同一道 5 步合法打乱，且只涉及正面、顶面与右面三个可见面，无需背公式即可在 3D 画面里观察色块、倒推还原。',
+    cta: {
+      title: '热身完了，想挑战完整三阶七关复原？',
+      subtitle: '开始七关入门教程 · 从 5 步热身进阶到独立还原六面',
+      href: '/?mode=course',
+      puzzle: '333',
+    },
+    sectionHeading: '每日三阶魔方挑战怎么玩',
+    steps: [
+      {
+        tag: '每日同题',
+        title: '按日历日期生成的固定 5 步打乱，全球同场比拼',
+        body: '每天零点解锁一道全新的 R、U、F 合法 5 步题，随时开局，也能通过分享链接重玩往期题目。',
+        points: [
+          '只转动可见三面（R、U、F），色块去向一目了然，新手也能推理还原。',
+          '分享链接自带对应日期，跨时区好友也能玩同一颗魔方。',
+          '无需登录注册，没有打卡焦虑，随时随地轻松来一局。',
+        ],
+        visual: 'daily-streak',
+        scene: 'sky',
+      },
+      {
+        tag: '直接滑转',
+        title: '在魔方上直接滑动外层，或点箭头与键盘完成还原',
+        body: '悬停贴纸点悬浮箭头、直接滑转魔方外层，或用键盘 U、R、F（配 Shift 逆转）快速操作。',
+        points: [
+          '拖动魔方中心即可自由旋转视角，核对侧面颜色是否对齐。',
+          '转偏了随时点「退一步」撤回，轻松尝试不同思路。',
+          '也可照着在手里的真魔方上摆出同款，顺便练指法。',
+        ],
+        visual: 'playback',
+        scene: 'plush',
+      },
+      {
+        tag: '分享战绩',
+        title: '把今天的同款挑战链接或精美图卡发给好友',
+        body: '通关后或想和朋友比手速，一键导出 9:16 竖版海报或 1:1 方图，附带直达今日题目的链接。',
+        points: [
+          '好友打开后从干净打乱态开始，不会剧透你的解法与步数。',
+          '页面加载后全程本地运行，保护隐私零账号追踪。',
+          '想解更复杂的打乱？随时切换到三阶求解器或七关教程。',
+        ],
+        visual: 'coop-relay',
+        scene: 'cosmos',
+      },
+    ],
+  },
+  trail: {
+    summaryLabel: '六种魔方记忆闯关简介',
+    summary:
+      '好奇二阶、三阶、金字塔、斜转、四阶与五阶分别怎么转？「六种魔方闯关」把转动识别变成轻松的记忆小游戏：看清真实 3D 模型演示的 1 到 3 步打乱，再从最后一步倒序选出反方向，集齐六枚魔方印章。',
+    cta: {
+      title: '想完整求解这六种魔方的任意打乱？',
+      subtitle: '打开全系列魔方求解器 · 覆盖 2×2、3×3、4×4、5×5、金字塔与斜转',
+      href: '/?mode=solve',
+      puzzle: '333',
+    },
+    sectionHeading: '六种魔方记忆闯关如何快速建立空间直觉',
+    steps: [
+      {
+        tag: '观察打乱',
+        title: '在每种魔方的真实 3D 几何上观看 1–3 步动画',
+        body: '每一关都会播放一小段合法转法，从二阶纯角块到金字塔 120° 尖角，再到四阶、五阶双层宽转。',
+        points: [
+          '没看清顺序时，随时点击「重看打乱」再看一遍。',
+          '重点体会四阶和五阶中 Rw、Uw 宽层转动如何一次带走两层。',
+          '六种魔方可按任意顺序挑战，集齐的印章保存在本机浏览器。',
+        ],
+        visual: 'memory-trail',
+        scene: 'ocean',
+      },
+      {
+        tag: '倒序还原',
+        title: '从最后一步倒着转回去，掌握“逆向思考”核心',
+        body: '倒推前一步的逆操作，是理解魔方手法与交换子的基础。先撤回最后那一层，把顺时针反转为逆时针。',
+        points: [
+          '选错方向也不会重置整题，你可以安心对比前后差异。',
+          '直观箭头与官方 WCA 记号并排展示，边玩边自然认全字母。',
+          '全部六种通关即可点亮整本魔方图鉴。',
+        ],
+        visual: 'playback',
+        scene: 'sky',
+      },
+      {
+        tag: '无缝求解',
+        title: '在闯关练习与对应求解器之间一键切换',
+        body: '点击顶部魔方条即可在同一颗魔方的记忆闯关与完整求解器之间自由来回切换。',
+        points: [
+          '当前选中的魔方类型会自动带入对应求解器页面。',
+          '六套 3D 模型全部在浏览器本地运行，免下载即开即玩。',
+          '想和朋友一起玩？试试「一起玩」里的图案接力、双人盲盒与拼灯会。',
+        ],
+        visual: 'corners-2x2',
+        scene: 'cosmos',
+      },
+    ],
+  },
+  party: {
+    summaryLabel: '花样派对 · 魔方图案接力简介',
+    summary:
+      '把经典魔方花样变成 1 至 4 人的互动小游戏。在「图案接力」中，你可以独自或拉上好友轮流转动，在 1 到 6 步内拼出彩虹条纹、甜心夹心、方中有方、六面棋盘等六大经典花样，并支持在真魔方上跟做同款。',
+    cta: {
+      title: '想把手里的三阶魔方也拼出同款漂亮花样？',
+      subtitle: '打开三阶求解器，或在任意花样关里点「真魔方做同款」',
+      href: '/?mode=solve',
+      puzzle: '333',
+    },
+    sectionHeading: '单人闯关与好友图案接力怎么玩',
+    steps: [
+      {
+        tag: '六大经典花样',
+        title: '在 1 到 6 步合法转动内拼出六面目标图案',
+        body: '每关都距离经典魔方花样仅 1 至 6 步，所有状态均按 54 格真实校验，保证每一关都有清晰可解的路线。',
+        points: [
+          '随时点击右侧目标缩略图，展开对比六面完整配色。',
+          '直接滑动魔方外层转动，或拖动中心旋转查看背面。',
+          '自由切换晴空、新年、毛绒、海底、星际五大主题世界，进度通用。',
+        ],
+        visual: 'coop-relay',
+        scene: 'plush',
+      },
+      {
+        tag: '同屏或接力码',
+        title: '同设备轮流传递，或发接力码异地合作接棒',
+        body: '支持 2 到 4 人接力，每人转一步再交给下一位。异地好友粘贴短短一串接力码即可续接局面，无需登录服务器。',
+        points: [
+          '每个接力码完整保留花样、主题、人数与已走步数快照。',
+          '走岔了可以退回一步，让搭档换个更巧的方向。',
+          '拼好后一键保存精美作品图卡，分享给朋友发起同款挑战。',
+        ],
+        visual: 'playback',
+        scene: 'lunar',
+      },
+      {
+        tag: '真魔方做同款',
+        title: '用复原好的实体三阶魔方跟着分步动画做出同款',
+        body: '点击「真魔方做同款」即可开启独立配方回放，白心朝上、绿心朝前，完全不打扰当前对局进度。',
+        points: [
+          '自动旋转视角清晰展示底面与背面转动，照着做零出错。',
+          '轻松在真魔方上秀出六面棋盘、方中有方等高颜值花样。',
+          '想玩更多合作模式？切换上方标签体验双人盲盒与多人拼灯会。',
+        ],
+        visual: 'seven-stages',
+        scene: 'ocean',
+      },
+    ],
+  },
+  blind: {
+    summaryLabel: '双人盲盒 · 协作猜转魔方简介',
+    summary:
+      '「双人盲盒」让两位玩家围绕同一颗三阶魔方默契配合：玩家 A 查看隐藏目标并挑选一颗金框贴纸线索，玩家 B 把搭档指定的贴纸转进金框。四轮攻守互换后，共同开启专属星座盲盒并保存纪念图卡。',
+    cta: {
+      title: '探索全部三种多人协作魔方玩法',
+      subtitle: '在浏览器里直接开玩图案接力或 12 人拼灯会',
+      href: '/?mode=party',
+      puzzle: '333',
+    },
+    sectionHeading: '双人盲盒三步轻松开玩',
+    steps: [
+      {
+        tag: '挑选线索',
+        title: '出题方查看目标图案，任选一张金框贴纸发给搭档',
+        body: '每轮先挑出一张最容易辨认的星际贴纸作为线索，再把设备递给搭档或发送本轮盲盒码。',
+        points: [
+          '没有倒计时压迫，专心挑出让搭档一眼看懂的好线索。',
+          '既支持同屏面对面传递，也支持异地通过盲盒码异步接力。',
+          '每成功接住一轮，就为你们的星座点亮一颗星。',
+        ],
+        visual: 'coop-relay',
+        scene: 'cosmos',
+      },
+      {
+        tag: '转动接星',
+        title: '接棒方打开提示，把搭档选中的贴纸转入金色方框',
+        body: '对比按钮上预览的落框图案，判断正确转动方向让目标贴纸精准入框，随后互换角色进入下一轮。',
+        points: [
+          '直观的图示预览让从未玩过魔方的朋友也能一秒上手。',
+          '每一步都有即时动画反馈，转错也能退回重选。',
+          '随时可在设置中切换提示风格与音效。',
+        ],
+        visual: 'playback',
+        scene: 'sky',
+      },
+      {
+        tag: '开启盲盒',
+        title: '完成四轮默契配合，解锁并保存专属星座纪念图',
+        body: '双方各出两题、各转两步后即可打开星座盲盒，免费下载高清 PNG 作品或复制链接留念。',
+        points: [
+          '图卡全部在浏览器本地生成，零注册、不上传隐私。',
+          '可随时再开一盒新星座，或邀请更多人加入「多人拼灯会」。',
+          '想还原手里的真魔方？随时点击顶部「魔方求解」。',
+        ],
+        visual: 'daily-streak',
+        scene: 'lunar',
+      },
+    ],
+  },
+  lantern: {
+    summaryLabel: '多人拼灯会 · 团队协作魔方简介',
+    summary:
+      '「多人拼灯会」支持 2 至 12 位玩家共绘一幅节日夜景。轮到自己时，挑选喜欢的灯色并完成一道 1 至 3 步的魔方小图案，即可在夜空中点亮属于自己的花灯，最终合绘成十二盏齐亮的团队画作并导出 PNG。',
+    cta: {
+      title: '想再体验一局双人默契挑战？',
+      subtitle: '前往「一起玩」试试双人盲盒或图案接力',
+      href: '/?mode=party',
+      puzzle: '333',
+    },
+    sectionHeading: '如何和朋友一起点亮十二盏花灯',
+    steps: [
+      {
+        tag: '2 至 12 人',
+        title: '设定队伍人数，轮流挑选心仪的灯笼颜色',
+        body: '非常适合课堂互动、家庭聚会或线上好友群接龙。每位玩家认领灯色并完成一道轻快的 1–3 步小魔方。',
+        points: [
+          '支持 2 至 12 人同设备传玩，或用灯会码跨设备接龙。',
+          '短步数目标让新手与小朋友也能轻松点亮花灯。',
+          '进度保存在本地，团队可以分几次慢慢把十二盏灯全部点亮。',
+        ],
+        visual: 'coop-relay',
+        scene: 'lunar',
+      },
+      {
+        tag: '点亮花灯',
+        title: '拼出右侧目标花样点亮一盏灯，并传给下一位',
+        body: '在 3D 魔方上直接滑转或点箭头完成图案，夜空中立即升起带玩家编号的彩色花灯，再把设备或最新灯会码传给下一位。',
+        points: [
+          '每盏花灯都会记录点亮它的玩家编号与专属颜色。',
+          '免账号、免安装，打开网页就能接棒续玩。',
+          '随时点击「欣赏灯会」全屏查看大家的合力成果。',
+        ],
+        visual: 'playback',
+        scene: 'plush',
+      },
+      {
+        tag: '保存作品',
+        title: '十二盏灯全部点亮后，一键保存高清灯会画作',
+        body: '全员通关后可直接下载完整十二盏花灯夜景 PNG，或生成分享图卡发到群里留作纪念。',
+        points: [
+          '浏览器本地高清渲染，支持竖版与方图卡片分享。',
+          '随时可重新开局换新队伍，不影响其他玩法进度。',
+          '想独自练手？试试「每日一题」或三阶七关教程。',
+        ],
+        visual: 'daily-streak',
+        scene: 'cosmos',
+      },
+    ],
+  },
+}
+
+const LOCALIZED_PSEO: Partial<Record<Language, PseoLocalePack>> = {
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].pseo,
+  ja: LOCALE_UPGRADES.ja.pseo,
+  ko: LOCALE_UPGRADES.ko.pseo,
+  ru: EXTRA_LOCALES.ru.pseo,
+  es: EXTRA_LOCALES.es.pseo,
+  pt: EXTRA_LOCALES.pt.pseo,
+  de: EXTRA_LOCALES.de.pseo,
+  fr: LOCALE_UPGRADES.fr.pseo,
 }
 
 export function getPseoPageContent(key: PseoPageKey, language: Language): PseoPageContent {
   if (language === 'zh' && ZH_OVERRIDES[key]) return ZH_OVERRIDES[key]!
+  const pack = LOCALIZED_PSEO[language]
+  if (pack?.pages[key]) return pack.pages[key]!
   return EN_PAGES[key]
 }
 
 export function getPuzzleCategories(language: Language): readonly PuzzleCategoryCard[] {
-  return language === 'zh' ? ZH_CATEGORIES : EN_CATEGORIES
+  if (language === 'zh') return ZH_CATEGORIES
+  return LOCALIZED_PSEO[language]?.categories ?? EN_CATEGORIES
 }
 
 export function pseoCategoryHeading(language: Language) {
-  return language === 'zh'
-    ? {
-        heading: '全部 6 大魔方分类求解与 3D 教程',
-        lead: '从二阶迷你魔方到五阶教授魔方，再到金字塔与斜转，每种魔方都有独立 3D 模型、专属记号与对应求解器。',
-      }
-    : {
-        heading: 'All 6 Twisty Puzzle Solvers & Interactive 3D Guides',
-        lead: 'Every puzzle in SolveJoy has its own geometry, official move notation, honest solve scope, and step-by-step 3D playback.',
-      }
+  if (language === 'zh') {
+    return {
+      heading: '全部 6 大魔方分类求解与 3D 教程',
+      lead: '从二阶迷你魔方到五阶教授魔方，再到金字塔与斜转，每种魔方都有独立 3D 模型、专属记号与对应求解器。',
+    }
+  }
+  const localized = LOCALIZED_PSEO[language]?.categoryHeading
+  if (localized) return localized
+  return {
+    heading: 'All 6 Twisty Puzzle Solvers & Interactive 3D Guides',
+    lead: 'Every puzzle in SolveJoy has its own geometry, official move notation, honest solve scope, and step-by-step 3D playback.',
+  }
 }

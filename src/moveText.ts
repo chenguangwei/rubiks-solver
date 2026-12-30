@@ -1,5 +1,6 @@
 import type { Face } from './cube'
 import type { Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 import type { ParsedMove } from './moves'
 
 // Follow the strip on the green face. A clockwise B is viewed from behind,
@@ -25,6 +26,7 @@ export const moveText: Record<Language, Copy> = {
     half: '转半圈', rear: '正对背面，', join: '',
     note: '白上绿前，从正面看上下左右。转背面时，正对蓝面看顺逆。',
   },
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].moveText,
   en: {
     faces: { U: 'Top', D: 'Bottom', R: 'Right', L: 'Left', F: 'Front', B: 'Back' },
     directions: { up: 'layer up', down: 'layer down', left: 'layer left', right: 'layer right', cw: 'clockwise', ccw: 'counterclockwise' },
@@ -43,6 +45,10 @@ export const moveText: Record<Language, Copy> = {
     half: '반 바퀴', rear: '뒷면을 마주 보고', join: ' ',
     note: '흰색은 위, 초록색은 앞에 둬요. 직선 화살표는 앞에서, 뒷면 회전은 파란 면을 마주 보고 읽어요.',
   },
+  ru: EXTRA_LOCALES.ru.moveText,
+  es: EXTRA_LOCALES.es.moveText,
+  pt: EXTRA_LOCALES.pt.moveText,
+  de: EXTRA_LOCALES.de.moveText,
   fr: {
     faces: { U: 'Haut', D: 'Bas', R: 'Droite', L: 'Gauche', F: 'Avant', B: 'Arrière' },
     directions: { up: 'vers le haut', down: 'vers le bas', left: 'vers la gauche', right: 'vers la droite', cw: 'sens horaire', ccw: 'sens antihoraire' },
@@ -56,7 +62,7 @@ export function moveInfo({ face, turns }: ParsedMove, language: Language) {
   const label = copy.faces[face]
   if (turns === 2) return { label, arrow: 'half' as const, description: label + copy.join + copy.half }
   const arrow = arrows[face][turns === 1 ? 0 : 1]
-  const subject = face === 'B' ? copy.rear + (language === 'zh' || language === 'ja' ? '' : ' ') : label + copy.join
+  const subject = face === 'B' ? copy.rear + (language === 'zh' || language === 'zh-Hant' || language === 'ja' ? '' : ' ') : label + copy.join
   const description = subject + copy.directions[arrow] + (language === 'ja' ? '90°' : ' 90°')
   return { label, arrow, description }
 }

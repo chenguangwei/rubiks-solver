@@ -35,16 +35,26 @@ const guideRatio = 0.8
 const guidance = {
   en: { front: 'Face camera', top: 'Keep on top', retry: 'Try again', help: 'Check camera access for this site and close other apps using your camera.' },
   zh: { front: '朝向镜头', top: '朝上', retry: '重试', help: '请允许此网站使用相机，并关闭占用相机的其他应用。' },
+  'zh-Hant': { front: '朝向鏡頭', top: '保持朝上', retry: '再試一次', help: '請允許此網站存取相機，並關閉其他正在使用相機的應用程式。' },
   ja: { front: 'カメラ側', top: '上に向ける面', retry: '再試行', help: 'このサイトでカメラを許可し、カメラを使用中の他のアプリを閉じてください。' },
   ko: { front: '카메라 쪽', top: '위쪽', retry: '다시 시도', help: '이 사이트의 카메라 접근을 허용하고 카메라를 사용하는 다른 앱을 닫아 주세요.' },
+  ru: { front: 'К камере', top: 'Сверху', retry: 'Повторить', help: 'Разрешите доступ к камере для этого сайта и закройте другие приложения с камерой.' },
+  es: { front: 'Hacia la cámara', top: 'Arriba', retry: 'Reintentar', help: 'Permite el acceso a la cámara para este sitio y cierra otras apps que la estén usando.' },
+  pt: { front: 'Para a câmera', top: 'Para cima', retry: 'Tentar de novo', help: 'Permita o acesso à câmera neste site e feche outros apps que estejam usando a câmera.' },
+  de: { front: 'Zur Kamera', top: 'Nach oben', retry: 'Nochmal', help: 'Erlaube dieser Website den Kamerazugriff und schließe andere Apps, die die Kamera nutzen.' },
   fr: { front: 'Face à la caméra', top: 'Au-dessus', retry: 'Réessayer', help: 'Autorisez la caméra pour ce site et fermez les autres applications qui l’utilisent.' },
 }
 
 const repeated = {
   en: 'That center looks like one you already captured. Check the center color and retake this face.',
   zh: '这个中心颜色和拍过的面太接近。请对照上方提示，避开反光后重拍这一面。',
+  'zh-Hant': '這個中心塊的顏色與已掃描的面太接近，請避開反光並確認中心色後重拍這一面。',
   ja: '撮影済みの面と中心の色が似ています。中心の色を確認して撮り直してください。',
   ko: '이미 촬영한 면과 중앙 색이 비슷해요. 중앙 색을 확인하고 이 면을 다시 찍어 주세요.',
+  ru: 'Этот центр похож на уже отсканированную грань. Проверь цвет центра и пересними грань без бликов.',
+  es: 'Ese centro se parece a una cara que ya escaneaste. Comprueba el color del centro y repite la foto sin reflejos.',
+  pt: 'Esse centro está parecido com uma face já escaneada. Confira a cor do centro e fotografe esta face novamente.',
+  de: 'Dieser Mittelstein ähnelt einer bereits gescannten Seite. Prüfe die Farbe und nimm diese Seite neu auf.',
   fr: 'Ce centre ressemble à un centre déjà photographié. Vérifie la couleur et reprends cette face.',
 }
 

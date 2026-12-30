@@ -13,7 +13,18 @@ export function SocialDialog(props: ShareContent & { close: () => void }) {
   </Suspense>
 }
 
-const labels = { zh: '分享到社交平台', en: 'Share on social', ko: 'SNS에 공유', ja: 'SNSでシェア', fr: 'Partager sur les réseaux' }
+const labels = {
+  zh: '分享到社交平台',
+  'zh-Hant': '分享到社群平台',
+  en: 'Share on social',
+  ko: 'SNS에 공유',
+  ja: 'SNSでシェア',
+  ru: 'Поделиться в соцсетях',
+  es: 'Compartir en redes',
+  pt: 'Compartilhar nas redes',
+  de: 'In sozialen Medien teilen',
+  fr: 'Partager sur les réseaux',
+}
 
 export function SocialButton(props: ShareContent) {
   const { language } = useI18n()

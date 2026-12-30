@@ -1,5 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useI18n, translatedText, type Language } from './i18n'
+import { EXTRA_LOCALES, LOCALE_UPGRADES } from './locales'
+import type { FaqHeadings, LandingSeo, SeoCopy } from './locales/types'
 import { homeQuestions } from './homeQuestions'
 import { deskCopy } from './deskCopy'
 import { guideHeading } from './puzzleGuideCopy'
@@ -43,25 +45,27 @@ function gameMetadata(page: GamePage, language: Language) {
   }
 }
 
-type SeoCopy = {
-  htmlLang: string
-  ogLocale: string
-  title: string
-  description: string
-  keywords: string
-}
-
 function englishOnly(copy: SeoCopy): Record<Language, SeoCopy> {
   return {
     en: copy,
     zh: copy,
+    'zh-Hant': copy,
     ja: copy,
     ko: copy,
+    ru: copy,
+    es: copy,
+    pt: copy,
+    de: copy,
     fr: copy,
   }
 }
 
 const SEO_COPY: Record<Language, SeoCopy> = {
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].seo.main,
+  ru: EXTRA_LOCALES.ru.seo.main,
+  es: EXTRA_LOCALES.es.seo.main,
+  pt: EXTRA_LOCALES.pt.seo.main,
+  de: EXTRA_LOCALES.de.seo.main,
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
@@ -110,6 +114,11 @@ const SEO_COPY: Record<Language, SeoCopy> = {
 }
 
 const ABOUT_SEO_COPY: Record<Language, SeoCopy> = {
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].seo.about,
+  ru: EXTRA_LOCALES.ru.seo.about,
+  es: EXTRA_LOCALES.es.seo.about,
+  pt: EXTRA_LOCALES.pt.seo.about,
+  de: EXTRA_LOCALES.de.seo.about,
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
@@ -158,6 +167,11 @@ const ABOUT_SEO_COPY: Record<Language, SeoCopy> = {
 }
 
 const MINI_CUBE_SEO_COPY: Record<Language, SeoCopy> = {
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].seo.puzzles['222'],
+  ru: EXTRA_LOCALES.ru.seo.puzzles['222'],
+  es: EXTRA_LOCALES.es.seo.puzzles['222'],
+  pt: EXTRA_LOCALES.pt.seo.puzzles['222'],
+  de: EXTRA_LOCALES.de.seo.puzzles['222'],
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
@@ -202,6 +216,11 @@ const MINI_CUBE_SEO_COPY: Record<Language, SeoCopy> = {
 }
 
 const REVENGE_CUBE_SEO_COPY: Record<Language, SeoCopy> = {
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].seo.puzzles['444'],
+  ru: EXTRA_LOCALES.ru.seo.puzzles['444'],
+  es: EXTRA_LOCALES.es.seo.puzzles['444'],
+  pt: EXTRA_LOCALES.pt.seo.puzzles['444'],
+  de: EXTRA_LOCALES.de.seo.puzzles['444'],
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
@@ -246,6 +265,11 @@ const REVENGE_CUBE_SEO_COPY: Record<Language, SeoCopy> = {
 }
 
 const PROFESSOR_CUBE_SEO_COPY: Record<Language, SeoCopy> = {
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].seo.puzzles['555'],
+  ru: EXTRA_LOCALES.ru.seo.puzzles['555'],
+  es: EXTRA_LOCALES.es.seo.puzzles['555'],
+  pt: EXTRA_LOCALES.pt.seo.puzzles['555'],
+  de: EXTRA_LOCALES.de.seo.puzzles['555'],
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
@@ -290,6 +314,11 @@ const PROFESSOR_CUBE_SEO_COPY: Record<Language, SeoCopy> = {
 }
 
 const PYRAMINX_SEO_COPY: Record<Language, SeoCopy> = {
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].seo.puzzles.pyraminx,
+  ru: EXTRA_LOCALES.ru.seo.puzzles.pyraminx,
+  es: EXTRA_LOCALES.es.seo.puzzles.pyraminx,
+  pt: EXTRA_LOCALES.pt.seo.puzzles.pyraminx,
+  de: EXTRA_LOCALES.de.seo.puzzles.pyraminx,
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
@@ -333,6 +362,11 @@ const PYRAMINX_SEO_COPY: Record<Language, SeoCopy> = {
 }
 
 const SKEWB_SEO_COPY: Record<Language, SeoCopy> = {
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].seo.puzzles.skewb,
+  ru: EXTRA_LOCALES.ru.seo.puzzles.skewb,
+  es: EXTRA_LOCALES.es.seo.puzzles.skewb,
+  pt: EXTRA_LOCALES.pt.seo.puzzles.skewb,
+  de: EXTRA_LOCALES.de.seo.puzzles.skewb,
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
@@ -453,7 +487,12 @@ function canonicalUrlForPage(page: SeoPage, puzzle: PuzzleId): string {
   return SITE_ORIGIN + getPuzzleDefinition(page).route
 }
 
-const landing = {
+const landing: Record<Language, LandingSeo> = {
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].seo.landing,
+  ru: EXTRA_LOCALES.ru.seo.landing,
+  es: EXTRA_LOCALES.es.seo.landing,
+  pt: EXTRA_LOCALES.pt.seo.landing,
+  de: EXTRA_LOCALES.de.seo.landing,
   en: {
     title: "Rubik's Cube Solver Online — Free 3x3 3D Solver | SolveJoy",
     description: "Free online Rubik's Cube solver (3x3, 2x2, 4x4, 5x5, Pyraminx & Skewb) — no download. Scan 6 faces with your camera or enter colors for 3D animated moves.",
@@ -497,24 +536,40 @@ const landing = {
   },
 }
 
+const FAQ_HEADINGS: Record<Language, FaqHeadings> = {
+  en: {
+    home: 'Online Rubik’s Cube Solver FAQ',
+    guide: '{puzzle} Guide FAQ',
+    course: '3×3 Rubik’s Cube 7-Stage Course FAQ',
+    game: 'Rubik’s Cube Challenge & Party FAQ',
+    puzzle: '{puzzle} FAQ',
+  },
+  zh: {
+    home: '在线魔方求解器常见问题',
+    guide: '{puzzle}教程常见问题',
+    course: '三阶魔方七关教程常见问题',
+    game: '在线魔方玩法常见问题',
+    puzzle: '{puzzle}常见问题',
+  },
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].seo.faqHeadings,
+  ja: LOCALE_UPGRADES.ja.faqHeadings,
+  ko: LOCALE_UPGRADES.ko.faqHeadings,
+  ru: EXTRA_LOCALES.ru.seo.faqHeadings,
+  es: EXTRA_LOCALES.es.seo.faqHeadings,
+  pt: EXTRA_LOCALES.pt.seo.faqHeadings,
+  de: EXTRA_LOCALES.de.seo.faqHeadings,
+  fr: LOCALE_UPGRADES.fr.faqHeadings,
+}
+
 export function faqHeading(page: SeoPage, puzzle: PuzzleId, language: Language): string {
-  if (page === 'learn') {
-    return language === 'zh' ? '在线魔方求解器常见问题' : 'Online Rubik’s Cube Solver FAQ'
-  }
+  const headings = FAQ_HEADINGS[language]
+  if (page === 'learn') return headings.home
   const idx = journey.indexOf(puzzle)
   const puzzleName = deskCopy[language].puzzleNames[idx]
-  if (page === 'guide') {
-    return language === 'zh'
-      ? `${puzzleName}教程常见问题`
-      : `${puzzleName} Guide FAQ`
-  }
-  if (page === 'course') {
-    return language === 'zh' ? '三阶魔方七关教程常见问题' : '3×3 Rubik’s Cube 7-Stage Course FAQ'
-  }
-  if (isGame(page)) {
-    return language === 'zh' ? '在线魔方玩法常见问题' : 'Rubik’s Cube Challenge & Party FAQ'
-  }
-  return language === 'zh' ? `${puzzleName}常见问题` : `${puzzleName} FAQ`
+  if (page === 'guide') return headings.guide.replace('{puzzle}', puzzleName)
+  if (page === 'course') return headings.course
+  if (isGame(page)) return headings.game
+  return headings.puzzle.replace('{puzzle}', puzzleName)
 }
 
 export function pageMetadata(page: SeoPage, puzzle: PuzzleId, language: Language) {
@@ -532,7 +587,7 @@ export function pageMetadata(page: SeoPage, puzzle: PuzzleId, language: Language
     description = home.description
   } else if (page === '333') {
     title = home.solver
-    heading = 'solverHeading' in home ? home.solverHeading : home.solver
+    heading = home.solverHeading ?? home.solver
     description = home.solveDescription
   } else if (page === 'guide') {
     const name = ui.puzzles[journey.indexOf(puzzle)]

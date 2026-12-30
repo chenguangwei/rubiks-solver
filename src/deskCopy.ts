@@ -1,4 +1,5 @@
 import type { Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 
 const en = {
   solver: 'Online 3×3 Rubik’s Cube Solver', scan: 'Scan 6 faces', net: 'Import net', solve: 'Auto solve', manual: 'Turn by hand', mix: 'Scramble',
@@ -22,6 +23,11 @@ const en = {
 }
 export const deskCopy: Record<Language, typeof en> = {
   en,
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].deskCopy,
+  ru: EXTRA_LOCALES.ru.deskCopy,
+  es: EXTRA_LOCALES.es.deskCopy,
+  pt: EXTRA_LOCALES.pt.deskCopy,
+  de: EXTRA_LOCALES.de.deskCopy,
   zh: {
     solver: '在线三阶魔方求解器（3×3）', scan: '拍六面', net: '导入展开图', solve: '自动求解', manual: '自己转', mix: '打乱',
     ready: '可以直接解屏幕里的魔方，也可以录入手里的魔方。',

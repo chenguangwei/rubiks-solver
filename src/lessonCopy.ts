@@ -1,4 +1,5 @@
 import type { Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 
 const en = {
   learn: 'Learn',
@@ -275,4 +276,15 @@ const fr = {
   ],
 }
 
-export const lessonCopy: Record<Language, typeof en> = { en, zh, ja, ko, fr }
+export const lessonCopy: Record<Language, typeof en> = {
+  en,
+  zh,
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].lessonCopy,
+  ja,
+  ko,
+  ru: EXTRA_LOCALES.ru.lessonCopy,
+  es: EXTRA_LOCALES.es.lessonCopy,
+  pt: EXTRA_LOCALES.pt.lessonCopy,
+  de: EXTRA_LOCALES.de.lessonCopy,
+  fr,
+}

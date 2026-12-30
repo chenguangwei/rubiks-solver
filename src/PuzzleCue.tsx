@@ -1,5 +1,6 @@
 import { RotateCcw, RotateCw } from 'lucide-react'
 import { useI18n, type Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 import { MoveCue } from './MoveCue'
 import { moveInfo, moveText } from './moveText'
 import { parseMove } from './moves'
@@ -10,11 +11,12 @@ type Props = { puzzle: PuzzleId; move: string }
 
 // Order U R L B. The Skewb corners follow cubing's notation mapper:
 // UBL, DRB, DLF and DBL. Read each rotation looking toward the center.
-const labels = {
+const labels: Record<Language, { corners: string[]; tips: string[]; axes: string[]; wide: string }> = {
   zh: {
     corners: ['顶角', '右角', '左角', '后角'], tips: ['顶尖', '右尖', '左尖', '后尖'],
     axes: ['左后上角轴', '右后下角轴', '左前下角轴', '左后下角轴'], wide: '两层',
   },
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].puzzleCue,
   en: {
     corners: ['Top corner', 'Right corner', 'Left corner', 'Back corner'],
     tips: ['Top tip', 'Right tip', 'Left tip', 'Back tip'],
@@ -31,6 +33,10 @@ const labels = {
     axes: ['왼쪽 뒤 위 꼭짓점 축', '오른쪽 뒤 아래 꼭짓점 축', '왼쪽 앞 아래 꼭짓점 축', '왼쪽 뒤 아래 꼭짓점 축'],
     wide: '두 층',
   },
+  ru: EXTRA_LOCALES.ru.puzzleCue,
+  es: EXTRA_LOCALES.es.puzzleCue,
+  pt: EXTRA_LOCALES.pt.puzzleCue,
+  de: EXTRA_LOCALES.de.puzzleCue,
   fr: {
     corners: ['Coin haut', 'Coin droit', 'Coin gauche', 'Coin arrière'],
     tips: ['Pointe du haut', 'Pointe droite', 'Pointe gauche', 'Pointe arrière'],

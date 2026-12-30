@@ -1,4 +1,5 @@
 import type { Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 
 export type StageCopy = {
   title: string
@@ -337,4 +338,9 @@ export const courseCopy: Record<Language, StageCopy[]> = {
       why: 'Garde le centre blanc en haut et le vert devant. Amène chaque coin au même endroit. À la fin, aligne la rangée du bas.',
     },
   ],
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].courseCopy,
+  ru: EXTRA_LOCALES.ru.courseCopy,
+  es: EXTRA_LOCALES.es.courseCopy,
+  pt: EXTRA_LOCALES.pt.courseCopy,
+  de: EXTRA_LOCALES.de.courseCopy,
 }

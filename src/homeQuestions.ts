@@ -1,10 +1,16 @@
 import type { Language } from './i18n'
+import { EXTRA_LOCALES } from './locales'
 
 export const homeQuestionHeading: Record<Language, string> = {
   zh: '在线魔方求解器常见问题（FAQ）',
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].homeQuestionHeading,
   en: 'Online Rubik’s Cube Solver FAQ',
   ja: 'オンラインキューブソルバーのよくある質問',
   ko: '온라인 큐브 솔버 자주 묻는 질문',
+  ru: EXTRA_LOCALES.ru.homeQuestionHeading,
+  es: EXTRA_LOCALES.es.homeQuestionHeading,
+  pt: EXTRA_LOCALES.pt.homeQuestionHeading,
+  de: EXTRA_LOCALES.de.homeQuestionHeading,
   fr: 'FAQ du solveur de Rubik’s Cube en ligne',
 }
 
@@ -199,4 +205,9 @@ export const homeQuestions: Record<Language, { name: string; text: string }[]> =
       text: 'Tes étoiles, tes tampons et ta progression dans les sept étapes sont enregistrés dans ce navigateur sur cet appareil. Ils ne se synchronisent pas automatiquement avec tes autres appareils. Effacer les données du site supprime aussi ces résultats.',
     },
   ],
+  'zh-Hant': EXTRA_LOCALES['zh-Hant'].homeQuestions,
+  ru: EXTRA_LOCALES.ru.homeQuestions,
+  es: EXTRA_LOCALES.es.homeQuestions,
+  pt: EXTRA_LOCALES.pt.homeQuestions,
+  de: EXTRA_LOCALES.de.homeQuestions,
 }
